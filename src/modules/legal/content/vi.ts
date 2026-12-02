@@ -20,7 +20,12 @@ Chính sách này giải thích {name} thu thập dữ liệu gì khi bạn sử
 
 ## Giọng nói
 
-Khi bạn trả lời bằng giọng nói, việc nhận dạng giọng nói do tính năng có sẵn của trình duyệt thực hiện; trình duyệt có thể gửi âm thanh tới nhà phát triển trình duyệt (ví dụ Google với Chrome) theo chính sách bảo mật riêng của họ. {name} chỉ nhận và lưu phần văn bản kết quả, không lưu âm thanh.
+Khi bạn trả lời bằng giọng nói, giọng nói được chuyển thành văn bản theo một trong hai cách, tùy trình duyệt của bạn và cấu hình của dịch vụ:
+
+- **Trên trình duyệt:** việc nhận dạng giọng nói do tính năng có sẵn của trình duyệt thực hiện; trình duyệt có thể gửi âm thanh tới nhà phát triển trình duyệt (ví dụ Google với Chrome) theo chính sách bảo mật riêng của họ. {name} chỉ nhận phần văn bản kết quả.
+- **Bằng ghi âm:** câu trả lời của bạn được ghi âm (tối đa 3 phút mỗi lần) và gửi qua máy chủ của chúng tôi tới nhà cung cấp AI (Google Gemini) để chuyển thành văn bản. Ô trả lời sẽ cho bạn biết khi câu trả lời đang được ghi âm.
+
+Trong cả hai trường hợp, {name} chỉ lưu phần văn bản kết quả, không lưu âm thanh.
 
 ## Mục đích sử dụng
 
@@ -42,7 +47,7 @@ Kết quả do AI tạo ra có thể không chính xác. Điểm và nhận xét
 | Nhà cung cấp | Mục đích |
 |---|---|
 | Supabase | Xác thực, cơ sở dữ liệu và lưu trữ file CV |
-| Google (Gemini API) | Phân tích, phỏng vấn, gợi ý và nhận xét bằng AI |
+| Google (Gemini API) | Phân tích, phỏng vấn, gợi ý và nhận xét bằng AI; chuyển câu trả lời ghi âm thành văn bản |
 | Một nhà cung cấp AI dự phòng tương thích OpenAI | Chỉ dùng khi nhà cung cấp AI chính gặp sự cố |
 | Google (Đăng nhập bằng Google) | Đăng nhập, không bắt buộc, khi tính năng được bật |
 | PayOS | Xử lý thanh toán chuyển khoản |

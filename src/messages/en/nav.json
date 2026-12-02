@@ -10,5 +10,6 @@
   "pricing": "Plans & billing",
   "adminPlans": "Plans",
   "adminOrders": "Payments",
-  "adminUsers": "Users"
+  "adminUsers": "Users",
+  "adminSettings": "Settings"
 }

@@ -108,7 +108,15 @@
       "error": "Không tạo được gợi ý. Hãy thử lại.",
       "dismiss": "Ẩn đề nghị gợi ý",
       "title": "Gợi ý: các ý cần nhắc tới"
-    }
+    },
+    "recording": "Đang ghi âm {elapsed} / {max}",
+    "transcribing": "Đang chuyển bản ghi âm thành chữ...",
+    "voiceRecordHint": "Mẹo: bấm Bắt đầu nói để ghi âm câu trả lời (tối đa 3 phút), rồi bấm Kết thúc để chuyển thành chữ. Nhấn Ctrl+Enter để gửi.",
+    "voiceSwitched": "Trình duyệt này không chuyển được giọng nói thành chữ trực tiếp, nên câu trả lời sẽ được ghi âm. Bấm Bắt đầu nói lần nữa, rồi bấm Kết thúc để chuyển thành chữ.",
+    "transcribeError": "Không chuyển được bản ghi âm thành chữ. Hãy thử lại, hoặc gõ câu trả lời.",
+    "transcribeEmpty": "Không nghe thấy giọng nói trong bản ghi âm. Hãy thử lại gần micro hơn, hoặc gõ câu trả lời.",
+    "transcribeRateLimit": "Bạn đã ghi âm quá nhiều lần trong một giờ qua. Hãy gõ câu trả lời, hoặc thử lại sau.",
+    "transcribeTooLong": "Bản ghi âm quá dài. Hãy ghi câu trả lời ngắn hơn, hoặc gõ."
   },
   "feedback": {
     "overall": "Tổng thể, thang 10",

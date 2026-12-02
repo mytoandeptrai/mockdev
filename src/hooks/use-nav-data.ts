@@ -8,6 +8,7 @@ import {
   Mic,
   Package,
   Receipt,
+  Settings,
   UserCog,
   ShieldCheck,
   Users,
@@ -53,6 +54,7 @@ export function useNavData(isAdmin = false): INavGroup[] {
         { title: t('adminInterviews'), url: ROUTES.ADMIN_INTERVIEWS, icon: Users },
         { title: t('adminPlans'), url: ROUTES.ADMIN_PLANS, icon: Package },
         { title: t('adminOrders'), url: ROUTES.ADMIN_ORDERS, icon: Receipt },
+        { title: t('adminSettings'), url: ROUTES.ADMIN_SETTINGS, icon: Settings },
       ],
     });
   }

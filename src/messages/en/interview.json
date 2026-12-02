@@ -108,7 +108,15 @@
       "error": "The hint could not be generated. Try again.",
       "dismiss": "Dismiss the hint offer",
       "title": "Hint: points to cover"
-    }
+    },
+    "recording": "Recording {elapsed} / {max}",
+    "transcribing": "Turning your recording into text...",
+    "voiceRecordHint": "Tip: press Start speaking to record your answer (up to 3 minutes), then Stop to turn it into text. Press Ctrl+Enter to send.",
+    "voiceSwitched": "This browser cannot turn speech into text live, so your answer will be recorded instead. Press Start speaking again, then Stop to turn it into text.",
+    "transcribeError": "The recording could not be turned into text. Try again, or type your answer.",
+    "transcribeEmpty": "No speech was heard in the recording. Try again closer to the microphone, or type your answer.",
+    "transcribeRateLimit": "You have recorded too many answers in the last hour. Type your answer, or try again later.",
+    "transcribeTooLong": "The recording is too long. Record a shorter answer, or type it."
   },
   "feedback": {
     "overall": "Overall, out of 10",

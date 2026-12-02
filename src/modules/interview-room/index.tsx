@@ -239,6 +239,8 @@ export default function InterviewRoomPage({ sessionId }: { sessionId: string }) 
               />
             ) : null}
             <Composer
+              sessionId={sessionId}
+              locale={locale}
               disabled={isBusy}
               speechLang={speechLang}
               onListenStart={cancel}

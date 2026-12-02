@@ -145,3 +145,29 @@ export const matchJobDescriptionRequest = async ({
 
   return data;
 };
+
+/** Upload plus one LLM call. */
+const TRANSCRIBE_TIMEOUT_MS = 90 * 1000;
+
+/** Turn a recorded answer into text. */
+export const transcribeAnswerRequest = async ({
+  id,
+  audio,
+  locale,
+}: {
+  id: string;
+  audio: Blob;
+  locale: string;
+}): Promise<{ text: string }> => {
+  const form = new FormData();
+
+  form.append('file', audio, 'answer');
+  form.append('locale', locale);
+
+  const { data } = await requestInternal.post<{ text: string }>(buildRoute(INTERVIEW_KEYS.TRANSCRIBE, { id }), form, {
+    timeout: TRANSCRIBE_TIMEOUT_MS,
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+
+  return data;
+};
