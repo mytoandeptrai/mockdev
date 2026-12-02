@@ -41,8 +41,8 @@ export interface IInterviewStats {
   completed: number;
   /** Mean overall score of the scored interviews, or null when none is scored yet. */
   averageScore: number | null;
-  /** Overall score of the latest scored interviews, oldest first: the progress chart. */
-  trend: { id: string; createdAt: string; overallScore: number }[];
+  /** Overall score of the latest scored interviews, in the order they were finished: the progress chart. */
+  trend: { id: string; completedAt: string; overallScore: number }[];
 }
 
 export interface IInterviewListParams {

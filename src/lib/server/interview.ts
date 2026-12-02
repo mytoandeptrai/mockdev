@@ -185,14 +185,15 @@ export const getInterviewStats = async (userId: string): Promise<IInterviewStats
     prisma.interviewSession.count({ where: { userId } }),
     prisma.interviewSession.findMany({
       where: { userId, status: InterviewStatus.COMPLETED },
-      select: { id: true, feedback: true, createdAt: true },
-      orderBy: { createdAt: 'asc' },
+      // A completed session is not written again, so `updatedAt` is when it was finished: the order of the chart.
+      select: { id: true, feedback: true, updatedAt: true },
+      orderBy: { updatedAt: 'asc' },
     }),
   ]);
-  const scored = completed.flatMap(({ id, feedback, createdAt }) => {
+  const scored = completed.flatMap(({ id, feedback, updatedAt }) => {
     const score = overallScore(parseFeedback(feedback));
 
-    return score === null ? [] : [{ id, createdAt: createdAt.toISOString(), overallScore: score }];
+    return score === null ? [] : [{ id, completedAt: updatedAt.toISOString(), overallScore: score }];
   });
 
   return {

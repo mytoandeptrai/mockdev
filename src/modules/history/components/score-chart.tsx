@@ -55,7 +55,7 @@ export function ScoreChart({ trend }: { trend: IInterviewStats['trend'] }) {
             className='stroke-foreground'
             points={trend.map(({ overallScore }, index) => `${x(index)},${y(overallScore)}`).join(' ')}
           />
-          {trend.map(({ id, overallScore, createdAt }, index) => (
+          {trend.map(({ id, overallScore, completedAt }, index) => (
             <circle
               key={id}
               cx={x(index)}
@@ -64,7 +64,7 @@ export function ScoreChart({ trend }: { trend: IInterviewStats['trend'] }) {
               className='fill-background stroke-foreground'
               strokeWidth={2}
             >
-              <title>{t('point', { score: overallScore, date: dateFormat.format(new Date(createdAt)) })}</title>
+              <title>{t('point', { score: overallScore, date: dateFormat.format(new Date(completedAt)) })}</title>
             </circle>
           ))}
           <text
@@ -73,11 +73,11 @@ export function ScoreChart({ trend }: { trend: IInterviewStats['trend'] }) {
             textAnchor={trend.length > 1 ? 'start' : 'middle'}
             className='fill-muted-foreground text-[11px]'
           >
-            {dateFormat.format(new Date(first.createdAt))}
+            {dateFormat.format(new Date(first.completedAt))}
           </text>
           {trend.length > 1 ? (
             <text x={x(trend.length - 1)} y={HEIGHT - 6} textAnchor='end' className='fill-muted-foreground text-[11px]'>
-              {dateFormat.format(new Date(last.createdAt))}
+              {dateFormat.format(new Date(last.completedAt))}
             </text>
           ) : null}
         </svg>
