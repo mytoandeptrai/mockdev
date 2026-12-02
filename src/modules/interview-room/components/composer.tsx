@@ -12,7 +12,8 @@ import { AudioWave } from './audio-wave';
 interface Props {
   disabled: boolean;
   speechLang: string;
-  onSend: (content: string) => void;
+  /** `onSent` runs once the answer is saved; until then the draft is kept so a failed send can be retried. */
+  onSend: (content: string, onSent: () => void) => void;
   /** Called when the microphone opens, so the interviewer's voice can be cut. */
   onListenStart: () => void;
 }
@@ -34,8 +35,7 @@ export function Composer({ disabled, speechLang, onSend, onListenStart }: Props)
     if (!content || disabled) return;
 
     stop();
-    onSend(content);
-    setDraft('');
+    onSend(content, () => setDraft(''));
   };
 
   const toggleMic = () => {

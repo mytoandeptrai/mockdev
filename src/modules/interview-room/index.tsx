@@ -181,7 +181,7 @@ export default function InterviewRoomPage({ sessionId }: { sessionId: string }) 
                 {isVoiceOn ? <Volume2 className='size-4' /> : <VolumeX className='size-4' />}
               </Button>
             ) : null}
-            <Button variant='outline' onClick={endNow} disabled={isGeneratingFeedback}>
+            <Button variant='outline' onClick={endNow} disabled={isGeneratingFeedback || send.isPending}>
               {t('room.end')}
             </Button>
           </div>
@@ -214,9 +214,9 @@ export default function InterviewRoomPage({ sessionId }: { sessionId: string }) 
               disabled={isBusy}
               speechLang={speechLang}
               onListenStart={cancel}
-              onSend={(content) => {
+              onSend={(content, onSent) => {
                 cancel();
-                send.mutate({ id: sessionId, content, locale });
+                send.mutate({ id: sessionId, content, locale }, { onSuccess: onSent });
               }}
             />
           </>
