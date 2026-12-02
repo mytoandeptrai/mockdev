@@ -90,7 +90,7 @@ export const EXTENDED_TOPICS: { topic: string; category: QuestionCategory }[] = 
   ].map((topic) => ({ topic: `Behavioral (STAR): ${topic}`, category: QuestionCategory.BEHAVIORAL })),
 ];
 
-/** Run `task` over `items`, a few at a time: the LLM calls are independent but the provider is rate limited. */
+/** Run `task` over `items`, two at a time: the LLM calls are independent but free tiers cap concurrency at 2. */
 const inBatches = async <T>(items: T[], size: number, task: (item: T) => Promise<void>): Promise<void> => {
   for (let offset = 0; offset < items.length; offset += size) {
     await Promise.all(items.slice(offset, offset + size).map(task));
@@ -130,7 +130,7 @@ export const generateLlmQuestions = async (
   const questions: IngestedQuestion[] = [];
   const topics = extended ? [...TAXONOMY_TOPICS, ...EXTENDED_TOPICS] : TAXONOMY_TOPICS;
 
-  await inBatches(topics, 4, async ({ topic, category }) => {
+  await inBatches(topics, 2, async ({ topic, category }) => {
     try {
       const { questions: generated } = await chatCompletionJson(
         [
@@ -175,7 +175,7 @@ export const enrichCrawledQuestions = async <
 
   const offsets = Array.from({ length: Math.ceil(questions.length / batchSize) }, (_, index) => index * batchSize);
 
-  await inBatches(offsets, 4, async (offset) => {
+  await inBatches(offsets, 2, async (offset) => {
     const batch = questions.slice(offset, offset + batchSize);
 
     try {
