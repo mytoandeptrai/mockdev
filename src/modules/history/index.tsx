@@ -49,9 +49,13 @@ export default function HistoryPage() {
         accessorKey: 'targetRole',
         header: t('history.columns.interview'),
         cell: ({ row: { original } }) => (
-          <span className='block max-w-xs font-medium whitespace-normal'>
+          <Link
+            href={buildRoute(ROUTES.INTERVIEW_SESSION, { sessionId: original.id })}
+            onClick={(event) => event.stopPropagation()}
+            className='block max-w-xs font-medium whitespace-normal hover:underline'
+          >
             {original.questionTitle ? t('history.practiceOf', { title: original.questionTitle }) : original.targetRole}
-          </span>
+          </Link>
         ),
       },
       {

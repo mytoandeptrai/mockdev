@@ -9,7 +9,7 @@ import { DataTable, PageHeader } from '@/components/common';
 import { Badge } from '@/components/ui/badge';
 import { buildRoute, ROUTES } from '@/constants/routes';
 import { useTranslations } from '@/hooks';
-import { useRouter } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { InterviewFiltersBar } from '@/modules/history/components/interview-filters';
 import { ScorePill } from '@/modules/history/components/score-pill';
 import { useInterviewListState } from '@/modules/history/use-interview-list-state';
@@ -42,9 +42,13 @@ export default function AdminInterviewsPage() {
         accessorKey: 'targetRole',
         header: t('history.columns.interview'),
         cell: ({ row: { original } }) => (
-          <span className='block max-w-xs whitespace-normal'>
+          <Link
+            href={buildRoute(ROUTES.ADMIN_INTERVIEW, { sessionId: original.id })}
+            onClick={(event) => event.stopPropagation()}
+            className='block max-w-xs whitespace-normal hover:underline'
+          >
             {original.questionTitle ? t('history.practiceOf', { title: original.questionTitle }) : original.targetRole}
-          </span>
+          </Link>
         ),
       },
       {
