@@ -125,9 +125,9 @@ export const getAiUsage = async (days: TAiUsageDays): Promise<IAiUsage> => {
     prisma.$queryRaw<(IAggregateRow & { day: string })[]>`
       select to_char("createdAt" at time zone 'UTC' at time zone ${TIME_ZONE}, 'YYYY-MM-DD') as "day", ${AGGREGATES}
       from "ai_calls" ${where} group by 1 order by 1 desc`,
-    prisma.$queryRaw<(IAggregateRow & { providerName: string; model: string })[]>`
-      select "providerName", "model", ${AGGREGATES}
-      from "ai_calls" ${where} group by 1, 2 order by count(*) desc`,
+    prisma.$queryRaw<(IAggregateRow & { providerId: string; providerName: string; model: string })[]>`
+      select "providerId", "providerName", "model", ${AGGREGATES}
+      from "ai_calls" ${where} group by 1, 2, 3 order by count(*) desc`,
     prisma.$queryRaw<(IAggregateRow & { feature: string })[]>`
       select "feature", ${AGGREGATES} from "ai_calls" ${where} group by 1 order by count(*) desc`,
     prisma.$queryRaw<(IAggregateRow & { userId: string; email: string | null })[]>`
@@ -148,7 +148,12 @@ export const getAiUsage = async (days: TAiUsageDays): Promise<IAiUsage> => {
     days,
     totals: toTotals(totals[0]),
     byDay: byDay.map((row) => ({ day: row.day, ...toTotals(row) })),
-    byProvider: byProvider.map((row) => ({ providerName: row.providerName, model: row.model, ...toTotals(row) })),
+    byProvider: byProvider.map((row) => ({
+      providerId: row.providerId,
+      providerName: row.providerName,
+      model: row.model,
+      ...toTotals(row),
+    })),
     byFeature: byFeature.map((row) => ({ feature: row.feature, ...toTotals(row) })),
     topUsers: topUsers.map((row) => ({ userId: row.userId, email: row.email, ...toTotals(row) })),
     errors: errors.map(

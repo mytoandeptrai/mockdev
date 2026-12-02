@@ -148,7 +148,7 @@ export default function AdminAiUsagePage() {
             [t('provider'), t('model')],
             data.byProvider.map((row) => ({
               ...row,
-              key: `${row.providerName}/${row.model}`,
+              key: `${row.providerId}/${row.providerName}/${row.model}`,
               cells: [row.providerName, row.model],
             }))
           )}

@@ -18,6 +18,7 @@ export interface IAiUsageDay extends IAiUsageTotals {
 }
 
 export interface IAiUsageProvider extends IAiUsageTotals {
+  providerId: string;
   providerName: string;
   model: string;
 }
