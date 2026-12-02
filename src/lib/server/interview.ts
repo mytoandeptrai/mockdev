@@ -18,6 +18,7 @@ import type { Prisma } from '@/generated/prisma/client';
 import { InterviewStatus, MessageRole } from '@/generated/prisma/enums';
 import { buildInterviewerPrompt, filterGroundedEvidence, getPhase, getScript } from '@/lib/server/interview-script';
 import { chatCompletion, chatCompletionJson, type ILlmMessage } from '@/lib/server/llm';
+import { escapeLike } from '@/lib/server/like';
 import { prisma } from '@/lib/server/prisma';
 import { LANGUAGE_NAMES } from '@/lib/server/resume';
 
@@ -154,8 +155,8 @@ export const listAllInterviews = async (query: ListQuery): Promise<IAdminIntervi
       ? {
           user: {
             OR: [
-              { email: { contains: query.search, mode: 'insensitive' } },
-              { fullName: { contains: query.search, mode: 'insensitive' } },
+              { email: { contains: escapeLike(query.search), mode: 'insensitive' } },
+              { fullName: { contains: escapeLike(query.search), mode: 'insensitive' } },
             ],
           },
         }

@@ -6,6 +6,7 @@ import type { questionListQuerySchema } from '@/api/questions/schema';
 import type { IQuestion, IQuestionListResponse } from '@/api/questions/type';
 import type { Prisma, Question } from '@/generated/prisma/client';
 import { QuestionStatus } from '@/generated/prisma/enums';
+import { escapeLike } from '@/lib/server/like';
 import { prisma } from '@/lib/server/prisma';
 
 export const serializeQuestion = (question: Question): IQuestion => {
@@ -29,8 +30,8 @@ export const listQuestions = async (
     ...(search
       ? {
           OR: [
-            { title: { contains: search, mode: 'insensitive' } },
-            { subCategory: { contains: search, mode: 'insensitive' } },
+            { title: { contains: escapeLike(search), mode: 'insensitive' } },
+            { subCategory: { contains: escapeLike(search), mode: 'insensitive' } },
             { tags: { has: search.toLowerCase() } },
           ],
         }
