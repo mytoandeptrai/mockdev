@@ -21,6 +21,7 @@ import { chatCompletion, chatCompletionJson, type ILlmMessage } from '@/lib/serv
 import { escapeLike } from '@/lib/server/like';
 import { prisma } from '@/lib/server/prisma';
 import { LANGUAGE_NAMES } from '@/lib/server/resume';
+import { syncFromTranscript } from '@/lib/server/saved-questions';
 
 const sessionInclude = {
   messages: { orderBy: { turnIndex: 'asc' } },
@@ -227,6 +228,9 @@ export const getSessionForAdmin = async (id: string) => {
 
 /** Delete a session the profile owns (its messages go with it), or throw a 404. */
 export const deleteOwnedSession = async (id: string, userId: string) => {
+  // Saved questions keep a copy of the answer and hint: take it before the transcript is gone.
+  await syncFromTranscript(userId);
+
   const { count } = isUuid(id) ? await prisma.interviewSession.deleteMany({ where: { id, userId } }) : { count: 0 };
 
   if (!count) throw { status: HttpStatus.NOT_FOUND, message: 'Interview not found' };

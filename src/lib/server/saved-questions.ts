@@ -62,7 +62,7 @@ const getOwned = async (id: string, userId: string): Promise<SavedRecord> => {
  * A question saved while the interview was running has no answer yet (and maybe no hint): copy them from the
  * transcript once they exist, so the entry stays complete after the interview is deleted.
  */
-const syncFromTranscript = async (userId: string) => {
+export const syncFromTranscript = async (userId: string) => {
   const stale = await prisma.savedQuestion.findMany({
     where: { userId, messageId: { not: null }, OR: [{ answer: null }, { hint: { isEmpty: true } }] },
     select: {
