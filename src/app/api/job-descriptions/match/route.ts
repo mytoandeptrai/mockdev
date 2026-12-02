@@ -36,6 +36,9 @@ export async function POST(req: NextRequest) {
       if (file.type !== CV_MIME_TYPE) return badRequest('Only PDF files are accepted', 'invalid_type');
       if (file.size > CV_MAX_SIZE_BYTES) return badRequest('The file is too large', 'file_too_large');
 
+      // Before reading the PDF: parsing costs CPU too.
+      assertMatchAllowed(profile.id);
+
       const body = jobMatchRequestSchema.safeParse({
         text: await extractPdfText(await file.arrayBuffer()),
         resumeId: form?.get('resumeId') || undefined,
@@ -50,6 +53,7 @@ export async function POST(req: NextRequest) {
 
       if (!body.success) return badRequest('A job description of at least 80 characters is required', 'jd_too_short');
 
+      assertMatchAllowed(profile.id);
       input = body.data;
     }
 
@@ -61,8 +65,6 @@ export async function POST(req: NextRequest) {
           select: { parsedData: true },
         })
       : null;
-
-    assertMatchAllowed(profile.id);
 
     return Response.json({ text, match: await matchJobDescription(text, resume?.parsedData, input.locale) });
   } catch (error) {
