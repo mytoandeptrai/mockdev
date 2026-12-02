@@ -107,10 +107,18 @@ export const settleOrder = async (orderCode: number, paid: number | null, refere
 
     const now = new Date();
     // Renewing the running plan extends it; any other plan starts now and replaces the current term.
-    const current = await tx.subscription.findFirst({
-      where: { userId: order.userId, planId: order.planId, expiresAt: { gt: now } },
-      orderBy: { expiresAt: 'desc' },
+    const running = await tx.subscription.findFirst({
+      where: { userId: order.userId, startsAt: { lte: now }, expiresAt: { gt: now } },
+      orderBy: { startsAt: 'desc' },
     });
+    // Only the plan in use right now is renewed; a queued term of the bought plan does not delay a switch.
+    const current =
+      running?.planId === order.planId
+        ? await tx.subscription.findFirst({
+            where: { userId: order.userId, planId: order.planId, expiresAt: { gt: now } },
+            orderBy: { expiresAt: 'desc' },
+          })
+        : null;
     const startsAt = current?.expiresAt ?? now;
     const days = order.cycle === BillingCycle.YEARLY ? YEAR_DAYS : PERIOD_DAYS;
 
