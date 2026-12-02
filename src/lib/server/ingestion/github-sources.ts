@@ -171,16 +171,33 @@ const developerRoadmap = async (): Promise<RawQuestion[]> => {
 };
 
 /** Source 1: curated open-source Markdown. A failing repository is reported, the others still load. */
-export const crawlGithubSources = async (log: (message: string) => void = () => undefined): Promise<RawQuestion[]> => {
+export const crawlGithubSources = async (
+  log: (message: string) => void = () => undefined,
+  extended = false
+): Promise<RawQuestion[]> => {
+  // The default run stays small enough for the admin trigger; `extended` takes every entry of each README.
+  const limit = extended ? Number.POSITIVE_INFINITY : 25;
   const sources: [string, () => Promise<RawQuestion[]>][] = [
     [
       'sudheerj/javascript-interview-questions',
-      () => sudheerj('javascript-interview-questions', QuestionCategory.FRONTEND, 'JavaScript', 25),
+      () => sudheerj('javascript-interview-questions', QuestionCategory.FRONTEND, 'JavaScript', limit),
     ],
     [
       'sudheerj/reactjs-interview-questions',
-      () => sudheerj('reactjs-interview-questions', QuestionCategory.FRONTEND, 'React', 25),
+      () => sudheerj('reactjs-interview-questions', QuestionCategory.FRONTEND, 'React', limit),
     ],
+    ...(extended
+      ? ([
+          [
+            'sudheerj/angular-interview-questions',
+            () => sudheerj('angular-interview-questions', QuestionCategory.FRONTEND, 'Angular', limit),
+          ],
+          [
+            'sudheerj/vuejs-interview-questions',
+            () => sudheerj('vuejs-interview-questions', QuestionCategory.FRONTEND, 'Vue', limit),
+          ],
+        ] satisfies [string, () => Promise<RawQuestion[]>][])
+      : []),
     ['donnemartin/system-design-primer', () => systemDesignPrimer(8)],
     [ROADMAP_REPO, developerRoadmap],
   ];

@@ -34,6 +34,69 @@ export const TAXONOMY_TOPICS: { topic: string; category: QuestionCategory }[] = 
   },
 ];
 
+/** Extra topics for the extended seed (`pnpm db:seed --extended`): they balance the frontend-heavy crawl. */
+export const EXTENDED_TOPICS: { topic: string; category: QuestionCategory }[] = [
+  ...[
+    'TypeScript type system (generics, narrowing, utility and conditional types)',
+    'Browser rendering and web performance (critical rendering path, Core Web Vitals)',
+    'Frontend state management and data fetching (caching, optimistic updates)',
+    'Web accessibility and semantic HTML',
+    'CSS layout, specificity and responsive design',
+    'Frontend security (XSS, CSRF, CSP, cookies)',
+    'Frontend testing strategy (unit, integration, end-to-end)',
+  ].map((topic) => ({ topic, category: QuestionCategory.FRONTEND })),
+  ...[
+    'Node.js runtime (event loop, streams, worker threads, memory leaks)',
+    'REST API design (versioning, pagination, idempotency, error contracts)',
+    'Authentication and authorization (sessions, JWT, OAuth 2.0, RBAC)',
+    'SQL query optimisation and schema design',
+    'NoSQL data modelling (document, key-value, wide-column)',
+    'Caching strategies and invalidation with Redis',
+    'Background jobs, queues and retries',
+    'Observability (logging, metrics, tracing, alerting)',
+    'Docker, Kubernetes and deployment strategies',
+    'Backend testing, CI/CD and zero-downtime migrations',
+    'Microservices communication (sagas, outbox, service discovery)',
+    'Java and the JVM (garbage collection, concurrency utilities)',
+    'Python backend development (GIL, asyncio, typing)',
+    'Go backend development (goroutines, channels, context)',
+  ].map((topic) => ({ topic, category: QuestionCategory.BACKEND })),
+  ...[
+    'Designing for scalability (sharding, replication, partitioning)',
+    'Distributed consensus and consistency models (CAP, Raft, quorum)',
+    'Rate limiting, load shedding and backpressure',
+    'Designing real-time systems (chat, notifications, presence)',
+    'Storage and search systems (object storage, CDN, inverted indexes)',
+    'Reliability engineering (SLOs, failover, disaster recovery)',
+    'Payment, ordering and booking systems (idempotency, double-spend)',
+    'Data pipelines and stream processing',
+  ].map((topic) => ({ topic, category: QuestionCategory.SYSTEM_DESIGN })),
+  ...[
+    'Data structures (arrays, hash tables, trees, heaps, graphs)',
+    'Algorithms and complexity analysis (sorting, searching, dynamic programming)',
+    'Operating systems (processes, threads, memory, scheduling)',
+    'Computer networking (TCP, HTTP/2 and HTTP/3, TLS, DNS)',
+    'Object-oriented design and SOLID principles',
+    'Design patterns and clean architecture',
+    'Git workflows and code review practices',
+  ].map((topic) => ({ topic, category: QuestionCategory.CS_FUNDAMENTALS })),
+  ...[
+    'Teamwork and conflict resolution',
+    'Leadership, mentoring and influencing without authority',
+    'Handling failure, incidents and production outages',
+    'Prioritisation, deadlines and trade-off decisions',
+    'Career motivation, growth and receiving feedback',
+    'Working with product managers and stakeholders',
+  ].map((topic) => ({ topic: `Behavioral (STAR): ${topic}`, category: QuestionCategory.BEHAVIORAL })),
+];
+
+/** Run `task` over `items`, a few at a time: the LLM calls are independent but the provider is rate limited. */
+const inBatches = async <T>(items: T[], size: number, task: (item: T) => Promise<void>): Promise<void> => {
+  for (let offset = 0; offset < items.length; offset += size) {
+    await Promise.all(items.slice(offset, offset + size).map(task));
+  }
+};
+
 const generatedSchema = z.object({
   questions: z
     .array(
@@ -61,11 +124,13 @@ Answer with JSON only: {"questions":[{"title","subCategory","difficulty","conten
 /** Source 2: generate canonical questions per taxonomy topic with structured (Zod-validated) output. */
 export const generateLlmQuestions = async (
   perTopic = 3,
-  log: (message: string) => void = () => undefined
+  log: (message: string) => void = () => undefined,
+  extended = false
 ): Promise<IngestedQuestion[]> => {
   const questions: IngestedQuestion[] = [];
+  const topics = extended ? [...TAXONOMY_TOPICS, ...EXTENDED_TOPICS] : TAXONOMY_TOPICS;
 
-  for (const { topic, category } of TAXONOMY_TOPICS) {
+  await inBatches(topics, 4, async ({ topic, category }) => {
     try {
       const { questions: generated } = await chatCompletionJson(
         [
@@ -83,7 +148,7 @@ export const generateLlmQuestions = async (
     } catch (error) {
       log(`  ${topic}: FAILED (${(error as { message?: string }).message ?? String(error)})`);
     }
-  }
+  });
 
   return questions;
 };
@@ -108,7 +173,9 @@ export const enrichCrawledQuestions = async <
 ): Promise<T[]> => {
   const enriched = [...questions];
 
-  for (let offset = 0; offset < questions.length; offset += batchSize) {
+  const offsets = Array.from({ length: Math.ceil(questions.length / batchSize) }, (_, index) => index * batchSize);
+
+  await inBatches(offsets, 4, async (offset) => {
     const batch = questions.slice(offset, offset + batchSize);
 
     try {
@@ -136,7 +203,7 @@ export const enrichCrawledQuestions = async <
         `  enrichment batch ${offset / batchSize + 1}: skipped (${(error as { message?: string }).message ?? error})`
       );
     }
-  }
+  });
 
   return enriched;
 };

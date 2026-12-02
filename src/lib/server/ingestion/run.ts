@@ -7,6 +7,8 @@ export interface IIngestionOptions {
   /** Skip the LLM (generation and enrichment): crawl only. */
   skipLlm?: boolean;
   questionsPerTopic?: number;
+  /** Full crawl of every source plus the extended topic list: slow, meant for the CLI. */
+  extended?: boolean;
   log?: (message: string) => void;
 }
 
@@ -22,10 +24,11 @@ export interface IIngestionResult {
 export const runIngestion = async ({
   skipLlm = false,
   questionsPerTopic = 3,
+  extended = false,
   log = () => undefined,
 }: IIngestionOptions = {}): Promise<IIngestionResult> => {
   log('Source 1: GitHub curated Markdown');
-  const crawledRaw = await crawlGithubSources(log);
+  const crawledRaw = await crawlGithubSources(log, extended);
 
   // Rating already stored questions again would waste LLM calls: only enrich what is new.
   const existing = new Set(
@@ -40,7 +43,7 @@ export const runIngestion = async ({
     log(`Enriching ${crawledNew.length} new crawled questions (difficulty, trap points)`);
     crawled = await enrichCrawledQuestions(crawledNew, log);
     log('Source 2: LLM batch generation');
-    generated = await generateLlmQuestions(questionsPerTopic, log);
+    generated = await generateLlmQuestions(questionsPerTopic, log, extended);
   }
 
   const questions = normalizeQuestions([...crawled, ...generated]).filter(

@@ -1,7 +1,8 @@
 /**
- * Question ingestion CLI: `pnpm db:seed [--skip-llm] [--per-topic=3]`.
+ * Question ingestion CLI: `pnpm db:seed [--skip-llm] [--per-topic=3] [--extended]`.
  * Crawls curated GitHub Markdown, generates canonical questions with the LLM, normalises, deduplicates
- * (SHA-256 of the title) and inserts what is new. Safe to re-run.
+ * (SHA-256 of the title) and inserts what is new. Safe to re-run. `--extended` crawls every entry of each source
+ * and adds the extended topic list (1,000+ questions).
  */
 import { existsSync } from 'node:fs';
 
@@ -20,6 +21,7 @@ const main = async () => {
     const result = await runIngestion({
       skipLlm: args.includes('--skip-llm'),
       questionsPerTopic: perTopic,
+      extended: args.includes('--extended'),
       log: (message) => console.log(message),
     });
 
