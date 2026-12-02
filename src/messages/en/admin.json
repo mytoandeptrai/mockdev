@@ -119,5 +119,22 @@
     "noInterviews": "No interviews yet.",
     "payments": "Payments",
     "noPayments": "No payments yet."
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Site-wide options that apply to every user.",
+    "loadError": "The settings could not be loaded.",
+    "saved": "Settings saved.",
+    "saveFailed": "The settings could not be saved. Please try again.",
+    "voiceInput": {
+      "title": "Voice input in interviews",
+      "description": "How candidates turn a spoken answer into text. Changes apply the next time an interview page is opened. Recordings are limited to {minutes} minutes each and are not stored.",
+      "browser": "Browser",
+      "browserHint": "The browser's own speech recognition: free, and the text appears while speaking. Works in Chrome, Edge and Safari; users of Brave and Firefox can only type.",
+      "gemini": "Gemini",
+      "geminiHint": "Every answer is recorded and turned into text by Gemini. Works in every browser; costs one Gemini call per recording, and the text appears after the user presses Stop.",
+      "auto": "Automatic",
+      "autoHint": "The browser where it works, a recording transcribed by Gemini elsewhere (Brave, Firefox)."
+    }
   }
 }

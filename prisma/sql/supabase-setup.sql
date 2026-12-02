@@ -112,6 +112,7 @@ alter table public.plans enable row level security;
 alter table public.subscriptions enable row level security;
 alter table public.payment_orders enable row level security;
 alter table public.usage_events enable row level security;
+alter table public.app_settings enable row level security;
 
 -- PayOS order codes: start above the range a test channel may already have used.
 select setval(pg_get_serial_sequence('public.payment_orders', 'orderCode'), 100000)

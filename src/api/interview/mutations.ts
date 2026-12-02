@@ -9,6 +9,7 @@ import {
   matchJobDescriptionRequest,
   requestInterviewHintRequest,
   sendInterviewMessageRequest,
+  transcribeAnswerRequest,
 } from './requests';
 import type { ICreateInterviewBody, IInterviewSession, IJobMatchResponse } from './type';
 
@@ -81,4 +82,9 @@ export const useFinishInterviewMutation = () => {
 export const useMatchJobDescriptionMutation = () =>
   useMutation<IJobMatchResponse, IApiError, Parameters<typeof matchJobDescriptionRequest>[0]>({
     mutationFn: matchJobDescriptionRequest,
+  });
+
+export const useTranscribeAnswerMutation = () =>
+  useMutation<{ text: string }, IApiError, Parameters<typeof transcribeAnswerRequest>[0]>({
+    mutationFn: transcribeAnswerRequest,
   });

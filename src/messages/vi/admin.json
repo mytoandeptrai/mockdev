@@ -119,5 +119,22 @@
     "noInterviews": "Chưa có buổi phỏng vấn nào.",
     "payments": "Đơn thanh toán",
     "noPayments": "Chưa có đơn thanh toán nào."
+  },
+  "settings": {
+    "title": "Cài đặt",
+    "subtitle": "Các tùy chọn áp dụng cho mọi người dùng.",
+    "loadError": "Không tải được cài đặt.",
+    "saved": "Đã lưu cài đặt.",
+    "saveFailed": "Không lưu được cài đặt. Vui lòng thử lại.",
+    "voiceInput": {
+      "title": "Nhập giọng nói trong phỏng vấn",
+      "description": "Cách ứng viên chuyển câu trả lời nói thành chữ. Thay đổi có hiệu lực từ lần mở trang phỏng vấn kế tiếp. Mỗi bản ghi âm tối đa {minutes} phút và không được lưu lại.",
+      "browser": "Trình duyệt",
+      "browserHint": "Dùng tính năng nhận giọng nói của trình duyệt: miễn phí, chữ hiện ngay trong lúc nói. Chạy trên Chrome, Edge và Safari; người dùng Brave và Firefox chỉ gõ được.",
+      "gemini": "Gemini",
+      "geminiHint": "Mọi câu trả lời được ghi âm rồi Gemini chuyển thành chữ. Chạy trên mọi trình duyệt; tốn một lượt gọi Gemini cho mỗi lần ghi âm, và chữ hiện sau khi người dùng bấm Kết thúc.",
+      "auto": "Tự động",
+      "autoHint": "Dùng trình duyệt nếu hỗ trợ, nếu không thì ghi âm và để Gemini chuyển thành chữ (Brave, Firefox)."
+    }
   }
 }
