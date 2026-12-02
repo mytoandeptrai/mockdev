@@ -11,5 +11,6 @@
   "adminPlans": "Gói dịch vụ",
   "adminOrders": "Đơn thanh toán",
   "adminUsers": "Người dùng",
-  "adminSettings": "Cài đặt"
+  "adminSettings": "Cài đặt",
+  "adminAiUsage": "Chi phí AI"
 }

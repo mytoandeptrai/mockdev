@@ -335,7 +335,7 @@ Rules:
       { role: 'user', content: context },
     ],
     hintSchema,
-    { temperature: 0.4 }
+    { temperature: 0.4, usage: { feature: 'hint', userId: session.userId } }
   );
 
   // Guarded write: a concurrent second request must not replace the hint the candidate already saw.
@@ -395,7 +395,7 @@ export const advanceInterview = async (session: SessionRecord, content: string |
         ? history
         : [{ role: 'user' as const, content: 'The candidate has joined. Begin the interview.' }]),
     ],
-    { temperature: 0.6 }
+    { temperature: 0.6, usage: { feature: 'interview', userId: session.userId } }
   );
 
   // Only persist once the LLM answered, so a failed turn can simply be retried.
@@ -486,7 +486,7 @@ export const finishInterview = async (session: SessionRecord, locale: string) =>
         },
       ],
       feedbackSchema,
-      { temperature: 0.2 }
+      { temperature: 0.2, usage: { feature: 'feedback', userId: session.userId } }
     );
 
     feedback = {

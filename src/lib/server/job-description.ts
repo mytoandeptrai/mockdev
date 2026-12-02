@@ -62,7 +62,8 @@ Rules:
 export const matchJobDescription = async (
   jobDescription: string,
   resumeParsedData: unknown,
-  locale: string
+  locale: string,
+  userId: string
 ): Promise<IJobMatch> => {
   const resume = resumeAnalysisSchema.safeParse(resumeParsedData);
   const cv = resume.success
@@ -82,7 +83,7 @@ export const matchJobDescription = async (
       },
     ],
     jobMatchSchema,
-    { temperature: 0.2 }
+    { temperature: 0.2, usage: { feature: 'job_match', userId } }
   );
 
   // Never claim a fit that was not measured against a CV.

@@ -13,7 +13,17 @@ const baseUrl = z
   }, 'The endpoint must be an https URL')
   .transform((value) => value.replace(/\/+$/, ''));
 
+/** USD per 1,000,000 tokens; empty means unknown. */
+const price = z
+  .union([z.number(), z.string().trim()])
+  .nullish()
+  .transform((value) => (value === '' || value == null ? null : Number(value)))
+  .refine((value) => value === null || (Number.isFinite(value) && value >= 0 && value <= 100_000), 'Invalid price');
+
+export const aiProviderPricesSchema = z.object({ inputPrice: price, outputPrice: price });
+
 const fields = {
+  ...aiProviderPricesSchema.shape,
   name: z.string().trim().min(1).max(60),
   /** OpenAI-compatible base URL: `/chat/completions` is appended to it. */
   baseUrl,

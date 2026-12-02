@@ -270,7 +270,7 @@ Rules:
       { role: 'user', content: context },
     ],
     savedOutlineSchema,
-    { temperature: 0.4 }
+    { temperature: 0.4, usage: { feature: 'outline', userId } }
   );
 
   // Guarded write: a concurrent second request must not replace the outline the user already saw.

@@ -118,3 +118,4 @@ alter table public.ai_providers enable row level security;
 -- PayOS order codes: start above the range a test channel may already have used.
 select setval(pg_get_serial_sequence('public.payment_orders', 'orderCode'), 100000)
 where not exists (select 1 from public.payment_orders);
+alter table public.ai_calls enable row level security;

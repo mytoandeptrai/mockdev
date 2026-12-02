@@ -178,8 +178,58 @@
         "keyRequired": "Hãy nhập lại API key.",
         "secretMissing": "Không lưu được key: bản deploy này chưa có kết nối database hoặc AI_SETTINGS_SECRET để mã hóa.",
         "tooMany": "Có quá nhiều nhà cung cấp. Hãy xóa bớt một cái.",
-        "saveFailed": "Không lưu được. Vui lòng thử lại."
-      }
+        "saveFailed": "Không lưu được. Vui lòng thử lại.",
+        "price": "Giá phải là số từ 0 trở lên."
+      },
+      "envFormHint": "Nhà cung cấp này do bản deploy cấu hình. Ở đây chỉ đổi được giá.",
+      "inputPrice": "Giá đầu vào (USD / 1 triệu token)",
+      "outputPrice": "Giá đầu ra (USD / 1 triệu token)",
+      "priceHint": "Dùng để quy số token ra tiền trong thống kê chi phí AI. Để trống cả hai thì chỉ hiện token.",
+      "price": "${input} vào · ${output} ra mỗi 1 triệu token",
+      "noPrice": "Chưa đặt giá: thống kê chỉ hiện token",
+      "editPrice": "Đặt giá cho {name}"
+    }
+  },
+  "aiUsage": {
+    "title": "Chi phí AI",
+    "subtitle": "Mọi lượt gọi tới nhà cung cấp AI, kèm token, chi phí và lỗi.",
+    "period": "Khoảng thời gian",
+    "days": "{days} ngày gần nhất",
+    "loadError": "Không tải được thống kê AI.",
+    "empty": "Chưa có lượt gọi AI nào trong khoảng này.",
+    "calls": "Lượt gọi",
+    "errors": "Lỗi",
+    "tokensIn": "Token vào",
+    "tokensOut": "Token ra",
+    "cost": "Chi phí (USD)",
+    "avgMs": "Thời gian TB",
+    "errorRate": "{rate}% lỗi",
+    "noCost": "Chưa có giá",
+    "costHint": "Chi phí là số nhà cung cấp trả về, hoặc số token nhân với giá đặt trong Cài đặt tại thời điểm gọi. Lượt gọi chưa có giá không được tính tiền.",
+    "byDay": "Theo ngày",
+    "byProvider": "Theo nhà cung cấp và model",
+    "byFeature": "Theo tính năng",
+    "topUsers": "User dùng nhiều nhất",
+    "recentErrors": "Lỗi gần nhất",
+    "day": "Ngày",
+    "provider": "Nhà cung cấp",
+    "model": "Model",
+    "feature": "Tính năng",
+    "user": "User",
+    "time": "Thời điểm",
+    "status": "Mã lỗi",
+    "error": "Lỗi",
+    "deletedUser": "User đã xóa",
+    "system": "Hệ thống",
+    "features": {
+      "interview": "Phỏng vấn",
+      "hint": "Gợi ý",
+      "feedback": "Nhận xét",
+      "outline": "Dàn ý trả lời",
+      "resume": "Phân tích CV",
+      "job_match": "So khớp JD",
+      "transcription": "Chuyển giọng nói",
+      "ingestion": "Tạo câu hỏi"
     }
   }
 }

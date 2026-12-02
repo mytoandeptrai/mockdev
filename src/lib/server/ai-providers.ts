@@ -3,7 +3,7 @@ import 'server-only';
 import { isIP } from 'node:net';
 import type { z } from 'zod';
 
-import type { createAiProviderSchema, updateAiProviderSchema } from '@/api/ai-providers/schema';
+import type { aiProviderPricesSchema, createAiProviderSchema, updateAiProviderSchema } from '@/api/ai-providers/schema';
 import type { IAiProvider, IAiProviderList } from '@/api/ai-providers/type';
 import { env } from '@/constants/env';
 import { HttpStatus } from '@/enums/enum';
@@ -16,14 +16,24 @@ export interface ILlmProvider {
   baseUrl: string;
   apiKey: string;
   model: string;
+  /** USD per 1,000,000 prompt / completion tokens; `null` when no price was entered. */
+  inputPrice: number | null;
+  outputPrice: number | null;
   headers?: Record<string, string>;
 }
 
 const ENV_PREFIX = 'env-';
+
+export const isEnvProviderId = (id: string): boolean => id.startsWith(ENV_PREFIX);
 const CACHE_MS = 30_000;
 
+type Prices = Pick<ILlmProvider, 'inputPrice' | 'outputPrice'>;
+type EnvPrices = Record<string, Prices | undefined>;
+
+const NO_PRICES: Prices = { inputPrice: null, outputPrice: null };
+
 /** Providers from the deployment's environment: Gemini first, the generic fallback second. */
-const getEnvProviders = (): ILlmProvider[] => {
+const getEnvProviders = (prices: EnvPrices): ILlmProvider[] => {
   const providers: ILlmProvider[] = [];
 
   if (env.GEMINI_API_KEY) {
@@ -33,6 +43,7 @@ const getEnvProviders = (): ILlmProvider[] => {
       baseUrl: env.GEMINI_BASE_URL,
       apiKey: env.GEMINI_API_KEY,
       model: env.GEMINI_MODEL,
+      ...(prices[`${ENV_PREFIX}gemini`] ?? NO_PRICES),
     });
   }
 
@@ -43,6 +54,7 @@ const getEnvProviders = (): ILlmProvider[] => {
       baseUrl: env.LLM_BASE_URL,
       apiKey: env.AGNES_API_KEY,
       model: env.LLM_MODEL,
+      ...(prices[`${ENV_PREFIX}fallback`] ?? NO_PRICES),
     });
   }
 
@@ -55,9 +67,43 @@ const withGatewayHeaders = (provider: ILlmProvider): ILlmProvider =>
     ? { ...provider, headers: { 'x-opencode-session': crypto.randomUUID() } }
     : provider;
 
-const readRows = () => prisma.aiProvider.findMany({ orderBy: [{ position: 'asc' }, { createdAt: 'asc' }] });
+/** The environment's providers have no row, so the prices an admin enters for them live in the settings table. */
+const ENV_PRICES_KEY = 'ai_env_prices';
 
-type Row = Awaited<ReturnType<typeof readRows>>[number];
+const toPrice = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
+
+const readEnvPrices = async (): Promise<EnvPrices> => {
+  const row = await prisma.appSetting.findUnique({ where: { key: ENV_PRICES_KEY } });
+  const value = row?.value;
+
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+
+  return Object.fromEntries(
+    Object.entries(value).map(([id, entry]) => {
+      const prices = entry && typeof entry === 'object' && !Array.isArray(entry) ? entry : {};
+
+      return [id, { inputPrice: toPrice(prices.inputPrice), outputPrice: toPrice(prices.outputPrice) }];
+    })
+  );
+};
+
+const readSettings = async () => {
+  const [rows, envPrices] = await Promise.all([
+    prisma.aiProvider.findMany({ orderBy: [{ position: 'asc' }, { createdAt: 'asc' }] }),
+    readEnvPrices(),
+  ]);
+
+  return { rows, envPrices };
+};
+
+type Settings = Awaited<ReturnType<typeof readSettings>>;
+type Row = Settings['rows'][number];
+
+const rowPrices = (row: Row): Prices => ({
+  inputPrice: row.inputPrice === null ? null : Number(row.inputPrice),
+  outputPrice: row.outputPrice === null ? null : Number(row.outputPrice),
+});
 
 /**
  * What the saved keys are encrypted with: `AI_SETTINGS_SECRET` when the deployment sets one, otherwise the database
@@ -72,20 +118,20 @@ const decryptKey = (row: Row): string | null => {
   return secret ? decryptSecret(secret, row.apiKeyEnc) : null;
 };
 
-let cache: { rows: Row[]; until: number } | null = null;
+let cache: { settings: Settings; until: number } | null = null;
 
-const readCachedRows = async (): Promise<Row[]> => {
-  if (cache && cache.until > Date.now()) return cache.rows;
+const readCachedSettings = async (): Promise<Settings> => {
+  if (cache && cache.until > Date.now()) return cache.settings;
 
   try {
-    cache = { rows: await readRows(), until: Date.now() + CACHE_MS };
+    cache = { settings: await readSettings(), until: Date.now() + CACHE_MS };
 
-    return cache.rows;
+    return cache.settings;
   } catch (error) {
     // The environment's providers still work when the settings cannot be read.
     console.error(`Could not read the AI providers: ${error instanceof Error ? error.message : String(error)}`);
 
-    return cache?.rows ?? [];
+    return cache?.settings ?? { rows: [], envPrices: {} };
   }
 };
 
@@ -94,13 +140,16 @@ const readCachedRows = async (): Promise<Row[]> => {
  * Saved providers are cached for 30 seconds per server instance.
  */
 export const getLlmProviders = async (): Promise<ILlmProvider[]> => {
-  const saved = (await readCachedRows()).flatMap((row): ILlmProvider[] => {
+  const { rows, envPrices } = await readCachedSettings();
+  const saved = rows.flatMap((row): ILlmProvider[] => {
     const apiKey = row.isEnabled ? decryptKey(row) : null;
 
-    return apiKey ? [{ id: row.id, name: row.name, baseUrl: row.baseUrl, apiKey, model: row.model }] : [];
+    return apiKey
+      ? [{ id: row.id, name: row.name, baseUrl: row.baseUrl, apiKey, model: row.model, ...rowPrices(row) }]
+      : [];
   });
 
-  return [...saved, ...getEnvProviders()].map(withGatewayHeaders);
+  return [...saved, ...getEnvProviders(envPrices)].map(withGatewayHeaders);
 };
 
 const toView = (row: Row): IAiProvider => {
@@ -113,19 +162,20 @@ const toView = (row: Row): IAiProvider => {
     model: row.model,
     keyMask: apiKey ? maskSecret(apiKey) : '',
     isEnabled: row.isEnabled,
+    ...rowPrices(row),
     source: 'admin',
   };
 };
 
 export const listAiProviders = async (): Promise<IAiProviderList> => {
-  const rows = await readRows();
+  const settings = await readSettings();
 
-  cache = { rows, until: Date.now() + CACHE_MS };
+  cache = { settings, until: Date.now() + CACHE_MS };
 
   return {
     providers: [
-      ...rows.map(toView),
-      ...getEnvProviders().map(
+      ...settings.rows.map(toView),
+      ...getEnvProviders(settings.envPrices).map(
         (provider): IAiProvider => ({
           id: provider.id,
           name: provider.name,
@@ -133,6 +183,8 @@ export const listAiProviders = async (): Promise<IAiProviderList> => {
           model: provider.model,
           keyMask: maskSecret(provider.apiKey),
           isEnabled: true,
+          inputPrice: provider.inputPrice,
+          outputPrice: provider.outputPrice,
           source: 'env',
         })
       ),
@@ -204,6 +256,8 @@ export const createAiProvider = async (input: z.output<typeof createAiProviderSc
       baseUrl: input.baseUrl,
       model: input.model,
       isEnabled: input.isEnabled,
+      inputPrice: input.inputPrice,
+      outputPrice: input.outputPrice,
       apiKeyEnc: encryptSecret(secret, input.apiKey),
       position: (_max.position ?? -1) + 1,
     },
@@ -240,6 +294,8 @@ export const updateAiProvider = async (
       baseUrl: input.baseUrl,
       model: input.model,
       isEnabled: input.isEnabled,
+      inputPrice: input.inputPrice,
+      outputPrice: input.outputPrice,
       ...(input.apiKey ? { apiKeyEnc: encryptSecret(requireSecret(), input.apiKey) } : {}),
     },
   });
@@ -256,7 +312,7 @@ export const deleteAiProvider = async (id: string): Promise<IAiProviderList> => 
 
 /** `ids` is the new order of the saved providers; ids it leaves out keep their place after the listed ones. */
 export const reorderAiProviders = async (ids: string[]): Promise<IAiProviderList> => {
-  const rows = await readRows();
+  const { rows } = await readSettings();
   const known = new Set(rows.map((row) => row.id));
   const listed = [...new Set(ids)].filter((id) => known.has(id));
   const order = [...listed, ...rows.map((row) => row.id).filter((id) => !listed.includes(id))];
@@ -268,14 +324,36 @@ export const reorderAiProviders = async (ids: string[]): Promise<IAiProviderList
   return listAiProviders();
 };
 
+const findEnvProvider = (id: string, prices: EnvPrices): ILlmProvider => {
+  const provider = getEnvProviders(prices).find((entry) => entry.id === id);
+
+  if (!provider) throw { status: HttpStatus.NOT_FOUND, message: 'Provider not found' };
+
+  return provider;
+};
+
+/** Prices of an environment provider: the only thing an admin can set on one. */
+export const updateEnvProviderPrices = async (
+  id: string,
+  input: z.output<typeof aiProviderPricesSchema>
+): Promise<IAiProviderList> => {
+  findEnvProvider(id, {});
+
+  const value = { ...(await readEnvPrices()), [id]: input };
+
+  await prisma.appSetting.upsert({
+    where: { key: ENV_PRICES_KEY },
+    create: { key: ENV_PRICES_KEY, value },
+    update: { value },
+  });
+
+  return listAiProviders();
+};
+
 /** A saved or environment provider with its key, for a connection test. Disabled ones can be tested too. */
 export const getProviderForTest = async (id: string): Promise<ILlmProvider> => {
   if (id.startsWith(ENV_PREFIX)) {
-    const provider = getEnvProviders().find((entry) => entry.id === id);
-
-    if (!provider) throw { status: HttpStatus.NOT_FOUND, message: 'Provider not found' };
-
-    return withGatewayHeaders(provider);
+    return withGatewayHeaders(findEnvProvider(id, {}));
   }
 
   const row = await findRow(id);
@@ -285,5 +363,12 @@ export const getProviderForTest = async (id: string): Promise<ILlmProvider> => {
     throw { status: HttpStatus.BAD_REQUEST, message: 'Enter the API key again', errorCode: 'key_required' };
   }
 
-  return withGatewayHeaders({ id: row.id, name: row.name, baseUrl: row.baseUrl, apiKey, model: row.model });
+  return withGatewayHeaders({
+    id: row.id,
+    name: row.name,
+    baseUrl: row.baseUrl,
+    apiKey,
+    model: row.model,
+    ...rowPrices(row),
+  });
 };

@@ -138,7 +138,7 @@ export const generateLlmQuestions = async (
           { role: 'user', content: `Topic: ${topic}\nWrite ${perTopic} distinct questions with mixed difficulty.` },
         ],
         generatedSchema,
-        { temperature: 0.7 }
+        { temperature: 0.7, usage: { feature: 'ingestion' } }
       );
 
       log(`  ${topic}: ${generated.length} questions`);
@@ -188,7 +188,8 @@ export const enrichCrawledQuestions = async <
           },
           { role: 'user', content: batch.map((question, index) => `${index}. ${question.title}`).join('\n') },
         ],
-        enrichmentSchema
+        enrichmentSchema,
+        { usage: { feature: 'ingestion' } }
       );
 
       for (const item of items) {

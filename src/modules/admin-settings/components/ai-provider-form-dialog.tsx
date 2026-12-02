@@ -5,6 +5,7 @@ import { type FormEvent, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import {
+  aiProviderPricesSchema,
   createAiProviderSchema,
   type IAiProvider,
   updateAiProviderSchema,
@@ -26,7 +27,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useTranslations } from '@/hooks';
 
-const EMPTY = { name: '', baseUrl: '', model: '', apiKey: '', isEnabled: true };
+const EMPTY = { name: '', baseUrl: '', model: '', apiKey: '', isEnabled: true, inputPrice: '', outputPrice: '' };
 
 type FormState = typeof EMPTY;
 type TextField = Exclude<keyof FormState, 'isEnabled' | 'apiKey'>;
@@ -57,6 +58,7 @@ export function AiProviderFormDialog({ open, provider, onClose }: Props) {
   const [showKey, setShowKey] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isPending = create.isPending || update.isPending;
+  const isEnv = provider?.source === 'env';
 
   useEffect(() => {
     if (!open) return;
@@ -71,6 +73,8 @@ export function AiProviderFormDialog({ open, provider, onClose }: Props) {
             model: provider.model,
             apiKey: '',
             isEnabled: provider.isEnabled,
+            inputPrice: provider.inputPrice?.toString() ?? '',
+            outputPrice: provider.outputPrice?.toString() ?? '',
           }
         : EMPTY
     );
@@ -80,14 +84,25 @@ export function AiProviderFormDialog({ open, provider, onClose }: Props) {
     event.preventDefault();
     setError(null);
 
-    const body = (provider ? updateAiProviderSchema : createAiProviderSchema).safeParse(form);
+    const savedSchema = isEnv ? aiProviderPricesSchema : updateAiProviderSchema;
+    const schema = provider ? savedSchema : createAiProviderSchema;
+    const body = schema.safeParse(form);
 
     if (!body.success) {
-      return setError(t(body.error.issues[0]?.path[0] === 'baseUrl' ? 'errors.endpoint' : 'errors.required'));
+      const path = String(body.error.issues[0]?.path[0]);
+
+      if (path.endsWith('Price')) return setError(t('errors.price'));
+
+      return setError(t(path === 'baseUrl' ? 'errors.endpoint' : 'errors.required'));
     }
 
     try {
-      if (provider) await update.mutateAsync({ id: provider.id, body: form });
+      if (isEnv) {
+        await update.mutateAsync({
+          id: provider.id,
+          body: { inputPrice: form.inputPrice, outputPrice: form.outputPrice },
+        });
+      } else if (provider) await update.mutateAsync({ id: provider.id, body: form });
       else await create.mutateAsync(form);
 
       toast.success(t('saved'));
@@ -113,51 +128,80 @@ export function AiProviderFormDialog({ open, provider, onClose }: Props) {
     </div>
   );
 
+  const priceField = (name: 'inputPrice' | 'outputPrice', label: string) => (
+    <div className='space-y-1.5'>
+      <Label htmlFor={`ai-provider-${name}`}>{label}</Label>
+      <Input
+        id={`ai-provider-${name}`}
+        inputMode='decimal'
+        value={form[name]}
+        placeholder='0.00'
+        autoComplete='off'
+        onChange={(event) => setForm((current) => ({ ...current, [name]: event.target.value }))}
+      />
+    </div>
+  );
+
+  const prices = (
+    <div className='space-y-1.5'>
+      <div className='grid grid-cols-2 gap-3'>
+        {priceField('inputPrice', t('inputPrice'))}
+        {priceField('outputPrice', t('outputPrice'))}
+      </div>
+      <p className='text-muted-foreground text-xs'>{t('priceHint')}</p>
+    </div>
+  );
+
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !isPending && onClose()}>
       <DialogContent className='max-h-[90dvh] overflow-y-auto sm:max-w-lg'>
         <DialogHeader>
           <DialogTitle>{provider ? t('editTitle', { name: provider.name }) : t('addTitle')}</DialogTitle>
-          <DialogDescription>{t('formHint')}</DialogDescription>
+          <DialogDescription>{t(isEnv ? 'envFormHint' : 'formHint')}</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className='grid gap-4' noValidate>
-          {field('name', t('name'), 'OpenAI')}
-          {field('baseUrl', t('endpoint'), 'https://api.openai.com/v1', t('endpointHint'))}
-          {field('model', t('model'), 'gpt-4o-mini')}
-          <div className='space-y-1.5'>
-            <Label htmlFor='ai-provider-apiKey'>{t('apiKey')}</Label>
-            <div className='flex gap-2'>
-              <Input
-                id='ai-provider-apiKey'
-                type={showKey ? 'text' : 'password'}
-                value={form.apiKey}
-                placeholder={provider?.keyMask || 'sk-...'}
-                autoComplete='new-password'
-                onChange={(event) => setForm((current) => ({ ...current, apiKey: event.target.value }))}
-              />
-              <Button
-                type='button'
-                variant='outline'
-                size='icon'
-                aria-label={t(showKey ? 'hideKey' : 'showKey')}
-                onClick={() => setShowKey((current) => !current)}
-              >
-                {showKey ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
-              </Button>
-            </div>
-            <p className='text-muted-foreground text-xs'>{t(provider ? 'apiKeyKeepHint' : 'apiKeyHint')}</p>
-          </div>
-          <div className='flex items-center gap-3'>
-            <Switch
-              id='ai-provider-enabled'
-              checked={form.isEnabled}
-              onCheckedChange={(isEnabled) => setForm((current) => ({ ...current, isEnabled }))}
-            />
-            <div>
-              <Label htmlFor='ai-provider-enabled'>{t('enabled')}</Label>
-              <p className='text-muted-foreground text-xs'>{t('enabledHint')}</p>
-            </div>
-          </div>
+          {isEnv ? null : (
+            <>
+              {field('name', t('name'), 'OpenAI')}
+              {field('baseUrl', t('endpoint'), 'https://api.openai.com/v1', t('endpointHint'))}
+              {field('model', t('model'), 'gpt-4o-mini')}
+              <div className='space-y-1.5'>
+                <Label htmlFor='ai-provider-apiKey'>{t('apiKey')}</Label>
+                <div className='flex gap-2'>
+                  <Input
+                    id='ai-provider-apiKey'
+                    type={showKey ? 'text' : 'password'}
+                    value={form.apiKey}
+                    placeholder={provider?.keyMask || 'sk-...'}
+                    autoComplete='new-password'
+                    onChange={(event) => setForm((current) => ({ ...current, apiKey: event.target.value }))}
+                  />
+                  <Button
+                    type='button'
+                    variant='outline'
+                    size='icon'
+                    aria-label={t(showKey ? 'hideKey' : 'showKey')}
+                    onClick={() => setShowKey((current) => !current)}
+                  >
+                    {showKey ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
+                  </Button>
+                </div>
+                <p className='text-muted-foreground text-xs'>{t(provider ? 'apiKeyKeepHint' : 'apiKeyHint')}</p>
+              </div>
+              <div className='flex items-center gap-3'>
+                <Switch
+                  id='ai-provider-enabled'
+                  checked={form.isEnabled}
+                  onCheckedChange={(isEnabled) => setForm((current) => ({ ...current, isEnabled }))}
+                />
+                <div>
+                  <Label htmlFor='ai-provider-enabled'>{t('enabled')}</Label>
+                  <p className='text-muted-foreground text-xs'>{t('enabledHint')}</p>
+                </div>
+              </div>
+            </>
+          )}
+          {prices}
           {error ? (
             <p role='alert' className='text-destructive text-sm'>
               {error}

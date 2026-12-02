@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
     // Charged before the LLM call and given back if no analysis comes out of it.
     usageId = await consumeUsage(profile, UsageKind.CV);
 
-    const parsedData = await analyzeResume(rawText, locale);
+    const parsedData = await analyzeResume(rawText, locale, profile.id);
 
     const safeName = file.name.replace(/[^\w.-]+/g, '_').slice(-80) || 'cv.pdf';
     const path = `${profile.id}/${crypto.randomUUID()}-${safeName}`;

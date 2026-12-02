@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 
-import type { createAiProviderSchema, updateAiProviderSchema } from './schema';
+import type { aiProviderPricesSchema, createAiProviderSchema, updateAiProviderSchema } from './schema';
 
 export interface IAiProvider {
   id: string;
@@ -10,6 +10,9 @@ export interface IAiProvider {
   /** The key with everything but its ends hidden; empty when it can no longer be decrypted. */
   keyMask: string;
   isEnabled: boolean;
+  /** USD per 1,000,000 prompt / completion tokens, for the cost statistics; `null` when not entered. */
+  inputPrice: number | null;
+  outputPrice: number | null;
   /** `env` providers come from the deployment's environment and are read-only. */
   source: 'admin' | 'env';
 }
@@ -30,3 +33,4 @@ export interface IAiProviderTestResult {
 
 export type ICreateAiProviderBody = z.input<typeof createAiProviderSchema>;
 export type IUpdateAiProviderBody = z.input<typeof updateAiProviderSchema>;
+export type IAiProviderPricesBody = z.input<typeof aiProviderPricesSchema>;

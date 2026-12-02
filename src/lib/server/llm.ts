@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import type { IAiProviderTestResult } from '@/api/ai-providers/type';
 import { env } from '@/constants/env';
 import { getLlmProviders, type ILlmProvider } from '@/lib/server/ai-providers';
+import { type IAiCallContext, type IAiTokenUsage, logAiCall } from '@/lib/server/ai-usage';
 
 export interface ILlmMessage {
   role: 'system' | 'user' | 'assistant';
@@ -10,6 +11,8 @@ export interface ILlmMessage {
 }
 
 interface ILlmOptions {
+  /** What the call is for and who caused it, for the admin usage statistics. */
+  usage: IAiCallContext;
   temperature?: number;
   /** Ask the provider for a JSON object (OpenAI `response_format`). */
   json?: boolean;
@@ -27,8 +30,8 @@ class ProviderStatusError extends Error {
 const callProvider = async (
   provider: ILlmProvider,
   messages: ILlmMessage[],
-  options: ILlmOptions & { timeoutMs?: number }
-): Promise<string> => {
+  options: Omit<ILlmOptions, 'usage'> & { timeoutMs?: number }
+): Promise<{ content: string; usage: IAiTokenUsage }> => {
   const response = await fetch(`${provider.baseUrl}/chat/completions`, {
     method: 'POST',
     // A redirect would carry the request (and its key) to a host nobody validated.
@@ -54,12 +57,22 @@ const callProvider = async (
     );
   }
 
-  const body = (await response.json()) as { choices?: { message?: { content?: string | null } }[] };
+  const body = (await response.json()) as {
+    choices?: { message?: { content?: string | null } }[];
+    usage?: { prompt_tokens?: number; completion_tokens?: number; cost?: number };
+  };
   const content = body.choices?.[0]?.message?.content?.trim();
 
   if (!content) throw new Error(`${provider.name} returned an empty completion`);
 
-  return content;
+  return {
+    content,
+    usage: {
+      promptTokens: body.usage?.prompt_tokens ?? 0,
+      completionTokens: body.usage?.completion_tokens ?? 0,
+      cost: body.usage?.cost,
+    },
+  };
 };
 
 export const LLM_UNAVAILABLE_CODE = 'ai_unavailable';
@@ -85,7 +98,7 @@ export const testProvider = async (provider: ILlmProvider): Promise<IAiProviderT
 };
 
 /** Chat completion that moves on to the next provider when one fails. */
-export const chatCompletion = async (messages: ILlmMessage[], options: ILlmOptions = {}): Promise<string> => {
+export const chatCompletion = async (messages: ILlmMessage[], options: ILlmOptions): Promise<string> => {
   const providers = await getLlmProviders();
 
   if (!providers.length) throw { status: 503, message: 'No LLM provider is configured' };
@@ -93,10 +106,24 @@ export const chatCompletion = async (messages: ILlmMessage[], options: ILlmOptio
   const failures: string[] = [];
 
   for (const provider of providers) {
+    const start = Date.now();
+
     try {
-      return await callProvider(provider, messages, options);
+      const { content, usage } = await callProvider(provider, messages, options);
+
+      await logAiCall({ ...options.usage, provider, ms: Date.now() - start, usage });
+
+      return content;
     } catch (error) {
-      failures.push(error instanceof Error ? error.message : String(error));
+      const message = error instanceof Error ? error.message : String(error);
+
+      failures.push(message);
+      await logAiCall({
+        ...options.usage,
+        provider,
+        ms: Date.now() - start,
+        error: { message, status: error instanceof ProviderStatusError ? error.status : undefined },
+      });
     }
   }
 
@@ -132,7 +159,7 @@ export const extractJson = (text: string): unknown => {
 export const chatCompletionJson = async <T extends z.ZodType>(
   messages: ILlmMessage[],
   schema: T,
-  options: Omit<ILlmOptions, 'json'> = {}
+  options: Omit<ILlmOptions, 'json'>
 ): Promise<z.output<T>> => {
   let conversation = messages;
   let lastError = '';

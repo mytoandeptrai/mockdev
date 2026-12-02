@@ -178,8 +178,58 @@
         "keyRequired": "Enter the API key again.",
         "secretMissing": "Keys cannot be saved: this deployment has no database connection or AI_SETTINGS_SECRET to encrypt them with.",
         "tooMany": "There are too many providers. Delete one first.",
-        "saveFailed": "Could not save. Please try again."
-      }
+        "saveFailed": "Could not save. Please try again.",
+        "price": "Prices must be numbers of 0 or more."
+      },
+      "envFormHint": "This provider is set by the deployment. Only its prices can be changed here.",
+      "inputPrice": "Input price (USD / 1M tokens)",
+      "outputPrice": "Output price (USD / 1M tokens)",
+      "priceHint": "Used to turn token counts into cost in the AI usage statistics. Leave both empty to show tokens only.",
+      "price": "${input} in · ${output} out per 1M tokens",
+      "noPrice": "No price set: usage shows tokens only",
+      "editPrice": "Set prices for {name}"
+    }
+  },
+  "aiUsage": {
+    "title": "AI usage",
+    "subtitle": "Every request sent to an AI provider, with tokens, cost and errors.",
+    "period": "Period",
+    "days": "Last {days} days",
+    "loadError": "Could not load the AI usage.",
+    "empty": "No AI calls in this period.",
+    "calls": "Calls",
+    "errors": "Errors",
+    "tokensIn": "Tokens in",
+    "tokensOut": "Tokens out",
+    "cost": "Cost (USD)",
+    "avgMs": "Avg. time",
+    "errorRate": "{rate}% failed",
+    "noCost": "No price",
+    "costHint": "Cost is what the provider reports, or tokens times the prices set in Settings at the time of the call. Calls without a price count as no cost.",
+    "byDay": "By day",
+    "byProvider": "By provider and model",
+    "byFeature": "By feature",
+    "topUsers": "Top users",
+    "recentErrors": "Recent errors",
+    "day": "Day",
+    "provider": "Provider",
+    "model": "Model",
+    "feature": "Feature",
+    "user": "User",
+    "time": "Time",
+    "status": "Status",
+    "error": "Error",
+    "deletedUser": "Deleted user",
+    "system": "System",
+    "features": {
+      "interview": "Interview",
+      "hint": "Hint",
+      "feedback": "Feedback",
+      "outline": "Answer outline",
+      "resume": "CV analysis",
+      "job_match": "JD match",
+      "transcription": "Voice transcription",
+      "ingestion": "Question generation"
     }
   }
 }
