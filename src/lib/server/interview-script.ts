@@ -91,11 +91,12 @@ const normalize = (text: string) =>
 
 /** Feedback must quote the candidate: keep only evidence whose quote really appears in what they said. */
 export const filterGroundedEvidence = <T extends { quote: string }>(evidence: T[], candidateAnswers: string[]): T[] => {
-  const transcript = normalize(candidateAnswers.join(' '));
+  // Match whole words inside a single answer: a quote stitched from two answers is not something they said.
+  const answers = candidateAnswers.map((answer) => ` ${normalize(answer)} `);
 
   return evidence.filter(({ quote }) => {
     const needle = normalize(quote);
 
-    return needle.length >= 8 && transcript.includes(needle);
+    return needle.length >= 8 && answers.some((answer) => answer.includes(` ${needle} `));
   });
 };

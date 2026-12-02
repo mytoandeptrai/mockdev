@@ -63,4 +63,15 @@ describe('interview script', () => {
 
     expect(filterGroundedEvidence(evidence, answers).map(({ id }) => id)).toEqual([1, 2]);
   });
+
+  it('rejects quotes stitched across answers or cut inside a word', () => {
+    const answers = ['I owned the consumer', 'group rebalancing was painful'];
+    const evidence = [
+      { quote: 'the consumer group rebalancing', id: 1 },
+      { quote: 'owned the consum', id: 2 },
+      { quote: 'rebalancing was painful', id: 3 },
+    ];
+
+    expect(filterGroundedEvidence(evidence, answers).map(({ id }) => id)).toEqual([3]);
+  });
 });
