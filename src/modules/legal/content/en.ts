@@ -20,7 +20,12 @@ This policy explains what data {name} collects when you use {url}, why, and what
 
 ## Voice
 
-When you answer by voice, speech recognition is performed by your browser's built-in feature, which may send audio to the browser vendor (for example Google for Chrome) under their own privacy policy. {name} receives and stores only the resulting text, never the audio.
+When you answer by voice, your speech is turned into text in one of two ways, depending on your browser and on how the service is configured:
+
+- **In your browser:** speech recognition is performed by your browser's built-in feature, which may send audio to the browser vendor (for example Google for Chrome) under their own privacy policy. {name} receives only the resulting text.
+- **By recording:** your answer is recorded (up to 3 minutes at a time) and sent through our servers to our AI provider (Google Gemini), which returns the text. The answer box tells you when your answer is being recorded.
+
+In both cases {name} stores only the resulting text, never the audio.
 
 ## How we use your data
 
@@ -42,7 +47,7 @@ AI output can be inaccurate. Scores and feedback are for practice only.
 | Provider | Purpose |
 |---|---|
 | Supabase | Authentication, database and CV file storage |
-| Google (Gemini API) | AI analysis, interviewing, hints and feedback |
+| Google (Gemini API) | AI analysis, interviewing, hints and feedback; turning recorded answers into text |
 | An OpenAI-compatible backup AI provider | Used only when the primary AI provider is unavailable |
 | Google (Sign in with Google) | Optional sign-in, when available |
 | PayOS | Payment processing by bank transfer |
