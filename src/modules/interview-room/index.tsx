@@ -10,6 +10,7 @@ import { ROUTES } from '@/constants/routes';
 import { useTranslations } from '@/hooks';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
+import { DifficultyBadge } from '@/modules/questions/components/question-badges';
 import { AudioWave } from './components/audio-wave';
 import { Composer } from './components/composer';
 import { FeedbackReport } from './components/feedback-report';
@@ -65,6 +66,9 @@ export default function InterviewRoomPage({ sessionId }: { sessionId: string }) 
   if (isLoading) return <Loader className='text-muted-foreground mx-auto mt-20 size-6 animate-spin' />;
   if (isError || !session) return <p className='text-destructive text-sm'>{t('room.loadError')}</p>;
 
+  const isAiUnavailable = (send.error?.details as { code?: string } | undefined)?.code === 'ai_unavailable';
+  const sendError = t(isAiUnavailable ? 'room.aiUnavailable' : 'room.sendError');
+
   const endNow = () => {
     cancel();
     finishRequestedRef.current = true;
@@ -77,7 +81,7 @@ export default function InterviewRoomPage({ sessionId }: { sessionId: string }) 
         <h1 className='text-xl font-bold'>{session.questionTitle ?? session.targetRole}</h1>
         <div className='flex flex-wrap gap-2'>
           <Badge variant='secondary'>{t(`mode.${session.mode}`)}</Badge>
-          <Badge variant='outline'>{session.targetLevel}</Badge>
+          <DifficultyBadge difficulty={session.targetLevel} />
           <Badge variant='outline'>{t(`status.${session.status}`)}</Badge>
         </div>
       </div>
@@ -123,7 +127,7 @@ export default function InterviewRoomPage({ sessionId }: { sessionId: string }) 
           <p className='text-muted-foreground text-sm'>{t('room.readyHint', { minutes: session.durationMinutes })}</p>
           {send.isError ? (
             <p role='alert' className='text-destructive text-sm'>
-              {t('room.sendError')}
+              {sendError}
             </p>
           ) : null}
           <Button size='lg' onClick={() => send.mutate({ id: sessionId, locale })} disabled={send.isPending}>
@@ -207,7 +211,7 @@ export default function InterviewRoomPage({ sessionId }: { sessionId: string }) 
           <>
             {send.isError ? (
               <p role='alert' className='text-destructive px-4 pt-2 text-sm'>
-                {t('room.sendError')}
+                {sendError}
               </p>
             ) : null}
             <Composer

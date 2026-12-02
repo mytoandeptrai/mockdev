@@ -12,6 +12,8 @@ import { transformMetaToPaginationState } from '@/utils/pagination';
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
+  /** Makes the whole row clickable (interactive cells should still handle their own clicks). */
+  onRowClick?: (row: TData) => void;
   onPaginationChange: (pagination: { pageIndex: number; pageSize: number }) => void;
   listMeta?: IPageInfo;
   containerClassName?: string;
@@ -20,6 +22,7 @@ interface DataTableProps<TData, TValue> {
 export function DataTable<TData, TValue>({
   columns,
   data,
+  onRowClick,
   onPaginationChange,
   listMeta,
   containerClassName,
@@ -63,7 +66,12 @@ export function DataTable<TData, TValue>({
         <TableBody>
           {table.getRowModel().rows?.length ? (
             table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id} data-state={row.getIsSelected() && 'selected'}>
+              <TableRow
+                key={row.id}
+                data-state={row.getIsSelected() && 'selected'}
+                className={onRowClick ? 'cursor-pointer' : undefined}
+                onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+              >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
                 ))}

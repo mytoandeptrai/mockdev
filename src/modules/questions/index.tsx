@@ -28,7 +28,13 @@ export default function QuestionsPage() {
       <p className='text-muted-foreground text-sm' aria-live='polite'>
         {data ? t('total', { count: data.meta.total }) : null}
       </p>
-      <DataTable columns={columns} data={data?.items ?? []} listMeta={data?.meta} onPaginationChange={setPagination} />
+      <DataTable
+        onRowClick={(question) => setOpenId(question.id)}
+        columns={columns}
+        data={data?.items ?? []}
+        listMeta={data?.meta}
+        onPaginationChange={setPagination}
+      />
       <QuestionDetailSheet questionId={openId} onClose={() => setOpenId(null)} />
     </>
   );

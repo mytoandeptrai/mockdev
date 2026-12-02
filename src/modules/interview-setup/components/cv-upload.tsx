@@ -11,7 +11,14 @@ import { cn } from '@/lib/utils';
 import type { IApiError } from '@/types/type';
 
 const MAX_SIZE_MB = CV_MAX_SIZE_BYTES / 1024 / 1024;
-const KNOWN_ERRORS = ['invalid_type', 'file_too_large', 'empty_pdf', 'unreadable_pdf', 'upload_failed'] as const;
+const KNOWN_ERRORS = [
+  'invalid_type',
+  'file_too_large',
+  'empty_pdf',
+  'unreadable_pdf',
+  'upload_failed',
+  'ai_unavailable',
+] as const;
 
 /** PDF picker (click or drop). The file goes to the BFF, which stores, parses and analyses it. */
 export function CvUpload({ resume }: { resume: IResume | null | undefined }) {

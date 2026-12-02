@@ -52,6 +52,7 @@
       "empty_pdf": "Không tìm thấy văn bản trong PDF này. Không hỗ trợ ảnh scan: hãy xuất CV dạng PDF văn bản.",
       "unreadable_pdf": "Tệp này không phải PDF đọc được.",
       "upload_failed": "Tải lên thất bại. Vui lòng thử lại.",
+      "ai_unavailable": "AI đang quá tải nên CV chưa được phân tích. Vui lòng thử lại sau ít phút.",
       "generic": "Không thể phân tích CV. Vui lòng thử lại.",
       "start": "Không thể bắt đầu phỏng vấn. Vui lòng thử lại.",
       "roleRequired": "Hãy cho biết vị trí bạn đang chuẩn bị."
@@ -91,6 +92,7 @@
     "generatingFeedback": "Buổi phỏng vấn đã xong. Đang chuẩn bị đánh giá...",
     "feedbackError": "Không thể tạo đánh giá.",
     "retryFeedback": "Thử lại",
+    "aiUnavailable": "AI phỏng vấn đang quá tải. Vui lòng thử lại sau ít phút.",
     "sendError": "Người phỏng vấn chưa trả lời được. Vui lòng gửi lại.",
     "loadError": "Không tìm thấy buổi phỏng vấn này.",
     "newInterview": "Phỏng vấn mới"

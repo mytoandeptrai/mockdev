@@ -77,6 +77,8 @@ const callProvider = async (provider: ILlmProvider, messages: ILlmMessage[], opt
   return content;
 };
 
+export const LLM_UNAVAILABLE_CODE = 'ai_unavailable';
+
 /** Chat completion with automatic fallback to the secondary provider. */
 export const chatCompletion = async (messages: ILlmMessage[], options: ILlmOptions = {}): Promise<string> => {
   const providers = getLlmProviders();
@@ -93,7 +95,10 @@ export const chatCompletion = async (messages: ILlmMessage[], options: ILlmOptio
     }
   }
 
-  throw { status: 502, message: `LLM request failed: ${failures.join(' | ')}` };
+  // Provider answers can carry account details: they go to the server log, the browser gets a stable code.
+  console.error(`LLM request failed: ${failures.join(' | ')}`);
+
+  throw { status: 503, message: 'The AI provider is unavailable', errorCode: LLM_UNAVAILABLE_CODE };
 };
 
 /** Models sometimes wrap JSON in a Markdown fence or add a sentence around it. */

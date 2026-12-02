@@ -26,10 +26,13 @@ export const useCreateInterviewMutation = () => {
 
 export const useSendInterviewMessageMutation = () => {
   const store = useStoreSession();
+  const queryClient = useQueryClient();
 
   return useMutation<IInterviewSession, IApiError, { id: string; content?: string; locale: string }>({
     mutationFn: sendInterviewMessageRequest,
     onSuccess: store,
+    // The turn may have been saved even though this request failed (reload mid-answer, duplicate turn).
+    onError: (_error, { id }) => queryClient.invalidateQueries({ queryKey: interviewQueryKeys.detail(id) }),
   });
 };
 

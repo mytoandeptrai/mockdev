@@ -19,7 +19,7 @@ export const useQuestionColumns = (onOpen: (id: string) => void): ColumnDef<IQue
           <button
             type='button'
             onClick={() => onOpen(row.original.id)}
-            className='hover:text-primary max-w-xl text-left font-medium whitespace-normal hover:underline'
+            className='hover:text-primary max-w-xl min-w-56 text-left font-medium whitespace-normal hover:underline'
           >
             {row.original.title}
           </button>

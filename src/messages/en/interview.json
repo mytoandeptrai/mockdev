@@ -52,6 +52,7 @@
       "empty_pdf": "We could not find any text in this PDF. Scanned images are not supported: export your CV as a text PDF.",
       "unreadable_pdf": "This file is not a readable PDF.",
       "upload_failed": "The upload failed. Please try again.",
+      "ai_unavailable": "Our AI is busy right now, so your CV was not analysed. Please try again in a few minutes.",
       "generic": "We could not analyse your CV. Please try again.",
       "start": "We could not start the interview. Please try again.",
       "roleRequired": "Tell us which role you are preparing for."
@@ -91,6 +92,7 @@
     "generatingFeedback": "Interview finished. Preparing your feedback...",
     "feedbackError": "We could not generate your feedback.",
     "retryFeedback": "Try again",
+    "aiUnavailable": "The AI interviewer is busy right now. Please try again in a few minutes.",
     "sendError": "The interviewer could not answer. Please send again.",
     "loadError": "This interview could not be found.",
     "newInterview": "New interview"
