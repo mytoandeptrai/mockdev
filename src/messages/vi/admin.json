@@ -176,7 +176,7 @@
         "required": "Hãy điền tên, endpoint, model và API key.",
         "endpoint": "Endpoint phải là URL https công khai.",
         "keyRequired": "Hãy nhập lại API key.",
-        "secretMissing": "Chưa lưu được key: hãy đặt AI_SETTINGS_SECRET trong biến môi trường của bản deploy rồi deploy lại.",
+        "secretMissing": "Không lưu được key: bản deploy này chưa có kết nối database hoặc AI_SETTINGS_SECRET để mã hóa.",
         "tooMany": "Có quá nhiều nhà cung cấp. Hãy xóa bớt một cái.",
         "saveFailed": "Không lưu được. Vui lòng thử lại."
       }

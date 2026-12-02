@@ -336,7 +336,7 @@ model AiProvider {
   name      String
   baseUrl   String
   model     String
-  /// AES-256-GCM ciphertext (`AI_SETTINGS_SECRET`).
+  /// AES-256-GCM ciphertext.
   apiKeyEnc String
   isEnabled Boolean  @default(true)
   position  Int      @default(0)

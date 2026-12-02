@@ -59,8 +59,18 @@ const readRows = () => prisma.aiProvider.findMany({ orderBy: [{ position: 'asc' 
 
 type Row = Awaited<ReturnType<typeof readRows>>[number];
 
-const decryptKey = (row: Row): string | null =>
-  env.AI_SETTINGS_SECRET ? decryptSecret(env.AI_SETTINGS_SECRET, row.apiKeyEnc) : null;
+/**
+ * What the saved keys are encrypted with: `AI_SETTINGS_SECRET` when the deployment sets one, otherwise the database
+ * connection string, which is a server-only secret every deployment already has. Changing either makes the saved
+ * keys unreadable.
+ */
+const getSecret = (): string | undefined => env.AI_SETTINGS_SECRET ?? env.DATABASE_URL;
+
+const decryptKey = (row: Row): string | null => {
+  const secret = getSecret();
+
+  return secret ? decryptSecret(secret, row.apiKeyEnc) : null;
+};
 
 let cache: { rows: Row[]; until: number } | null = null;
 
@@ -127,7 +137,7 @@ export const listAiProviders = async (): Promise<IAiProviderList> => {
         })
       ),
     ],
-    canSaveKeys: Boolean(env.AI_SETTINGS_SECRET),
+    canSaveKeys: Boolean(getSecret()),
   };
 };
 
@@ -162,15 +172,17 @@ const assertEndpoint = (baseUrl: string) => {
 };
 
 const requireSecret = (): string => {
-  if (!env.AI_SETTINGS_SECRET) {
+  const secret = getSecret();
+
+  if (!secret) {
     throw {
       status: HttpStatus.SERVICE_UNAVAILABLE,
-      message: 'AI_SETTINGS_SECRET is not set',
+      message: 'No secret to encrypt the key with',
       errorCode: 'secret_missing',
     };
   }
 
-  return env.AI_SETTINGS_SECRET;
+  return secret;
 };
 
 const MAX_PROVIDERS = 20;

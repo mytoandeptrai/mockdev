@@ -17,7 +17,7 @@ export interface IAiProvider {
 export interface IAiProviderList {
   /** In the order they are tried: the admin's own first, then the environment's. */
   providers: IAiProvider[];
-  /** `false` when the deployment has no `AI_SETTINGS_SECRET`, so keys cannot be stored. */
+  /** `false` when the deployment has nothing to encrypt keys with, so they cannot be stored. */
   canSaveKeys: boolean;
 }
 

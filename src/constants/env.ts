@@ -32,7 +32,7 @@ const envSchema = z.object({
   LLM_MODEL: z.string().min(1).optional(),
   AGNES_API_KEY: z.string().min(1).optional(),
   LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(250_000),
-  /** Encrypts the API keys admins save in the AI settings (server only). Without it they cannot be saved. */
+  /** Encrypts the API keys admins save in the AI settings (server only). Optional: `DATABASE_URL` is used without it. */
   AI_SETTINGS_SECRET: z.string().min(16).optional(),
 
   /** PayOS payment channel (server only). The three keys come together: any missing key closes payments. */

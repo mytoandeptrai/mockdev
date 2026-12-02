@@ -176,7 +176,7 @@
         "required": "Fill in the name, endpoint, model and API key.",
         "endpoint": "The endpoint must be a public https URL.",
         "keyRequired": "Enter the API key again.",
-        "secretMissing": "Keys cannot be saved yet: set AI_SETTINGS_SECRET in the deployment's environment and redeploy.",
+        "secretMissing": "Keys cannot be saved: this deployment has no database connection or AI_SETTINGS_SECRET to encrypt them with.",
         "tooMany": "There are too many providers. Delete one first.",
         "saveFailed": "Could not save. Please try again."
       }
