@@ -35,7 +35,12 @@ export function Composer({ disabled, speechLang, onSend, onListenStart }: Props)
     if (!content || disabled) return;
 
     stop();
-    onSend(content, () => setDraft(''));
+    // Dictation can still deliver a last phrase while the answer is being sent: keep whatever was added since.
+    onSend(content, () =>
+      setDraft((current) =>
+        current.trim().startsWith(content) ? current.trim().slice(content.length).trim() : current
+      )
+    );
   };
 
   const toggleMic = () => {
