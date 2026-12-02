@@ -65,6 +65,7 @@ export function RegisterForm() {
 
       if (code === AUTH_ERROR_CODES.EMAIL_TAKEN) setError(t('emailTaken'));
       else if (code === AUTH_ERROR_CODES.WEAK_PASSWORD) setError(t('weakPassword'));
+      else if (code === 'over_email_send_rate_limit') setError(t('rateLimited'));
       else setError(t('registerFailed'));
     }
   };
