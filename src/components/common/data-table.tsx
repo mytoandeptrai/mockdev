@@ -6,11 +6,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { DataTablePagination } from './data-table-pagination';
 import type { IPageInfo } from '@/types/type';
 import { cn } from '@/lib/utils';
+import { useTranslations } from '@/hooks/use-translations';
 import { transformMetaToPaginationState } from '@/utils/pagination';
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
+  /** Makes the whole row clickable (interactive cells should still handle their own clicks). */
+  onRowClick?: (row: TData) => void;
   onPaginationChange: (pagination: { pageIndex: number; pageSize: number }) => void;
   listMeta?: IPageInfo;
   containerClassName?: string;
@@ -19,10 +22,12 @@ interface DataTableProps<TData, TValue> {
 export function DataTable<TData, TValue>({
   columns,
   data,
+  onRowClick,
   onPaginationChange,
   listMeta,
   containerClassName,
 }: DataTableProps<TData, TValue>) {
+  const { t } = useTranslations('common');
   const table = useReactTable({
     pageCount: listMeta?.total_pages || 0,
     data,
@@ -43,7 +48,7 @@ export function DataTable<TData, TValue>({
   });
 
   return (
-    <div className={cn('rounded-md border pb-2', containerClassName)}>
+    <div className={cn('surface overflow-hidden pb-2', containerClassName)}>
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
@@ -61,7 +66,12 @@ export function DataTable<TData, TValue>({
         <TableBody>
           {table.getRowModel().rows?.length ? (
             table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id} data-state={row.getIsSelected() && 'selected'}>
+              <TableRow
+                key={row.id}
+                data-state={row.getIsSelected() && 'selected'}
+                className={onRowClick ? 'cursor-pointer' : undefined}
+                onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+              >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
                 ))}
@@ -70,7 +80,7 @@ export function DataTable<TData, TValue>({
           ) : (
             <TableRow>
               <TableCell colSpan={columns.length} className='h-24 text-center'>
-                No results.
+                {t('noResults')}
               </TableCell>
             </TableRow>
           )}

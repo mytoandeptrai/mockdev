@@ -9,12 +9,6 @@ export const DEFAULT_PAGINATION = {
 /** Debounce delay (ms) used by search inputs. */
 export const SEARCH_DEBOUNCE_MS = 500;
 
-/** The only account accepted while no backend is configured (demo mode). */
-export const DEMO_ACCOUNT = {
-  email: 'demo@example.com',
-  password: 'demo1234',
-} as const;
-
 export const STORAGE_KEYS = {
   SESSION: 'session-store',
 } as const;
@@ -50,3 +44,13 @@ export const NUMBER_FORMAT_LOOK_UP = [
   { value: 1e15, symbol: 'P' },
   { value: 1e18, symbol: 'E' },
 ];
+
+/** CV upload limits (mirrored by the storage bucket configuration). */
+export const CV_MAX_SIZE_BYTES = 10 * 1024 * 1024;
+export const CV_MIME_TYPE = 'application/pdf';
+
+/** Interview length per mode, in minutes. */
+export const INTERVIEW_DURATION_MINUTES = {
+  QUICK_15: 15,
+  FULL_45: 45,
+} as const;

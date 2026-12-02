@@ -1,0 +1,198 @@
+{
+  "mode": {
+    "QUICK_15": "Quick (15 min)",
+    "FULL_45": "Full deep-dive (45 min)"
+  },
+  "modeHint": {
+    "QUICK_15": "Intro, one project deep-dive and a design scenario.",
+    "FULL_45": "Adds design follow-ups, a second project and behavioral questions."
+  },
+  "status": {
+    "PENDING": "Not started",
+    "IN_PROGRESS": "In progress",
+    "COMPLETED": "Completed"
+  },
+  "setup": {
+    "title": "Set up your mock interview",
+    "subtitle": "Four short steps. Your CV and the job description are optional but make the interview about your own projects and the job you want.",
+    "practiceBanner": "You are practicing one question:",
+    "practiceHint": "The interviewer will ask this question and probe your answer.",
+    "step1": "Upload your CV",
+    "step1Hint": "PDF only, up to {size} MB. It is stored privately and its text is sent to our AI provider for analysis.",
+    "dropzone": "Click to choose a PDF, or drop it here",
+    "analyzing": "Reading your CV and building your roadmap... this can take up to a minute.",
+    "replace": "Upload a different CV",
+    "usingCv": "Using {fileName}",
+    "skipCv": "Continue without a CV",
+    "step2": "Your CV analysis and prep roadmap",
+    "step2Empty": "Upload a CV to see your tech stack, the claims an interviewer will challenge, and a 3-pillar roadmap.",
+    "summary": "Profile",
+    "techStack": "Detected tech stack",
+    "projects": "Projects",
+    "metrics": "Metrics you claim",
+    "redFlags": "What an interviewer will challenge",
+    "none": "Nothing found.",
+    "roadmap": "Your 3-pillar prep roadmap",
+    "pillar": {
+      "projectDeepDive": "Project deep-dive",
+      "systemDesign": "System design & architecture",
+      "behavioralStar": "Behavioral (STAR)"
+    },
+    "likelyQuestions": "Likely questions",
+    "step3": "Choose the interview",
+    "targetRole": "Target role",
+    "targetRolePlaceholder": "e.g. Frontend Engineer",
+    "targetLevel": "Target level",
+    "modeLabel": "Length",
+    "start": "Start interview",
+    "starting": "Starting...",
+    "errors": {
+      "invalid_type": "Please choose a PDF file.",
+      "file_too_large": "This file is larger than {size} MB.",
+      "empty_pdf": "We could not find any text in this PDF. Scanned images are not supported: export your CV as a text PDF.",
+      "unreadable_pdf": "This file is not a readable PDF.",
+      "upload_failed": "The upload failed. Please try again.",
+      "ai_unavailable": "Our AI is busy right now, so your CV was not analysed. Please try again in a few minutes.",
+      "generic": "We could not analyse your CV. Please try again.",
+      "start": "We could not start the interview. Please try again.",
+      "roleRequired": "Tell us which role you are preparing for."
+    }
+  },
+  "phase": {
+    "INTRO": "Introduction",
+    "DEEP_DIVE": "Project deep-dive",
+    "SYSTEM_DESIGN": "System design",
+    "BEHAVIORAL": "Behavioral",
+    "QUESTION": "Practice question",
+    "FOLLOW_UP": "Follow-up",
+    "WRAP_UP": "Wrap-up"
+  },
+  "room": {
+    "interviewer": "AI interviewer",
+    "you": "You",
+    "thinking": "The interviewer is thinking...",
+    "turn": "Question {turn} of {total}",
+    "timeLeft": "Time left",
+    "readyTitle": "Ready when you are",
+    "readyHint": "The {minutes}-minute timer starts when the interviewer greets you. You can answer by voice or by typing.",
+    "begin": "Begin interview",
+    "connecting": "Connecting...",
+    "answerPlaceholder": "Type your answer, or use the microphone...",
+    "answerLabel": "Your answer",
+    "send": "Send answer",
+    "startMic": "Start speaking",
+    "stopMic": "Stop microphone",
+    "listening": "Listening...",
+    "voiceHint": "Tip: click the microphone to answer by voice. Press Ctrl+Enter to send.",
+    "voiceUnsupported": "Voice input is not available in this browser, so type your answer. Press Ctrl+Enter to send.",
+    "micError": "The microphone could not be used. Check the browser permission, or type your answer.",
+    "muteVoice": "Mute interviewer voice",
+    "unmuteVoice": "Turn on interviewer voice",
+    "end": "End interview",
+    "generatingFeedback": "Interview finished. Preparing your feedback...",
+    "feedbackError": "We could not generate your feedback.",
+    "retryFeedback": "Try again",
+    "aiUnavailable": "The AI interviewer is busy right now. Please try again in a few minutes.",
+    "sendError": "The interviewer could not answer. Please send again.",
+    "loadError": "This interview could not be found.",
+    "newInterview": "New interview",
+    "hint": {
+      "get": "Get a hint",
+      "loading": "Preparing your hint...",
+      "note": "Key points only, not the answer. One hint per question; it does not change your score.",
+      "offer": "Stuck on this one? A hint gives you the key points to cover.",
+      "used": "You used the hint for this question.",
+      "error": "The hint could not be generated. Try again.",
+      "dismiss": "Dismiss the hint offer",
+      "title": "Hint: points to cover"
+    }
+  },
+  "feedback": {
+    "overall": "Overall, out of 10",
+    "outOfTen": "{score}/10",
+    "dimension": {
+      "accuracy": "Accuracy",
+      "depth": "Depth",
+      "star": "STAR structure",
+      "communication": "Communication"
+    },
+    "verdict": {
+      "strength": "Strength",
+      "weakness": "To improve"
+    },
+    "evidence": "What you said",
+    "roadmap": "What to work on next",
+    "transcript": "Full transcript",
+    "none": "This interview ended before you answered, so there is no feedback.",
+    "hintsUsed": "{count, plural, =0 {No hints used} one {# hint used} other {# hints used}}. Hints do not affect your scores.",
+    "job": {
+      "title": "Against the job description",
+      "summary": "{met} of {total} main requirements clearly shown in your answers.",
+      "level": {
+        "met": "Shown",
+        "partial": "Partly shown",
+        "not_shown": "Not shown"
+      }
+    }
+  },
+  "history": {
+    "title": "Interview history",
+    "subtitle": "Every mock interview you have taken, with your score progress.",
+    "columns": {
+      "interview": "Interview",
+      "date": "Date",
+      "mode": "Mode",
+      "status": "Status",
+      "score": "Score",
+      "hints": "Hints"
+    },
+    "practiceOf": "Practice: {title}",
+    "allStatuses": "All statuses",
+    "allModes": "All modes",
+    "resetFilters": "Reset",
+    "searchPlaceholder": "Search by candidate name or email",
+    "total": "{count, plural, =0 {No interviews} one {# interview} other {# interviews}}",
+    "loadError": "The history could not be loaded. Please try again.",
+    "deleteTitle": "Delete this interview?",
+    "deleteDescription": "Its transcript, hints and feedback will be removed permanently. This cannot be undone.",
+    "deleted": "Interview deleted.",
+    "deleteFailed": "The interview could not be deleted. Please try again.",
+    "chart": {
+      "title": "Score progress",
+      "empty": "Complete an interview to see your score progress here.",
+      "up": "Up {change} points over your last {count} scored interviews",
+      "down": "Down {change} points over your last {count} scored interviews",
+      "label": "Overall score of your last {count} scored interviews; the latest is {score} out of 10",
+      "point": "{score}/10 on {date}"
+    }
+  },
+  "jd": {
+    "title": "Job description (optional)",
+    "subtitle": "Paste the job posting or upload it as a PDF. The interviewer will ask what this job really requires. It is used for this interview only.",
+    "placeholder": "Paste the job description here: responsibilities, requirements, tech stack...",
+    "upload": "Upload JD as PDF",
+    "match": "Match with my CV",
+    "analyse": "Analyse this job",
+    "clear": "Clear",
+    "hint": "Matching is optional and does not use up your plan. You can start the interview right away.",
+    "analysing": "Reading the job description... this can take up to a minute.",
+    "tooShort": "The job description needs at least {min} characters.",
+    "fit": "CV fit",
+    "noCv": "Upload a CV in step 1 to see how well you fit this job.",
+    "requirements": "What this job requires",
+    "topics": "Topics to revise",
+    "missing": "Required, but not in your CV",
+    "matched": "Required, and in your CV",
+    "badge": "Tailored to a job description",
+    "errors": {
+      "invalid_type": "Please choose a PDF file.",
+      "file_too_large": "This file is larger than {size} MB.",
+      "empty_pdf": "We could not find any text in this PDF. Paste the job description instead.",
+      "unreadable_pdf": "This file is not a readable PDF.",
+      "jd_too_short": "The job description needs at least {min} characters.",
+      "jd_rate_limit": "You have analysed many job descriptions in the last hour. You can still start the interview with this one.",
+      "ai_unavailable": "Our AI is busy right now. You can still start the interview with this job description.",
+      "generic": "We could not analyse this job description. You can still start the interview with it."
+    }
+  }
+}

@@ -1,57 +1,61 @@
-import { FileChartColumn, LayoutDashboardIcon } from 'lucide-react';
+import {
+  Bookmark,
+  BookOpen,
+  CreditCard,
+  History,
+  LayoutDashboard,
+  type LucideIcon,
+  Mic,
+  Package,
+  Receipt,
+  UserCog,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes';
 import { useTranslations } from '@/hooks/use-translations';
 
-export function useNavData() {
-  const { t } = useTranslations();
+export interface INavItem {
+  title: string;
+  url: string;
+  icon: LucideIcon;
+}
 
-  const data = [
+export interface INavGroup {
+  label?: string;
+  items: INavItem[];
+}
+
+/** Sidebar entries. The admin group only exists for admins (the routes are guarded server-side as well). */
+export function useNavData(isAdmin = false): INavGroup[] {
+  const { t } = useTranslations('nav');
+
+  const groups: INavGroup[] = [
     {
-      title: t('nav.dashboard'),
-      url: '/',
-      icon: LayoutDashboardIcon,
-      isActive: true,
       items: [
-        {
-          title: t('nav.item1'),
-          url: '/item1',
-        },
-        {
-          title: t('nav.item2'),
-          url: '/item2',
-        },
-        {
-          title: t('nav.item3'),
-          url: '/item3',
-        },
-        {
-          title: t('nav.item4'),
-          url: '/item4',
-        },
-        {
-          title: t('nav.react19'),
-          url: ROUTES.REACT_19,
-        },
-      ],
-    },
-    {
-      title: t('nav.contentManagement'),
-      url: '/',
-      icon: FileChartColumn,
-      isActive: true,
-      items: [
-        {
-          title: t('nav.item1'),
-          url: '/item1',
-        },
-        {
-          title: t('nav.item2'),
-          url: '/item2',
-        },
+        { title: t('dashboard'), url: ROUTES.HOME, icon: LayoutDashboard },
+        { title: t('questions'), url: ROUTES.QUESTION_BANK, icon: BookOpen },
+        { title: t('interview'), url: ROUTES.INTERVIEW_SETUP, icon: Mic },
+        { title: t('history'), url: ROUTES.HISTORY, icon: History },
+        { title: t('saved'), url: ROUTES.SAVED, icon: Bookmark },
+        { title: t('pricing'), url: ROUTES.BILLING, icon: CreditCard },
       ],
     },
   ];
 
-  return data;
+  if (isAdmin) {
+    groups.push({
+      label: t('admin'),
+      items: [
+        { title: t('adminUsers'), url: ROUTES.ADMIN_USERS, icon: UserCog },
+        { title: t('adminQuestions'), url: ROUTES.ADMIN_QUESTIONS, icon: ShieldCheck },
+        { title: t('adminInterviews'), url: ROUTES.ADMIN_INTERVIEWS, icon: Users },
+        { title: t('adminPlans'), url: ROUTES.ADMIN_PLANS, icon: Package },
+        { title: t('adminOrders'), url: ROUTES.ADMIN_ORDERS, icon: Receipt },
+      ],
+    });
+  }
+
+  return groups;
 }

@@ -5,9 +5,10 @@ import { notFound } from 'next/navigation';
 import { fontMono, fontSans } from '@/config/fonts';
 import { JsonLd } from '@/components/seo/json-ld';
 import { siteConfig } from '@/config/site';
+import { env } from '@/constants/env';
 import { useTranslationsServer } from '@/hooks/use-translations-server';
 import { routing, toLocale } from '@/i18n/routing';
-import { webSiteJsonLd } from '@/lib/seo';
+import { organizationJsonLd, webSiteJsonLd } from '@/lib/seo';
 import { cn } from '@/lib/utils';
 import type { LayoutProps } from '@/types/type';
 import '../../styles/globals.css';
@@ -29,11 +30,15 @@ export async function generateMetadata({ params }: Pick<LayoutProps<{ locale: st
     creator: siteConfig.name,
     publisher: siteConfig.name,
     formatDetection: { email: false, address: false, telephone: false },
+    category: 'education',
     icons: {
-      icon: '/favicon.ico',
-      shortcut: '/favicon-96x96-1.png',
+      icon: [
+        { url: '/favicon.ico', sizes: '48x48' },
+        { url: '/icon.svg', type: 'image/svg+xml' },
+      ],
       apple: '/apple-touch-icon.png',
     },
+    verification: env.GOOGLE_SITE_VERIFICATION ? { google: env.GOOGLE_SITE_VERIFICATION } : undefined,
   };
 }
 
@@ -60,6 +65,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<{ l
   return (
     <html lang={locale} suppressHydrationWarning>
       <body suppressHydrationWarning className={cn('antialiased', fontSans.variable, fontMono.variable)}>
+        <JsonLd data={organizationJsonLd({ name: siteConfig.name, logo: siteConfig.logo })} />
         <JsonLd
           data={webSiteJsonLd({ locale: toLocale(locale), name: t('siteName'), description: t('description') })}
         />

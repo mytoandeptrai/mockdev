@@ -1,0 +1,322 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum QuestionCategory {
+  FRONTEND
+  BACKEND
+  SYSTEM_DESIGN
+  CS_FUNDAMENTALS
+  BEHAVIORAL
+}
+
+enum Difficulty {
+  JUNIOR
+  MID
+  SENIOR
+}
+
+enum QuestionStatus {
+  DRAFT
+  PENDING_REVIEW
+  APPROVED
+  ARCHIVED
+}
+
+enum InterviewMode {
+  QUICK_15
+  FULL_45
+}
+
+enum InterviewStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum MessageRole {
+  AI
+  USER
+}
+
+enum SavedQuestionStatus {
+  REVIEW
+  MASTERED
+}
+
+enum SavedQuestionSource {
+  BANK
+  INTERVIEW
+}
+
+enum BillingCycle {
+  MONTHLY
+  YEARLY
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  CANCELLED
+  EXPIRED
+  FAILED
+}
+
+enum UsageKind {
+  INTERVIEW
+  CV
+}
+
+/// Mirrors `auth.users` (same id). Kept in sync by the trigger in `prisma/sql/supabase-setup.sql`.
+model Profile {
+  id        String   @id @db.Uuid
+  email     String   @unique
+  fullName  String?
+  role      Role     @default(USER)
+  /// Set by an admin: the account can no longer sign in or call the API.
+  blockedAt DateTime?
+  createdAt DateTime @default(now())
+
+  resumes        Resume[]
+  sessions       InterviewSession[]
+  savedQuestions SavedQuestion[]
+  subscriptions  Subscription[]
+  paymentOrders  PaymentOrder[]
+  usageEvents    UsageEvent[]
+
+  @@map("profiles")
+}
+
+model Question {
+  id              String           @id @default(uuid()) @db.Uuid
+  title           String
+  /// SHA-256 of the normalised title: prevents duplicate inserts across ingestion runs.
+  contentHash     String           @unique
+  category        QuestionCategory
+  subCategory     String?
+  difficulty      Difficulty
+  contentMarkdown String
+  sampleAnswer    String?
+  trapPoints      String[]
+  tags            String[]
+  sourceUrl       String?
+  status          QuestionStatus   @default(APPROVED)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  sessions InterviewSession[]
+  saves    SavedQuestion[]
+
+  @@index([category, difficulty, status])
+  @@map("questions")
+}
+
+model Resume {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  /// Object path inside the CV storage bucket.
+  fileUrl    String
+  rawText    String?
+  /// { techStack, projects, metrics, redFlags, roadmap }
+  parsedData Json?
+  createdAt  DateTime @default(now())
+
+  user     Profile            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions InterviewSession[]
+
+  @@index([userId])
+  @@map("resumes")
+}
+
+model InterviewSession {
+  id             String          @id @default(uuid()) @db.Uuid
+  userId         String          @db.Uuid
+  resumeId       String?         @db.Uuid
+  /// Set when the session was started from "Practice this Question".
+  questionId     String?         @db.Uuid
+  /// Set when the session practises a saved interview question that is not in the bank: the question to ask.
+  practicePrompt String?
+  /// Text of the job description the candidate attached to this interview (optional).
+  jobDescription String?
+  /// CV-vs-JD match computed before the interview: { fitScore, requirements, missingSkills, ... }.
+  jobMatch       Json?
+  mode           InterviewMode
+  targetRole     String
+  targetLevel    Difficulty
+  status         InterviewStatus @default(PENDING)
+  /// { scores, evidence, detailedRoadmap }
+  feedback       Json?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  user     Profile            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resume   Resume?            @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  question Question?          @relation(fields: [questionId], references: [id], onDelete: SetNull)
+  messages InterviewMessage[]
+
+  @@index([userId])
+  @@map("interview_sessions")
+}
+
+model InterviewMessage {
+  id        String      @id @default(uuid()) @db.Uuid
+  sessionId String      @db.Uuid
+  turnIndex Int
+  role      MessageRole
+  content   String
+  /// Outline the candidate asked for on this interviewer turn (key points only). Empty = no hint used.
+  hint      String[]    @default([])
+  createdAt DateTime    @default(now())
+
+  session InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  saves   SavedQuestion[]
+
+  @@unique([sessionId, turnIndex])
+  @@map("interview_messages")
+}
+
+/// A question a user keeps to study: either a bank question or an interviewer question from one of their sessions.
+/// The text is copied so the entry survives the deletion of the interview or of the bank question.
+model SavedQuestion {
+  id         String              @id @default(uuid()) @db.Uuid
+  userId     String              @db.Uuid
+  source     SavedQuestionSource
+  /// The bank question of a `BANK` entry...
+  questionId String?             @db.Uuid
+  /// ...or the interviewer message of an `INTERVIEW` entry. Both are unset when their source was deleted.
+  messageId  String?             @db.Uuid
+  prompt     String
+  /// What the user answered in the interview, when they did.
+  /// Copy of a bank question's body, so practising it again still works once the question is archived or deleted.
+  context    String?
+  answer     String?
+  /// The hint the user took on this question during the interview.
+  hint       String[]            @default([])
+  /// Points a strong answer covers, written by the LLM once the interview is over. Never a full answer.
+  outline    String[]            @default([])
+  note       String              @default("")
+  status     SavedQuestionStatus @default(REVIEW)
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+
+  user     Profile           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question Question?         @relation(fields: [questionId], references: [id], onDelete: SetNull)
+  message  InterviewMessage? @relation(fields: [messageId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, questionId])
+  @@unique([userId, messageId])
+  @@index([userId, status])
+  @@map("saved_questions")
+}
+
+/// A subscription plan admins price and size. Exactly one plan is the default (free) plan of every account.
+model Plan {
+  id                  String   @id @default(uuid()) @db.Uuid
+  code                String   @unique
+  name                String
+  description         String   @default("")
+  /// VND for 30 days; 0 on the default plan.
+  priceMonthly        Int      @default(0)
+  /// VND for 365 days; 0 = not sold yearly.
+  priceYearly         Int      @default(0)
+  /// Allowance of each 30-day period.
+  interviewsPerPeriod Int
+  cvPerPeriod         Int
+  /// null = no daily cap.
+  interviewsPerDay    Int?
+  isDefault           Boolean  @default(false)
+  isActive            Boolean  @default(true)
+  sortOrder           Int      @default(0)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  subscriptions Subscription[]
+  orders        PaymentOrder[]
+
+  @@map("plans")
+}
+
+/// One paid term. The limits are copied from the plan at purchase, so later plan edits only reach new terms.
+model Subscription {
+  id                  String       @id @default(uuid()) @db.Uuid
+  userId              String       @db.Uuid
+  planId              String       @db.Uuid
+  cycle               BillingCycle
+  interviewsPerPeriod Int
+  cvPerPeriod         Int
+  interviewsPerDay    Int?
+  startsAt            DateTime
+  expiresAt           DateTime
+  createdAt           DateTime     @default(now())
+
+  user   Profile       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan   Plan          @relation(fields: [planId], references: [id], onDelete: Restrict)
+  order  PaymentOrder?
+  usages UsageEvent[]
+
+  @@index([userId, expiresAt])
+  @@map("subscriptions")
+}
+
+model PaymentOrder {
+  /// PayOS order code. The sequence starts at 100001 (see `prisma/sql/supabase-setup.sql`).
+  orderCode           Int           @id @default(autoincrement())
+  userId              String        @db.Uuid
+  planId              String        @db.Uuid
+  cycle               BillingCycle
+  /// VND due, and the limits bought, as they were when the order was created.
+  amount              Int
+  interviewsPerPeriod Int
+  cvPerPeriod         Int
+  interviewsPerDay    Int?
+  status              PaymentStatus @default(PENDING)
+  /// VND actually received, as reported by the gateway.
+  amountPaid          Int?
+  paymentLinkId       String?
+  checkoutUrl         String?
+  /// Transfer details shown to the payer: qrCode, bin, accountNumber, accountName, description.
+  transfer            Json?
+  reference           String?
+  /// Set when the order needs an admin (e.g. short payment).
+  note                String?
+  subscriptionId      String?       @unique @db.Uuid
+  expiresAt           DateTime
+  createdAt           DateTime      @default(now())
+  paidAt              DateTime?
+
+  user         Profile       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan         Plan          @relation(fields: [planId], references: [id], onDelete: Restrict)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@map("payment_orders")
+}
+
+/// One metered AI action. Usage of a period is the number of events in it; a refund deletes the event.
+model UsageEvent {
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @db.Uuid
+  kind           UsageKind
+  /// The paid term it was charged to; null = the default plan.
+  subscriptionId String?   @db.Uuid
+  /// Interview session id for INTERVIEW.
+  refId          String?   @db.Uuid
+  createdAt      DateTime  @default(now())
+
+  user         Profile       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind, createdAt])
+  @@map("usage_events")
+}

@@ -18,7 +18,7 @@ export const LOCALE_OG: Record<Locale, string> = {
 export const routing = defineRouting({
   locales: LOCALES,
   defaultLocale: DEFAULT_LOCALE,
-  // `/item1` for the default locale, `/vi/item1` for the others (same URLs as before the migration).
+  // `/questions` for the default locale, `/vi/questions` for the others.
   localePrefix: 'as-needed',
 });
 

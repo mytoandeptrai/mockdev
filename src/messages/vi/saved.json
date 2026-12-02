@@ -1,0 +1,58 @@
+{
+  "title": "Câu hỏi đã lưu",
+  "subtitle": "Các câu hỏi bạn giữ lại từ buổi phỏng vấn và ngân hàng câu hỏi, kèm câu trả lời của bạn, gợi ý, dàn ý trả lời và ghi chú.",
+  "save": "Lưu câu hỏi",
+  "saved": "Đã lưu",
+  "savedToast": "Đã lưu câu hỏi.",
+  "saveFailed": "Không lưu được câu hỏi. Vui lòng thử lại.",
+  "remove": "Bỏ lưu",
+  "removed": "Đã bỏ khỏi danh sách câu hỏi đã lưu.",
+  "removeFailed": "Không bỏ lưu được câu hỏi. Vui lòng thử lại.",
+  "removeTitle": "Bỏ lưu câu hỏi này?",
+  "removeDescription": "Ghi chú và dàn ý trả lời của bạn sẽ bị xóa theo. Không thể hoàn tác.",
+  "source": {
+    "BANK": "Ngân hàng câu hỏi",
+    "INTERVIEW": "Từ buổi phỏng vấn"
+  },
+  "status": {
+    "REVIEW": "Cần ôn lại",
+    "MASTERED": "Đã nắm"
+  },
+  "filterLabel": "Lọc theo trạng thái ôn tập",
+  "filterAll": "Tất cả",
+  "total": "{count, plural, =0 {Chưa có câu hỏi nào} other {# câu hỏi}}",
+  "savedOn": "Lưu ngày {date}",
+  "expand": "Xem chi tiết",
+  "collapse": "Ẩn chi tiết",
+  "markMastered": "Đánh dấu đã nắm",
+  "markReview": "Cần ôn lại",
+  "practiceAgain": "Luyện lại câu này",
+  "openInterview": "Mở buổi phỏng vấn",
+  "openQuestion": "Bẫy và hướng dẫn trả lời",
+  "yourAnswer": "Câu trả lời của bạn",
+  "noAnswer": "Bạn chưa trả lời câu này lúc lưu.",
+  "hintUsed": "Gợi ý bạn đã dùng",
+  "outline": {
+    "title": "Các ý một câu trả lời tốt cần có",
+    "missing": "Chưa có dàn ý. Hãy để AI liệt kê các ý một câu trả lời tốt cần có.",
+    "locked": "Dàn ý sẽ có sau khi buổi phỏng vấn này kết thúc.",
+    "generate": "Tạo dàn ý",
+    "loading": "Đang viết dàn ý...",
+    "failed": "Không tạo được dàn ý. Vui lòng thử lại."
+  },
+  "note": {
+    "label": "Ghi chú của bạn",
+    "placeholder": "Điều cần nhớ cho lần sau...",
+    "save": "Lưu ghi chú"
+  },
+  "noteSaved": "Đã lưu ghi chú.",
+  "updateFailed": "Không lưu được thay đổi. Vui lòng thử lại.",
+  "loadError": "Không tải được câu hỏi đã lưu. Vui lòng thử lại.",
+  "empty": "Chưa lưu câu hỏi nào. Hãy lưu câu hỏi từ ngân hàng câu hỏi hoặc từ nội dung buổi phỏng vấn để ôn tại đây.",
+  "emptyFiltered": "Không có câu hỏi đã lưu nào ở trạng thái này.",
+  "browseBank": "Xem ngân hàng câu hỏi",
+  "startInterview": "Bắt đầu phỏng vấn",
+  "pagination": "Trang",
+  "previousPage": "Trang trước",
+  "nextPage": "Trang sau"
+}

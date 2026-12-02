@@ -1,35 +1,31 @@
 'use client';
+
 import type * as React from 'react';
 
-import { NavMain } from '@/components/common';
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarHeader,
-  SidebarRail,
-  useSidebar,
-} from '@/components/ui/sidebar';
-import Image from 'next/image';
+import { Logo } from '@/components/common/logo';
+import { NavMain } from '@/components/common/nav-main';
+import { Sidebar, SidebarContent, SidebarHeader, SidebarRail, useSidebar } from '@/components/ui/sidebar';
+import { ROUTES } from '@/constants/routes';
 import { useNavData } from '@/hooks/use-nav-data';
+import { Link } from '@/i18n/navigation';
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export function AppSidebar({
+  isAdmin = false,
+  ...props
+}: React.ComponentProps<typeof Sidebar> & { isAdmin?: boolean }) {
   const { state } = useSidebar();
-  const navData = useNavData();
+  const groups = useNavData(isAdmin);
 
   return (
     <Sidebar collapsible='icon' {...props}>
-      <SidebarHeader className='flex items-center justify-center'>
-        {state === 'collapsed' ? (
-          <Image src='/next.svg' alt='Your Logo' width={50} height={50} />
-        ) : (
-          <Image src='/next.svg' alt='Your Logo' width={200} height={70} />
-        )}
+      <SidebarHeader className='h-16 justify-center border-b px-3'>
+        <Link href={ROUTES.HOME}>
+          <Logo compact={state === 'collapsed'} />
+        </Link>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={navData} />
+        <NavMain groups={groups} />
       </SidebarContent>
-      <SidebarFooter />
       <SidebarRail />
     </Sidebar>
   );

@@ -12,7 +12,7 @@ export default async function NotFound() {
       <h1 className='text-xl font-semibold'>{t('title')}</h1>
       <p className='text-muted-foreground text-sm'>{t('description')}</p>
       <Button asChild>
-        <Link href={ROUTES.HOME}>{t('backHome')}</Link>
+        <Link href={ROUTES.LANDING}>{t('backHome')}</Link>
       </Button>
     </section>
   );

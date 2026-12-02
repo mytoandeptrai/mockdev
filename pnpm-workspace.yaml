@@ -6,3 +6,5 @@ allowBuilds:
   "@biomejs/biome": false
   esbuild: false
   sharp: false
+  "@prisma/engines": true
+  prisma: true

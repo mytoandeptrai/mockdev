@@ -1,16 +1,14 @@
 {
-  "auth": "Xác thực",
-  "login": "Đăng nhập",
-  "register": "Đăng ký",
-  "forgotPassword": "Quên mật khẩu",
-  "resetPassword": "Đặt lại mật khẩu",
-  "verifyEmail": "Xác thực email",
-  "item1": "Mục 1",
-  "item2": "Mục 2",
-  "item3": "Mục 3",
-  "item4": "Mục 4",
-  "item5": "Mục 5",
-  "dashboard": "Bảng điều khiển",
-  "contentManagement": "Quản lý nội dung",
-  "react19": "React 19 hooks"
+  "dashboard": "Tổng quan",
+  "questions": "Ngân hàng câu hỏi",
+  "interview": "Phỏng vấn thử",
+  "admin": "Quản trị",
+  "adminQuestions": "Quản lý câu hỏi",
+  "history": "Lịch sử",
+  "adminInterviews": "Phỏng vấn của người dùng",
+  "saved": "Câu hỏi đã lưu",
+  "pricing": "Gói & thanh toán",
+  "adminPlans": "Gói dịch vụ",
+  "adminOrders": "Đơn thanh toán",
+  "adminUsers": "Người dùng"
 }

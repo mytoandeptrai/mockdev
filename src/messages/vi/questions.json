@@ -1,0 +1,49 @@
+{
+  "title": "Ngân hàng câu hỏi",
+  "subtitle": "Xem các câu hỏi phỏng vấn thực tế. Mở từng câu để biết lỗi cần tránh và cách trình bày câu trả lời tốt.",
+  "searchPlaceholder": "Tìm theo tiêu đề, chủ đề hoặc thẻ",
+  "allCategories": "Tất cả danh mục",
+  "allSubCategories": "Tất cả chủ đề",
+  "allDifficulties": "Tất cả cấp độ",
+  "resetFilters": "Xóa bộ lọc",
+  "total": "{count, plural, =0 {Không có câu hỏi} other {# câu hỏi}}",
+  "columns": {
+    "title": "Câu hỏi",
+    "category": "Danh mục",
+    "subCategory": "Chủ đề",
+    "difficulty": "Cấp độ",
+    "tags": "Thẻ",
+    "status": "Trạng thái",
+    "updatedAt": "Cập nhật"
+  },
+  "category": {
+    "FRONTEND": "Frontend",
+    "BACKEND": "Backend",
+    "SYSTEM_DESIGN": "Thiết kế hệ thống",
+    "CS_FUNDAMENTALS": "Nền tảng CS",
+    "BEHAVIORAL": "Hành vi"
+  },
+  "difficulty": {
+    "JUNIOR": "Junior",
+    "MID": "Middle",
+    "SENIOR": "Senior"
+  },
+  "status": {
+    "DRAFT": "Bản nháp",
+    "PENDING_REVIEW": "Chờ duyệt",
+    "APPROVED": "Đã duyệt",
+    "ARCHIVED": "Đã lưu trữ"
+  },
+  "detail": {
+    "view": "Xem chi tiết",
+    "question": "Câu hỏi",
+    "traps": "Bẫy cần tránh",
+    "noTraps": "Chưa ghi nhận bẫy thường gặp cho câu hỏi này.",
+    "answer": "Cách trình bày câu trả lời",
+    "noAnswer": "Chưa có hướng dẫn trả lời. Hãy thử luyện câu này với AI.",
+    "source": "Nguồn",
+    "practice": "Luyện câu hỏi này",
+    "loadError": "Không thể tải câu hỏi này."
+  },
+  "loadError": "Không thể tải danh sách câu hỏi."
+}

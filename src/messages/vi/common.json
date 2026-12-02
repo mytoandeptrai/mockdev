@@ -38,11 +38,29 @@
   },
   "confirm": "Xác nhận",
   "seo": {
-    "siteName": "Jacob",
-    "defaultTitle": "Jacob CMS",
-    "description": "Jacob Template: hệ thống quản trị nội dung Next.js với i18n có kiểu và BFF an toàn.",
+    "siteName": "StaffMock",
+    "defaultTitle": "StaffMock - Phỏng vấn thử với AI cho lập trình viên",
+    "description": "Luyện phỏng vấn kỹ thuật với AI Tech Lead: câu hỏi phỏng vấn thật kèm hướng dẫn trả lời, lộ trình ôn tập theo CV, phỏng vấn thử có tính giờ và nhận xét chấm điểm.",
     "login": "Đăng nhập",
-    "item1": "Quản lý mục",
-    "react19": "React 19 hooks"
-  }
+    "register": "Tạo tài khoản",
+    "home": "Tổng quan",
+    "questions": "Ngân hàng câu hỏi",
+    "interviewSetup": "Chuẩn bị phỏng vấn thử",
+    "interviewRoom": "Phỏng vấn thử",
+    "adminQuestions": "Quản lý câu hỏi",
+    "history": "Lịch sử phỏng vấn",
+    "adminInterviews": "Phỏng vấn của người dùng",
+    "saved": "Câu hỏi đã lưu",
+    "pricing": "Gói & thanh toán",
+    "adminPlans": "Gói dịch vụ",
+    "adminOrders": "Đơn thanh toán",
+    "adminUsers": "Người dùng"
+  },
+  "loading": "Đang tải...",
+  "noResults": "Không có kết quả.",
+  "save": "Lưu",
+  "search": "Tìm kiếm",
+  "all": "Tất cả",
+  "back": "Quay lại",
+  "retry": "Thử lại"
 }

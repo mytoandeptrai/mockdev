@@ -20,5 +20,11 @@ export const getApiErrorMessage = (error: unknown, fallbackMessage = 'Something 
 };
 
 /** Build the `Response` a Route Handler returns when the upstream request fails. */
-export const createApiErrorResponse = (error: unknown, fallbackMessage?: string): Response =>
-  Response.json({ message: getApiErrorMessage(error, fallbackMessage) }, { status: getApiErrorStatus(error) });
+export const createApiErrorResponse = (error: unknown, fallbackMessage?: string): Response => {
+  const code = isRecord(error) && typeof error.errorCode === 'string' ? error.errorCode : undefined;
+
+  return Response.json(
+    { message: getApiErrorMessage(error, fallbackMessage), ...(code ? { code } : {}) },
+    { status: getApiErrorStatus(error) }
+  );
+};
