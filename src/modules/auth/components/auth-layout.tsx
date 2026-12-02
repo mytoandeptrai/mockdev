@@ -10,22 +10,23 @@ export async function AuthLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className='grid min-h-svh lg:grid-cols-2'>
-      <aside className='bg-primary text-primary-foreground hidden flex-col justify-between p-10 lg:flex'>
-        <Logo className='[&>span:first-child]:bg-primary-foreground [&>span:first-child]:text-primary' />
-        <div className='max-w-md space-y-6'>
-          <h2 className='text-3xl leading-tight font-bold'>{t('title')}</h2>
-          <ul className='space-y-3 text-sm'>
+      <aside className='bg-brand text-primary-foreground relative hidden flex-col justify-between overflow-hidden p-10 lg:flex'>
+        <div className='bg-dots absolute inset-0 opacity-60' aria-hidden />
+        <Logo className='[&>span:first-child]:text-primary relative [&>span:first-child]:bg-white [&>span:first-child]:bg-none' />
+        <div className='relative max-w-md space-y-8'>
+          <h2 className='text-4xl leading-tight font-bold'>{t('title')}</h2>
+          <ul className='space-y-3'>
             {(['questions', 'cv', 'interview', 'feedback'] as const).map((key) => (
-              <li key={key} className='flex items-start gap-3'>
+              <li key={key} className='flex items-start gap-3 rounded-xl bg-white/10 px-4 py-3 text-sm backdrop-blur'>
                 <CheckCircle2 className='mt-0.5 size-4 shrink-0' aria-hidden />
                 <span>{t(key)}</span>
               </li>
             ))}
           </ul>
         </div>
-        <p className='text-xs opacity-70'>{t('footer')}</p>
+        <p className='relative text-xs opacity-70'>{t('footer')}</p>
       </aside>
-      <main className='flex flex-col p-6 md:p-10'>
+      <main className='bg-card flex flex-col p-6 md:p-10'>
         <div className='flex items-center justify-between lg:justify-end'>
           <Logo className='lg:hidden' />
           <Suspense>

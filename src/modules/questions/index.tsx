@@ -1,9 +1,10 @@
 'use client';
 
+import { BookOpen } from 'lucide-react';
 import { useCallback, useState } from 'react';
 
 import { useQuestionsQuery } from '@/api/questions';
-import { DataTable } from '@/components/common';
+import { DataTable, PageHeader } from '@/components/common';
 import { useTranslations } from '@/hooks';
 import { useQuestionListState } from '@/hooks/use-question-list-state';
 import { QuestionDetailSheet } from './components/question-detail-sheet';
@@ -19,10 +20,7 @@ export default function QuestionsPage() {
 
   return (
     <>
-      <div className='space-y-1'>
-        <h1 className='text-2xl font-bold'>{t('title')}</h1>
-        <p className='text-muted-foreground text-sm'>{t('subtitle')}</p>
-      </div>
+      <PageHeader icon={BookOpen} title={t('title')} description={t('subtitle')} />
       <QuestionFiltersBar value={filters} onChange={setFilters} />
       {isError ? <p className='text-destructive text-sm'>{t('loadError')}</p> : null}
       <p className='text-muted-foreground text-sm' aria-live='polite'>

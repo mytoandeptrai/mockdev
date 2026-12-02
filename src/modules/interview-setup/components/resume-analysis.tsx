@@ -50,7 +50,7 @@ export function ResumeAnalysis({ analysis }: { analysis: IResumeAnalysis }) {
           <h3 className='text-sm font-semibold'>{t('projects')}</h3>
           <ul className='grid gap-3 md:grid-cols-2'>
             {analysis.projects.map((project) => (
-              <li key={project.name} className='rounded-lg border p-3 text-sm'>
+              <li key={project.name} className='bg-muted/40 rounded-xl border p-3 text-sm'>
                 <p className='font-medium'>
                   {project.name}
                   {project.role ? <span className='text-muted-foreground font-normal'> · {project.role}</span> : null}
@@ -62,7 +62,7 @@ export function ResumeAnalysis({ analysis }: { analysis: IResumeAnalysis }) {
         </div>
       ) : null}
 
-      <div className='space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/40'>
+      <div className='space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/40'>
         <h3 className='flex items-center gap-2 text-sm font-semibold text-amber-800 dark:text-amber-300'>
           <AlertTriangle className='size-4' aria-hidden />
           {t('redFlags')}
@@ -86,7 +86,7 @@ export function ResumeAnalysis({ analysis }: { analysis: IResumeAnalysis }) {
             const { focus, topics, sampleQuestions } = analysis.roadmap[pillar];
 
             return (
-              <article key={pillar} className='space-y-3 rounded-lg border p-4'>
+              <article key={pillar} className='bg-muted/30 space-y-3 rounded-xl border p-4'>
                 <h4 className='flex items-center gap-2 font-semibold'>
                   <span className='bg-primary/10 text-primary flex size-8 items-center justify-center rounded-lg'>
                     <Icon className='size-4' aria-hidden />

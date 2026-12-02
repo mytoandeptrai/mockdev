@@ -21,7 +21,7 @@ export default async function AppLayout({ children, params }: LayoutProps<{ loca
     <SidebarProvider>
       <AppSidebar isAdmin={isAdmin} />
       <SidebarInset>
-        <header className='bg-background sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between gap-2 border-b px-4'>
+        <header className='bg-background/80 sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between gap-2 border-b px-4 backdrop-blur'>
           <div className='flex items-center gap-2'>
             <SidebarTrigger className='-ml-1' />
             <Separator orientation='vertical' className='mr-2 h-4' />
@@ -33,7 +33,7 @@ export default async function AppLayout({ children, params }: LayoutProps<{ loca
             <NavUser user={{ name: profile.fullName || profile.email, email: profile.email, isAdmin }} />
           </div>
         </header>
-        <div className='mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-4 md:p-6'>{children}</div>
+        <div className='mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-4 md:p-8'>{children}</div>
       </SidebarInset>
     </SidebarProvider>
   );

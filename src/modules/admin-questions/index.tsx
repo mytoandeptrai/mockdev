@@ -1,7 +1,7 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import { Archive, CheckCircle2, Eye, Loader, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { Archive, CheckCircle2, Eye, Loader, Pencil, Plus, RefreshCw, Settings2, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -14,7 +14,7 @@ import {
   useRunIngestionMutation,
   useUpdateQuestionMutation,
 } from '@/api/questions';
-import { DataTable } from '@/components/common';
+import { DataTable, PageHeader } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -158,11 +158,7 @@ export default function AdminQuestionsPage() {
 
   return (
     <>
-      <div className='flex flex-wrap items-start justify-between gap-3'>
-        <div className='space-y-1'>
-          <h1 className='text-2xl font-bold'>{t('title')}</h1>
-          <p className='text-muted-foreground text-sm'>{t('subtitle')}</p>
-        </div>
+      <PageHeader icon={Settings2} title={t('title')} description={t('subtitle')}>
         <div className='flex flex-wrap gap-2'>
           <Button variant='outline' onClick={runIngestion} disabled={ingestion.isPending}>
             <RefreshCw className={ingestion.isPending ? 'size-4 animate-spin' : 'size-4'} />
@@ -173,7 +169,7 @@ export default function AdminQuestionsPage() {
             {t('create')}
           </Button>
         </div>
-      </div>
+      </PageHeader>
 
       <QuestionFiltersBar value={filters} onChange={setFilters} withStatus />
       {isError ? <p className='text-destructive text-sm'>{tQuestions('loadError')}</p> : null}

@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { INTERVIEW_MODES, type InterviewMode, useCreateInterviewMutation } from '@/api/interview';
 import { DIFFICULTIES, type Difficulty, useQuestionQuery } from '@/api/questions';
 import { PARSE_RESUME_MUTATION_KEY, useLatestResumeQuery } from '@/api/resume';
+import { PageHeader } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -50,10 +51,7 @@ export default function InterviewSetupPage() {
 
   return (
     <>
-      <div className='space-y-1'>
-        <h1 className='text-2xl font-bold'>{t('setup.title')}</h1>
-        <p className='text-muted-foreground text-sm'>{t('setup.subtitle')}</p>
-      </div>
+      <PageHeader icon={Mic} title={t('setup.title')} description={t('setup.subtitle')} />
 
       {question ? (
         <div className='border-primary/30 bg-primary/5 flex items-start gap-3 rounded-xl border p-4'>
@@ -115,8 +113,10 @@ export default function InterviewSetupPage() {
                   aria-pressed={mode === option}
                   onClick={() => setMode(option)}
                   className={cn(
-                    'rounded-lg border-2 p-4 text-left transition-colors',
-                    mode === option ? 'border-primary bg-primary/5' : 'hover:border-primary/40'
+                    'rounded-xl border-2 p-4 text-left transition-all',
+                    mode === option
+                      ? 'border-primary bg-primary/5 shadow-sm'
+                      : 'hover:border-primary/40 hover:bg-muted/50'
                   )}
                 >
                   <p className='font-semibold'>{t(`mode.${option}`)}</p>

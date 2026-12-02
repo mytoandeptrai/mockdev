@@ -25,7 +25,12 @@ export function NavMain({ groups }: { groups: INavGroup[] }) {
           <SidebarMenu>
             {group.items.map((item) => (
               <SidebarMenuItem key={item.url}>
-                <SidebarMenuButton asChild tooltip={item.title} isActive={isActive(pathname, item.url)}>
+                <SidebarMenuButton
+                  asChild
+                  tooltip={item.title}
+                  isActive={isActive(pathname, item.url)}
+                  className='h-10 data-[active=true]:font-semibold'
+                >
                   <Link href={item.url}>
                     <item.icon />
                     <span>{item.title}</span>

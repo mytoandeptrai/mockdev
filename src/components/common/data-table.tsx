@@ -48,7 +48,7 @@ export function DataTable<TData, TValue>({
   });
 
   return (
-    <div className={cn('rounded-md border pb-2', containerClassName)}>
+    <div className={cn('surface overflow-hidden pb-2', containerClassName)}>
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (

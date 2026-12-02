@@ -13,3 +13,4 @@ export * from './nav-user';
 export * from './multi-select';
 export * from './logo';
 export * from './markdown';
+export * from './page-header';

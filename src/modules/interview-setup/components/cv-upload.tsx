@@ -61,13 +61,16 @@ export function CvUpload({ resume }: { resume: IResume | null | undefined }) {
         }}
       />
       {isPending ? (
-        <div className='flex items-center gap-3 rounded-lg border border-dashed p-6 text-sm' role='status'>
+        <div
+          className='bg-primary/5 border-primary/30 flex items-center gap-3 rounded-xl border border-dashed p-6 text-sm'
+          role='status'
+        >
           <Loader className='text-primary size-5 shrink-0 animate-spin' />
           {t('analyzing')}
         </div>
       ) : null}
       {!isPending && resume ? (
-        <div className='flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4'>
+        <div className='bg-muted/40 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4'>
           <span className='flex min-w-0 items-center gap-2 text-sm font-medium'>
             <FileText className='text-primary size-5 shrink-0' aria-hidden />
             <span className='truncate'>{t('usingCv', { fileName: resume.fileName })}</span>

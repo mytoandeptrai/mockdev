@@ -12,6 +12,14 @@ const DIFFICULTY_STYLES: Record<Difficulty, string> = {
   SENIOR: 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-300',
 };
 
+const CATEGORY_STYLES: Record<QuestionCategory, string> = {
+  FRONTEND: 'bg-sky-500/10 text-sky-700 dark:text-sky-300',
+  BACKEND: 'bg-violet-500/10 text-violet-700 dark:text-violet-300',
+  SYSTEM_DESIGN: 'bg-orange-500/10 text-orange-700 dark:text-orange-300',
+  CS_FUNDAMENTALS: 'bg-teal-500/10 text-teal-700 dark:text-teal-300',
+  BEHAVIORAL: 'bg-pink-500/10 text-pink-700 dark:text-pink-300',
+};
+
 const STATUS_STYLES: Record<QuestionStatus, string> = {
   APPROVED: DIFFICULTY_STYLES.JUNIOR,
   PENDING_REVIEW: DIFFICULTY_STYLES.MID,
@@ -33,7 +41,7 @@ export function CategoryBadge({ category }: { category: QuestionCategory }) {
   const { t } = useTranslations('questions.category');
 
   return (
-    <Badge variant='secondary' className='whitespace-nowrap'>
+    <Badge variant='secondary' className={cn('whitespace-nowrap', CATEGORY_STYLES[category])}>
       {t(category)}
     </Badge>
   );

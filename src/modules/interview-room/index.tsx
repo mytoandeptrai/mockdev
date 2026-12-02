@@ -106,7 +106,7 @@ export default function InterviewRoomPage({ sessionId }: { sessionId: string }) 
           <p className='text-muted-foreground text-sm'>{t('feedback.none')}</p>
         )}
         {session.messages.length ? (
-          <details className='bg-card rounded-xl border'>
+          <details className='surface'>
             <summary className='cursor-pointer p-4 font-semibold'>{t('feedback.transcript')}</summary>
             <Transcript messages={session.messages} isThinking={false} />
           </details>
@@ -119,8 +119,8 @@ export default function InterviewRoomPage({ sessionId }: { sessionId: string }) 
     return (
       <>
         {header}
-        <section className='bg-card mx-auto flex w-full max-w-xl flex-col items-center gap-4 rounded-xl border p-8 text-center'>
-          <span className='bg-primary/10 text-primary flex size-14 items-center justify-center rounded-full'>
+        <section className='surface mx-auto flex w-full max-w-xl flex-col items-center gap-4 p-10 text-center'>
+          <span className='bg-brand text-primary-foreground flex size-16 items-center justify-center rounded-2xl shadow-md'>
             <Mic className='size-6' aria-hidden />
           </span>
           <h2 className='text-lg font-semibold'>{t('room.readyTitle')}</h2>
@@ -145,8 +145,8 @@ export default function InterviewRoomPage({ sessionId }: { sessionId: string }) 
   return (
     <>
       {header}
-      <section className='bg-card flex h-[calc(100dvh-14rem)] min-h-[28rem] flex-col overflow-hidden rounded-xl border'>
-        <div className='flex flex-wrap items-center justify-between gap-3 border-b p-4'>
+      <section className='surface flex h-[calc(100dvh-14rem)] min-h-[28rem] flex-col overflow-hidden'>
+        <div className='bg-muted/40 flex flex-wrap items-center justify-between gap-3 border-b p-4'>
           <div className='text-primary flex items-center gap-3'>
             <AudioWave active={isSpeaking} />
             <div className='text-foreground text-sm'>
@@ -162,7 +162,7 @@ export default function InterviewRoomPage({ sessionId }: { sessionId: string }) 
                 role='timer'
                 aria-label={t('room.timeLeft')}
                 className={cn(
-                  'flex items-center gap-1.5 rounded-md border px-3 py-1.5 font-mono text-sm font-semibold tabular-nums',
+                  'bg-card flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-sm font-semibold tabular-nums',
                   secondsLeft <= LOW_TIME_SECONDS && 'border-rose-300 bg-rose-50 text-rose-700 dark:bg-rose-950'
                 )}
               >
