@@ -140,14 +140,20 @@ export const getSavedQuestion = async (id: string, userId: string) => serialize(
 export const saveBankQuestion = async (userId: string, questionId: string) => {
   const question = await prisma.question.findFirst({
     where: { id: questionId, status: QuestionStatus.APPROVED },
-    select: { id: true, title: true },
+    select: { id: true, title: true, contentMarkdown: true },
   });
 
   if (!question) throw { status: HttpStatus.NOT_FOUND, message: 'Question not found' };
 
   const saved = await prisma.savedQuestion.upsert({
     where: { userId_questionId: { userId, questionId } },
-    create: { userId, source: SavedQuestionSource.BANK, questionId, prompt: question.title },
+    create: {
+      userId,
+      source: SavedQuestionSource.BANK,
+      questionId,
+      prompt: question.title,
+      context: question.contentMarkdown,
+    },
     update: {},
     include: savedInclude,
   });
@@ -282,6 +288,6 @@ export const getPracticeSource = async (id: string, userId: string) => {
 
   return {
     questionId: saved.question?.status === QuestionStatus.APPROVED ? saved.question.id : null,
-    prompt: saved.prompt,
+    prompt: saved.context ? `${saved.prompt}\n\n${saved.context}` : saved.prompt,
   };
 };

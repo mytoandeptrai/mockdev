@@ -170,6 +170,8 @@ model SavedQuestion {
   messageId  String?             @db.Uuid
   prompt     String
   /// What the user answered in the interview, when they did.
+  /// Copy of a bank question's body, so practising it again still works once the question is archived or deleted.
+  context    String?
   answer     String?
   /// The hint the user took on this question during the interview.
   hint       String[]            @default([])
