@@ -22,11 +22,17 @@ export function Markdown({ children, className }: { children: string; className?
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          a: ({ children: content, href }) => (
-            <a href={href} target='_blank' rel='noopener noreferrer'>
-              {content}
-            </a>
-          ),
+          // In-page links (footnotes and their backlinks) keep their ids and stay in the tab.
+          a: ({ children: content, href, node: _node, ...props }) =>
+            href?.startsWith('#') ? (
+              <a href={href} {...props}>
+                {content}
+              </a>
+            ) : (
+              <a href={href} target='_blank' rel='noopener noreferrer'>
+                {content}
+              </a>
+            ),
         }}
       >
         {children}
