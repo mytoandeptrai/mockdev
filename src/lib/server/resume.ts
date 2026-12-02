@@ -74,7 +74,7 @@ The roadmap is a 3-pillar interview preparation plan tailored to THIS candidate:
 Each pillar: "focus" is one sentence, "topics" are 3-6 concrete actions, "sampleQuestions" are 2-4 likely questions.`;
 
 /** One LLM call: structured CV extraction plus the 3-pillar preparation roadmap, validated with Zod. */
-export const analyzeResume = async (rawText: string, locale: string): Promise<IResumeAnalysis> =>
+export const analyzeResume = async (rawText: string, locale: string, userId: string): Promise<IResumeAnalysis> =>
   chatCompletionJson(
     [
       { role: 'system', content: SYSTEM_PROMPT },
@@ -84,5 +84,5 @@ export const analyzeResume = async (rawText: string, locale: string): Promise<IR
       },
     ],
     resumeAnalysisSchema,
-    { temperature: 0.2 }
+    { temperature: 0.2, usage: { feature: 'resume', userId } }
   );

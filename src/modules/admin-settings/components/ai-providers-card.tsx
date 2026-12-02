@@ -113,6 +113,11 @@ export function AiProvidersCard() {
                   {provider.keyMask ? (
                     <p className='text-muted-foreground font-mono text-xs'>{provider.keyMask}</p>
                   ) : null}
+                  <p className='text-muted-foreground text-xs'>
+                    {provider.inputPrice === null || provider.outputPrice === null
+                      ? t('noPrice')
+                      : t('price', { input: provider.inputPrice, output: provider.outputPrice })}
+                  </p>
                 </div>
                 <div className='flex items-center gap-1'>
                   <Button variant='outline' size='sm' onClick={() => runTest(provider)} disabled={test.isPending}>
@@ -156,7 +161,16 @@ export function AiProvidersCard() {
                         <Trash2 aria-hidden />
                       </Button>
                     </>
-                  ) : null}
+                  ) : (
+                    <Button
+                      variant='ghost'
+                      size='icon'
+                      aria-label={t('editPrice', { name: provider.name })}
+                      onClick={() => setForm({ provider })}
+                    >
+                      <Pencil aria-hidden />
+                    </Button>
+                  )}
                 </div>
               </li>
             );

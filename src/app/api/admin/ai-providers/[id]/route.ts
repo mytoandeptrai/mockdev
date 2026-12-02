@@ -1,8 +1,13 @@
 import type { NextRequest } from 'next/server';
 
-import { updateAiProviderSchema } from '@/api/ai-providers/schema';
+import { aiProviderPricesSchema, updateAiProviderSchema } from '@/api/ai-providers/schema';
 import { HttpStatus } from '@/enums/enum';
-import { deleteAiProvider, updateAiProvider } from '@/lib/server/ai-providers';
+import {
+  deleteAiProvider,
+  isEnvProviderId,
+  updateAiProvider,
+  updateEnvProviderPrices,
+} from '@/lib/server/ai-providers';
 import { requireAdmin } from '@/lib/server/auth';
 import { createApiErrorResponse } from '@/utils/api-error';
 
@@ -12,13 +17,27 @@ export async function PATCH(req: NextRequest, { params }: Context) {
   try {
     await requireAdmin();
 
-    const body = updateAiProviderSchema.safeParse(await req.json().catch(() => null));
+    const { id } = await params;
+    const json: unknown = await req.json().catch(() => null);
+
+    // Environment providers are configured by the deployment; only their prices are stored here.
+    if (isEnvProviderId(id)) {
+      const prices = aiProviderPricesSchema.safeParse(json);
+
+      if (!prices.success) {
+        return Response.json({ message: prices.error.issues[0]?.message }, { status: HttpStatus.BAD_REQUEST });
+      }
+
+      return Response.json(await updateEnvProviderPrices(id, prices.data));
+    }
+
+    const body = updateAiProviderSchema.safeParse(json);
 
     if (!body.success) {
       return Response.json({ message: body.error.issues[0]?.message }, { status: HttpStatus.BAD_REQUEST });
     }
 
-    return Response.json(await updateAiProvider((await params).id, body.data));
+    return Response.json(await updateAiProvider(id, body.data));
   } catch (error) {
     return createApiErrorResponse(error, 'Failed to update the AI provider');
   }

@@ -9,7 +9,13 @@ import {
   testAiProviderRequest,
   updateAiProviderRequest,
 } from './requests';
-import type { IAiProviderList, IAiProviderTestResult, ICreateAiProviderBody, IUpdateAiProviderBody } from './type';
+import type {
+  IAiProviderList,
+  IAiProviderPricesBody,
+  IAiProviderTestResult,
+  ICreateAiProviderBody,
+  IUpdateAiProviderBody,
+} from './type';
 
 /** Every change answers with the whole list, which replaces the cached one. */
 const useListMutation = <TVariables>(mutationFn: (variables: TVariables) => Promise<IAiProviderList>) => {
@@ -24,7 +30,7 @@ const useListMutation = <TVariables>(mutationFn: (variables: TVariables) => Prom
 export const useCreateAiProviderMutation = () => useListMutation<ICreateAiProviderBody>(createAiProviderRequest);
 
 export const useUpdateAiProviderMutation = () =>
-  useListMutation<{ id: string; body: IUpdateAiProviderBody }>(updateAiProviderRequest);
+  useListMutation<{ id: string; body: IUpdateAiProviderBody | IAiProviderPricesBody }>(updateAiProviderRequest);
 
 export const useDeleteAiProviderMutation = () => useListMutation<string>(deleteAiProviderRequest);
 

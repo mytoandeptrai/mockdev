@@ -30,6 +30,7 @@ export const ROUTES = {
   ADMIN_ORDERS: '/admin/orders',
   ADMIN_USERS: '/admin/users',
   ADMIN_SETTINGS: '/admin/settings',
+  ADMIN_AI_USAGE: '/admin/ai-usage',
   ADMIN_USER: '/admin/users/:userId',
 } as const;
 

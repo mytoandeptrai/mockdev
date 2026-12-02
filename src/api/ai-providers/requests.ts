@@ -1,6 +1,12 @@
 import { requestInternal } from '@/api';
 import { AI_PROVIDER_KEYS } from './keys';
-import type { IAiProviderList, IAiProviderTestResult, ICreateAiProviderBody, IUpdateAiProviderBody } from './type';
+import type {
+  IAiProviderList,
+  IAiProviderPricesBody,
+  IAiProviderTestResult,
+  ICreateAiProviderBody,
+  IUpdateAiProviderBody,
+} from './type';
 
 const path = (template: string, id: string) => template.replace(':id', encodeURIComponent(id));
 
@@ -15,7 +21,8 @@ export const updateAiProviderRequest = async ({
   body,
 }: {
   id: string;
-  body: IUpdateAiProviderBody;
+  /** Environment providers take prices only. */
+  body: IUpdateAiProviderBody | IAiProviderPricesBody;
 }): Promise<IAiProviderList> =>
   (await requestInternal.patch<IAiProviderList>(path(AI_PROVIDER_KEYS.DETAIL, id), body)).data;
 

@@ -66,7 +66,10 @@ export async function POST(req: NextRequest) {
         })
       : null;
 
-    return Response.json({ text, match: await matchJobDescription(text, resume?.parsedData, input.locale) });
+    return Response.json({
+      text,
+      match: await matchJobDescription(text, resume?.parsedData, input.locale, profile.id),
+    });
   } catch (error) {
     return createApiErrorResponse(error, 'Failed to analyse the job description');
   }

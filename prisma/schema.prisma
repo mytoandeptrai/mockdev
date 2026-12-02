@@ -79,13 +79,13 @@ enum UsageKind {
 
 /// Mirrors `auth.users` (same id). Kept in sync by the trigger in `prisma/sql/supabase-setup.sql`.
 model Profile {
-  id        String   @id @db.Uuid
-  email     String   @unique
+  id        String    @id @db.Uuid
+  email     String    @unique
   fullName  String?
-  role      Role     @default(USER)
+  role      Role      @default(USER)
   /// Set by an admin: the account can no longer sign in or call the API.
   blockedAt DateTime?
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
 
   resumes        Resume[]
   sessions       InterviewSession[]
@@ -93,6 +93,7 @@ model Profile {
   subscriptions  Subscription[]
   paymentOrders  PaymentOrder[]
   usageEvents    UsageEvent[]
+  aiCalls        AiCall[]
 
   @@map("profiles")
 }
@@ -332,17 +333,48 @@ model AppSetting {
 
 /// OpenAI-compatible LLM endpoints admins add at run time, tried in `position` order before the ones from the environment.
 model AiProvider {
-  id        String   @id @default(cuid())
-  name      String
-  baseUrl   String
-  model     String
+  id          String   @id @default(cuid())
+  name        String
+  baseUrl     String
+  model       String
   /// AES-256-GCM ciphertext.
-  apiKeyEnc String
-  isEnabled Boolean  @default(true)
-  position  Int      @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  apiKeyEnc   String
+  /// USD per 1,000,000 prompt / completion tokens; null when the admin did not enter a price.
+  inputPrice  Decimal? @db.Decimal(12, 4)
+  outputPrice Decimal? @db.Decimal(12, 4)
+  isEnabled   Boolean  @default(true)
+  position    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   @@index([position])
   @@map("ai_providers")
+}
+
+/// One row per request sent to an AI provider (failed attempts included), for the admin usage statistics.
+model AiCall {
+  id               BigInt   @id @default(autoincrement())
+  /// Whose action caused the call; null for admin jobs and for deleted accounts.
+  userId           String?  @db.Uuid
+  user             Profile? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// `AiProvider.id` or `env-…`; kept as text so the row outlives the provider.
+  providerId       String
+  providerName     String
+  model            String
+  /// What the call was for: interview, hint, feedback, outline, resume, job_match, transcription, ingestion.
+  feature          String
+  ok               Boolean
+  /// HTTP status of a failed answer, when the provider answered.
+  status           Int?
+  error            String?
+  promptTokens     Int      @default(0)
+  completionTokens Int      @default(0)
+  /// USD: reported by the provider, else computed from the provider's prices; null when neither is known.
+  cost             Decimal? @db.Decimal(14, 8)
+  ms               Int      @default(0)
+  createdAt        DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("ai_calls")
 }

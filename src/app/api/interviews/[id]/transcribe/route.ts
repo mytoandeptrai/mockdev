@@ -48,7 +48,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       text: await transcribeRecording(
         await file.arrayBuffer(),
         mimeType,
-        LOCALES.some((code) => code === locale) ? locale : 'en'
+        LOCALES.some((code) => code === locale) ? locale : 'en',
+        profile.id
       ),
     });
   } catch (error) {

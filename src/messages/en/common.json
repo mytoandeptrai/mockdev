@@ -54,7 +54,8 @@
     "adminPlans": "Plans",
     "adminOrders": "Payments",
     "adminUsers": "Users",
-    "adminSettings": "Settings"
+    "adminSettings": "Settings",
+    "adminAiUsage": "AI usage"
   },
   "loading": "Loading...",
   "noResults": "No results.",
