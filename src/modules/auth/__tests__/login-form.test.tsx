@@ -58,6 +58,9 @@ describe('LoginForm', () => {
       ['?next=%2Finterview%2Fsetup%3FquestionId%3Dabc', '/interview/setup?questionId=abc'],
       ['?next=%2F%2Fevil.example', '/dashboard'],
       ['?next=https%3A%2F%2Fevil.example', '/dashboard'],
+      ['?next=%2F%09%2Fevil.example', '/dashboard'],
+      ['?next=%2F%5Cevil.example', '/dashboard'],
+      ['?next=%2F%0A%2Fevil.example%2Fx', '/dashboard'],
     ]) {
       window.history.replaceState(null, '', `/login${search}`);
       replace.mockClear();

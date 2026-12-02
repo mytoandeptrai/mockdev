@@ -59,5 +59,20 @@ export const buildRoute = (route: string, params: Record<string, string | number
 /** Query param of the login page: the in-app path to open after signing in. */
 export const NEXT_PARAM = 'next';
 
-/** Only same-site paths are followed, never an absolute or protocol-relative URL. */
-export const safeNextPath = (next: string | null): string | null => (next && /^\/(?![/\\])/.test(next) ? next : null);
+const SAME_SITE = 'http://same.site';
+
+/**
+ * Only same-site paths are followed. The path is resolved the way a browser would (which drops tabs and
+ * newlines and treats `\\` as `/`), so `/\t/evil.example` or `/\\evil.example` cannot leave the site.
+ */
+export const safeNextPath = (next: string | null): string | null => {
+  if (!next?.startsWith('/')) return null;
+
+  try {
+    const url = new URL(next, SAME_SITE);
+
+    return url.origin === SAME_SITE ? `${url.pathname}${url.search}${url.hash}` : null;
+  } catch {
+    return null;
+  }
+};
