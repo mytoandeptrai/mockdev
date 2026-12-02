@@ -72,6 +72,8 @@ describe('proxy session guard', () => {
       'http://localhost:3000/interview/setup?questionId=q1'
     );
     expect(await call('/vi/login?next=%2F%2Fevil.example', 'USER')).toBe('http://localhost:3000/vi/dashboard');
+    expect(await call('/login?next=%2F.%2F%2Fevil.example', 'USER')).toBe('http://localhost:3000/dashboard');
+    expect(await call('/login?next=%2F.%2F%5Cevil.example', 'USER')).toBe('http://localhost:3000/dashboard');
   });
 
   it('lets anonymous visitors reach the auth pages', async () => {

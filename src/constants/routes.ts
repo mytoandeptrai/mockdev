@@ -85,7 +85,10 @@ export const safeNextPath = (next: string | null): string | null => {
   try {
     const url = new URL(next, SAME_SITE);
 
-    return url.origin === SAME_SITE ? `${url.pathname}${url.search}${url.hash}` : null;
+    // `/.//evil.example` resolves to the path `//evil.example`, which read again is another site.
+    if (url.origin !== SAME_SITE || url.pathname.startsWith('//')) return null;
+
+    return `${url.pathname}${url.search}${url.hash}`;
   } catch {
     return null;
   }
