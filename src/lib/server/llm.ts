@@ -98,14 +98,24 @@ export const chatCompletion = async (messages: ILlmMessage[], options: ILlmOptio
 
 /** Models sometimes wrap JSON in a Markdown fence or add a sentence around it. */
 export const extractJson = (text: string): unknown => {
-  // Only an outer fence is a wrapper: fences inside the JSON are code examples in string values.
-  const body = text.trim().match(/^```(?:json)?\s*([\s\S]*?)```$/i)?.[1] ?? text;
-  const start = body.search(/[[{]/);
-  const end = Math.max(body.lastIndexOf('}'), body.lastIndexOf(']'));
+  const trimmed = text.trim();
+  // A fence inside the JSON is a code example in a string value, so the raw text is tried before any fence body.
+  const candidates = [trimmed, ...[...trimmed.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map((match) => match[1])];
 
-  if (start === -1 || end <= start) throw new Error('No JSON found in the completion');
+  for (const candidate of candidates) {
+    const start = candidate.search(/[[{]/);
+    const end = Math.max(candidate.lastIndexOf('}'), candidate.lastIndexOf(']'));
 
-  return JSON.parse(body.slice(start, end + 1));
+    if (start === -1 || end <= start) continue;
+
+    try {
+      return JSON.parse(candidate.slice(start, end + 1));
+    } catch {
+      // Try the next candidate.
+    }
+  }
+
+  throw new Error('No valid JSON found in the completion');
 };
 
 /** Structured output: the completion is parsed and validated with `schema`, retrying with the error fed back. */
