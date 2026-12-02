@@ -74,6 +74,10 @@ export const serializeSummary = (session: {
   createdAt: session.createdAt.toISOString(),
 });
 
+/** "Practice this question" sessions: a bank question, or a saved interview question asked again. */
+const isPractice = (session: { questionId: string | null; practicePrompt: string | null }) =>
+  Boolean(session.questionId || session.practicePrompt);
+
 const timing = (session: SessionRecord) => {
   const durationMinutes = INTERVIEW_DURATION_MINUTES[session.mode];
   const startedAt = session.messages[0]?.createdAt ?? null;
@@ -83,7 +87,7 @@ const timing = (session: SessionRecord) => {
 };
 
 export const serializeSession = (session: SessionRecord): IInterviewSession => {
-  const script = getScript(session.mode, Boolean(session.questionId));
+  const script = getScript(session.mode, isPractice(session));
   const { durationMinutes, startedAt } = timing(session);
   const aiTurns = session.messages.filter((message) => message.role === MessageRole.AI).length;
   const lastMessage = session.messages.at(-1);
@@ -249,19 +253,25 @@ const resumeContext = (session: SessionRecord): string | null => {
   return JSON.stringify({ summary, techStack, projects, metrics, redFlags });
 };
 
-const questionContext = (session: SessionRecord): string | null =>
-  session.question
-    ? [
-        `Title: ${session.question.title}`,
-        `Prompt: ${session.question.contentMarkdown.slice(0, 1500)}`,
-        session.question.trapPoints.length ? `Traps to test: ${session.question.trapPoints.join('; ')}` : '',
-        session.question.sampleAnswer
-          ? `Expected answer (never reveal): ${session.question.sampleAnswer.slice(0, 2000)}`
-          : '',
-      ]
-        .filter(Boolean)
-        .join('\n')
+const questionContext = (session: SessionRecord): string | null => {
+  if (session.question) {
+    return [
+      `Title: ${session.question.title}`,
+      `Prompt: ${session.question.contentMarkdown.slice(0, 1500)}`,
+      session.question.trapPoints.length ? `Traps to test: ${session.question.trapPoints.join('; ')}` : '',
+      session.question.sampleAnswer
+        ? `Expected answer (never reveal): ${session.question.sampleAnswer.slice(0, 2000)}`
+        : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+  }
+
+  // A question the candidate saved from an earlier interview: it may refer to that conversation, so restate it.
+  return session.practicePrompt
+    ? `Prompt (asked in an earlier interview; ask it as a standalone question): ${session.practicePrompt}`
     : null;
+};
 
 /**
  * Give the candidate an outline for the interviewer's current question: three or four points to cover, never the
@@ -336,7 +346,7 @@ export const advanceInterview = async (session: SessionRecord, content: string |
     throw { status: HttpStatus.CONFLICT, message: 'The interviewer already closed this interview' };
   }
 
-  const script = getScript(session.mode, Boolean(session.questionId));
+  const script = getScript(session.mode, isPractice(session));
   const { durationMinutes, timeIsUp } = timing(session);
   const turn = session.messages.filter((message) => message.role === MessageRole.AI).length + 1;
   const phase = getPhase(script, turn, timeIsUp);

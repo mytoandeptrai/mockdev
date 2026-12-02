@@ -49,6 +49,16 @@ enum MessageRole {
   USER
 }
 
+enum SavedQuestionStatus {
+  REVIEW
+  MASTERED
+}
+
+enum SavedQuestionSource {
+  BANK
+  INTERVIEW
+}
+
 /// Mirrors `auth.users` (same id). Kept in sync by the trigger in `prisma/sql/supabase-setup.sql`.
 model Profile {
   id        String   @id @db.Uuid
@@ -57,8 +67,9 @@ model Profile {
   role      Role     @default(USER)
   createdAt DateTime @default(now())
 
-  resumes  Resume[]
-  sessions InterviewSession[]
+  resumes        Resume[]
+  sessions       InterviewSession[]
+  savedQuestions SavedQuestion[]
 
   @@map("profiles")
 }
@@ -81,6 +92,7 @@ model Question {
   updatedAt       DateTime         @updatedAt
 
   sessions InterviewSession[]
+  saves    SavedQuestion[]
 
   @@index([category, difficulty, status])
   @@map("questions")
@@ -104,19 +116,21 @@ model Resume {
 }
 
 model InterviewSession {
-  id          String          @id @default(uuid()) @db.Uuid
-  userId      String          @db.Uuid
-  resumeId    String?         @db.Uuid
+  id             String          @id @default(uuid()) @db.Uuid
+  userId         String          @db.Uuid
+  resumeId       String?         @db.Uuid
   /// Set when the session was started from "Practice this Question".
-  questionId  String?         @db.Uuid
-  mode        InterviewMode
-  targetRole  String
-  targetLevel Difficulty
-  status      InterviewStatus @default(PENDING)
+  questionId     String?         @db.Uuid
+  /// Set when the session practises a saved interview question that is not in the bank: the question to ask.
+  practicePrompt String?
+  mode           InterviewMode
+  targetRole     String
+  targetLevel    Difficulty
+  status         InterviewStatus @default(PENDING)
   /// { scores, evidence, detailedRoadmap }
-  feedback    Json?
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
+  feedback       Json?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 
   user     Profile            @relation(fields: [userId], references: [id], onDelete: Cascade)
   resume   Resume?            @relation(fields: [resumeId], references: [id], onDelete: SetNull)
@@ -138,7 +152,40 @@ model InterviewMessage {
   createdAt DateTime    @default(now())
 
   session InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  saves   SavedQuestion[]
 
   @@unique([sessionId, turnIndex])
   @@map("interview_messages")
+}
+
+/// A question a user keeps to study: either a bank question or an interviewer question from one of their sessions.
+/// The text is copied so the entry survives the deletion of the interview or of the bank question.
+model SavedQuestion {
+  id         String              @id @default(uuid()) @db.Uuid
+  userId     String              @db.Uuid
+  source     SavedQuestionSource
+  /// The bank question of a `BANK` entry...
+  questionId String?             @db.Uuid
+  /// ...or the interviewer message of an `INTERVIEW` entry. Both are unset when their source was deleted.
+  messageId  String?             @db.Uuid
+  prompt     String
+  /// What the user answered in the interview, when they did.
+  answer     String?
+  /// The hint the user took on this question during the interview.
+  hint       String[]            @default([])
+  /// Points a strong answer covers, written by the LLM once the interview is over. Never a full answer.
+  outline    String[]            @default([])
+  note       String              @default("")
+  status     SavedQuestionStatus @default(REVIEW)
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+
+  user     Profile           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question Question?         @relation(fields: [questionId], references: [id], onDelete: SetNull)
+  message  InterviewMessage? @relation(fields: [messageId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, questionId])
+  @@unique([userId, messageId])
+  @@index([userId, status])
+  @@map("saved_questions")
 }

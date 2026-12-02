@@ -6,6 +6,7 @@ export const ROUTES = {
   INTERVIEW_SETUP: '/interview/setup',
   INTERVIEW_SESSION: '/interview/:sessionId',
   HISTORY: '/history',
+  SAVED: '/saved',
   ADMIN_QUESTIONS: '/admin/questions',
   ADMIN_INTERVIEWS: '/admin/interviews',
   ADMIN_INTERVIEW: '/admin/interviews/:sessionId',

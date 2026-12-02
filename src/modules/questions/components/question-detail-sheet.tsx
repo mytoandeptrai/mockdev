@@ -10,6 +10,7 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { ROUTES } from '@/constants/routes';
 import { useTranslations } from '@/hooks';
 import { Link } from '@/i18n/navigation';
+import { SaveQuestionButton } from '@/modules/saved-questions/components/save-button';
 import { CategoryBadge, DifficultyBadge } from './question-badges';
 
 interface Props {
@@ -106,8 +107,9 @@ export function QuestionDetailSheet({ questionId, onClose, admin = false }: Prop
         </div>
 
         {question && !admin ? (
-          <SheetFooter className='border-t p-4'>
-            <Button asChild size='lg' className='w-full'>
+          <SheetFooter className='flex-col gap-2 border-t p-4 sm:flex-row'>
+            <SaveQuestionButton questionId={question.id} className='sm:flex-1' />
+            <Button asChild size='lg' className='sm:flex-1'>
               <Link href={{ pathname: ROUTES.INTERVIEW_SETUP, query: { questionId: question.id } }}>
                 <Mic className='size-4' />
                 {t('practice')}

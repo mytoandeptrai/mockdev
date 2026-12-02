@@ -8,6 +8,7 @@ import enLangName from './en/langName.json';
 import enMessages from './en/messages.json';
 import enNav from './en/nav.json';
 import enQuestions from './en/questions.json';
+import enSaved from './en/saved.json';
 import enValidation from './en/validation.json';
 import viAdmin from './vi/admin.json';
 import viAuth from './vi/auth.json';
@@ -18,6 +19,7 @@ import viLangName from './vi/langName.json';
 import viMessages from './vi/messages.json';
 import viNav from './vi/nav.json';
 import viQuestions from './vi/questions.json';
+import viSaved from './vi/saved.json';
 import viValidation from './vi/validation.json';
 
 /**
@@ -40,6 +42,7 @@ export const messages = {
     messages: enMessages,
     nav: enNav,
     questions: enQuestions,
+    saved: enSaved,
     validation: enValidation,
   },
   vi: {
@@ -52,6 +55,7 @@ export const messages = {
     messages: viMessages,
     nav: viNav,
     questions: viQuestions,
+    saved: viSaved,
     validation: viValidation,
   },
 } as const satisfies Record<Locale, unknown>;

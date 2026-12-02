@@ -117,7 +117,7 @@ export default function InterviewRoomPage({ sessionId }: { sessionId: string }) 
         {session.messages.length ? (
           <details className='surface'>
             <summary className='cursor-pointer p-4 font-semibold'>{t('feedback.transcript')}</summary>
-            <Transcript messages={session.messages} isThinking={false} />
+            <Transcript messages={session.messages} isThinking={false} savable />
           </details>
         ) : null}
       </>
@@ -202,7 +202,7 @@ export default function InterviewRoomPage({ sessionId }: { sessionId: string }) 
           </div>
         </div>
 
-        <Transcript messages={session.messages} isThinking={send.isPending} />
+        <Transcript messages={session.messages} isThinking={send.isPending} savable />
 
         {isGeneratingFeedback ? (
           <p className='flex items-center gap-2 border-t p-4 text-sm' role='status'>

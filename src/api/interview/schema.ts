@@ -25,6 +25,8 @@ export const createInterviewSchema = z.object({
   targetLevel: z.enum(DIFFICULTIES),
   resumeId: z.uuid().nullish(),
   questionId: z.uuid().nullish(),
+  /** Practise a saved question again (takes precedence over `questionId`). */
+  savedQuestionId: z.uuid().nullish(),
 });
 
 /** Body of `POST /api/interviews/:id/messages`. No `content` = ask the interviewer to open the session. */

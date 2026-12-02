@@ -6,6 +6,7 @@ import { QuestionStatus } from '@/generated/prisma/enums';
 import { requireProfile } from '@/lib/server/auth';
 import { getOwnedSession, listInterviews, serializeSession } from '@/lib/server/interview';
 import { prisma } from '@/lib/server/prisma';
+import { getPracticeSource } from '@/lib/server/saved-questions';
 import { createApiErrorResponse } from '@/utils/api-error';
 
 /** One page of the signed-in user's interviews, newest first. */
@@ -33,7 +34,10 @@ export async function POST(req: NextRequest) {
       return Response.json({ message: body.error.issues[0]?.message }, { status: HttpStatus.BAD_REQUEST });
     }
 
-    const { resumeId, questionId, ...data } = body.data;
+    const { resumeId, savedQuestionId, questionId: _bankQuestionId, ...data } = body.data;
+    // A saved bank question is practised as that question; a saved interview question by its text.
+    const practice = savedQuestionId ? await getPracticeSource(savedQuestionId, profile.id) : null;
+    const questionId = practice ? practice.questionId : body.data.questionId;
     // Only link a CV the user owns and a question learners may see.
     const [resume, question] = await Promise.all([
       resumeId ? prisma.resume.findFirst({ where: { id: resumeId, userId: profile.id }, select: { id: true } }) : null,
@@ -50,7 +54,13 @@ export async function POST(req: NextRequest) {
     }
 
     const created = await prisma.interviewSession.create({
-      data: { ...data, userId: profile.id, resumeId: resume?.id, questionId: question?.id },
+      data: {
+        ...data,
+        userId: profile.id,
+        resumeId: resume?.id,
+        questionId: question?.id,
+        practicePrompt: practice && !question ? practice.prompt.slice(0, 4000) : null,
+      },
     });
 
     return Response.json(serializeSession(await getOwnedSession(created.id, profile.id)), {

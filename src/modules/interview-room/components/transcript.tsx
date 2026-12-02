@@ -6,8 +6,16 @@ import { useEffect, useRef } from 'react';
 import type { IInterviewMessage } from '@/api/interview';
 import { useTranslations } from '@/hooks';
 import { cn } from '@/lib/utils';
+import { SaveQuestionButton } from '@/modules/saved-questions/components/save-button';
 
-export function Transcript({ messages, isThinking }: { messages: IInterviewMessage[]; isThinking: boolean }) {
+interface Props {
+  messages: IInterviewMessage[];
+  isThinking: boolean;
+  /** The viewer's own interview: each interviewer question can be kept in their saved questions. */
+  savable?: boolean;
+}
+
+export function Transcript({ messages, isThinking, savable = false }: Props) {
   const { t } = useTranslations('interview.room');
   const endRef = useRef<HTMLDivElement>(null);
   const count = messages.length;
@@ -57,6 +65,7 @@ export function Transcript({ messages, isThinking }: { messages: IInterviewMessa
                   </ul>
                 </div>
               ) : null}
+              {isAi && savable ? <SaveQuestionButton messageId={message.id} compact /> : null}
             </div>
           </div>
         );

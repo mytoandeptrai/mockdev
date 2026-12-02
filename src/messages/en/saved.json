@@ -1,0 +1,58 @@
+{
+  "title": "Saved questions",
+  "subtitle": "Questions you kept from your interviews and the question bank, with your answer, hints, an answer outline and your notes.",
+  "save": "Save question",
+  "saved": "Saved",
+  "savedToast": "Question saved.",
+  "saveFailed": "The question could not be saved. Please try again.",
+  "remove": "Remove",
+  "removed": "Removed from your saved questions.",
+  "removeFailed": "The question could not be removed. Please try again.",
+  "removeTitle": "Remove this saved question?",
+  "removeDescription": "Your note and the answer outline will be deleted with it. This cannot be undone.",
+  "source": {
+    "BANK": "Question bank",
+    "INTERVIEW": "From an interview"
+  },
+  "status": {
+    "REVIEW": "Needs review",
+    "MASTERED": "Mastered"
+  },
+  "filterLabel": "Filter by study status",
+  "filterAll": "All",
+  "total": "{count, plural, =0 {No questions} one {# question} other {# questions}}",
+  "savedOn": "Saved {date}",
+  "expand": "Show details",
+  "collapse": "Hide details",
+  "markMastered": "Mark as mastered",
+  "markReview": "Review again",
+  "practiceAgain": "Practice again",
+  "openInterview": "Open the interview",
+  "openQuestion": "Traps and answer guideline",
+  "yourAnswer": "Your answer",
+  "noAnswer": "You had not answered this question when you saved it.",
+  "hintUsed": "Hint you used",
+  "outline": {
+    "title": "What a strong answer covers",
+    "missing": "No outline yet. Have the AI list the points a strong answer should cover.",
+    "locked": "The outline becomes available once this interview is finished.",
+    "generate": "Create outline",
+    "loading": "Writing the outline...",
+    "failed": "The outline could not be created. Please try again."
+  },
+  "note": {
+    "label": "Your note",
+    "placeholder": "What to remember next time...",
+    "save": "Save note"
+  },
+  "noteSaved": "Note saved.",
+  "updateFailed": "The change could not be saved. Please try again.",
+  "loadError": "Your saved questions could not be loaded. Please try again.",
+  "empty": "Nothing saved yet. Save a question from the question bank or from an interview transcript to study it here.",
+  "emptyFiltered": "No saved question has this status.",
+  "browseBank": "Browse the question bank",
+  "startInterview": "Start an interview",
+  "pagination": "Pages",
+  "previousPage": "Previous page",
+  "nextPage": "Next page"
+}

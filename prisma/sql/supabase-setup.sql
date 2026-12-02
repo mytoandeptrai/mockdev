@@ -7,6 +7,7 @@ alter table public.questions enable row level security;
 alter table public.resumes enable row level security;
 alter table public.interview_sessions enable row level security;
 alter table public.interview_messages enable row level security;
+alter table public.saved_questions enable row level security;
 
 -- 2. Mirror every new auth user into `profiles`.
 create or replace function public.handle_new_user()

@@ -49,7 +49,8 @@
     "interviewRoom": "Phỏng vấn thử",
     "adminQuestions": "Quản lý câu hỏi",
     "history": "Lịch sử phỏng vấn",
-    "adminInterviews": "Phỏng vấn của người dùng"
+    "adminInterviews": "Phỏng vấn của người dùng",
+    "saved": "Câu hỏi đã lưu"
   },
   "loading": "Đang tải...",
   "noResults": "Không có kết quả.",

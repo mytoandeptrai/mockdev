@@ -6,6 +6,7 @@ import { useIsMutating } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { INTERVIEW_MODES, type InterviewMode, useCreateInterviewMutation } from '@/api/interview';
+import { useSavedQuestionQuery } from '@/api/saved';
 import { DIFFICULTIES, type Difficulty, useQuestionQuery } from '@/api/questions';
 import { PARSE_RESUME_MUTATION_KEY, useLatestResumeQuery } from '@/api/resume';
 import { PageHeader } from '@/components/common';
@@ -25,8 +26,15 @@ export default function InterviewSetupPage() {
   const { t } = useTranslations('interview');
   const { t: tQuestions } = useTranslations('questions.difficulty');
   const router = useRouter();
-  const questionId = useSearchParams().get('questionId');
+  const searchParams = useSearchParams();
+  const questionId = searchParams.get('questionId');
   const { data: question } = useQuestionQuery(questionId);
+  // "Practice again" from the saved questions.
+  const savedId = searchParams.get('savedId');
+  const { data: savedQuestion } = useSavedQuestionQuery(savedId);
+  // Starting before the practised question is loaded would create a general interview instead.
+  const isLoadingPractice = Boolean((savedId && !savedQuestion) || (questionId && !question));
+  const practiceTitle = savedQuestion?.prompt ?? question?.title;
   const { data: resume } = useLatestResumeQuery();
   const { mutate: createInterview, isPending } = useCreateInterviewMutation();
   // Starting while a CV is still being analysed would attach the previous CV (or none).
@@ -41,7 +49,14 @@ export default function InterviewSetupPage() {
 
     setError(null);
     createInterview(
-      { mode, targetRole: targetRole.trim(), targetLevel, resumeId: resume?.id, questionId: question?.id },
+      {
+        mode,
+        targetRole: targetRole.trim(),
+        targetLevel,
+        resumeId: resume?.id,
+        questionId: question?.id,
+        savedQuestionId: savedQuestion?.id,
+      },
       {
         onSuccess: (session) => router.push(buildRoute(ROUTES.INTERVIEW_SESSION, { sessionId: session.id })),
         onError: () => setError(t('setup.errors.start')),
@@ -53,12 +68,12 @@ export default function InterviewSetupPage() {
     <>
       <PageHeader icon={Mic} title={t('setup.title')} description={t('setup.subtitle')} />
 
-      {question ? (
+      {practiceTitle ? (
         <div className='border-primary/30 bg-primary/5 flex items-start gap-3 rounded-xl border p-4'>
           <Target className='text-primary mt-0.5 size-5 shrink-0' aria-hidden />
           <div className='text-sm'>
             <p className='text-muted-foreground'>{t('setup.practiceBanner')}</p>
-            <p className='font-semibold'>{question.title}</p>
+            <p className='line-clamp-4 font-semibold whitespace-pre-wrap'>{practiceTitle}</p>
             <p className='text-muted-foreground mt-1'>{t('setup.practiceHint')}</p>
           </div>
         </div>
@@ -131,7 +146,12 @@ export default function InterviewSetupPage() {
             {error}
           </p>
         ) : null}
-        <Button size='lg' className='mt-6 w-full sm:w-auto' onClick={start} disabled={isPending || isAnalyzingCv}>
+        <Button
+          size='lg'
+          className='mt-6 w-full sm:w-auto'
+          onClick={start}
+          disabled={isPending || isAnalyzingCv || isLoadingPractice}
+        >
           {isPending ? <Loader className='size-4 animate-spin' /> : <Mic className='size-4' />}
           {isPending ? t('setup.starting') : t('setup.start')}
         </Button>
