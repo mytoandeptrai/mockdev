@@ -15,6 +15,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useTranslations } from '@/hooks';
+import { AiProvidersCard } from './components/ai-providers-card';
 
 /** Site-wide switches an admin changes at run time. */
 export default function AdminSettingsPage() {
@@ -58,6 +59,9 @@ export default function AdminSettingsPage() {
           </RadioGroup>
         </CardContent>
       </Card>
+      <div className='mt-6'>
+        <AiProvidersCard />
+      </div>
     </>
   );
 }

@@ -9,7 +9,7 @@ import { Toaster } from '@/components/ui/sonner';
 
 export default function Providers({ children }: { children: ReactNode }) {
   return (
-    <ProgressProvider height='4px' color='#a12d23' options={{ showSpinner: false }} shallowRouting>
+    <ProgressProvider height='3px' color='var(--primary)' options={{ showSpinner: false }} shallowRouting>
       <QueryClientProvider>
         <ThemeProvider>
           {children}

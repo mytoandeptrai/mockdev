@@ -1,3 +1,8 @@
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('server-only', () => ({}));
+vi.mock('@/lib/server/prisma', () => ({ prisma: {} }));
+
 import { assertTranscriptionAllowed } from '../transcription';
 
 describe('assertTranscriptionAllowed', () => {
