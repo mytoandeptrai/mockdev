@@ -1,5 +1,7 @@
 'use client';
 
+import { getQuotaErrorCode, type TQuotaErrorCode } from '@/api/billing';
+import { QuotaNotice } from '@/modules/pricing/components/quota-notice';
 import { FileText, Loader, UploadCloud } from 'lucide-react';
 import { useRef, useState } from 'react';
 
@@ -26,6 +28,7 @@ export function CvUpload({ resume }: { resume: IResume | null | undefined }) {
   const { mutate: parse, isPending } = useParseResumeMutation();
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
+  const [quotaError, setQuotaError] = useState<TQuotaErrorCode | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
   const upload = (file: File | undefined) => {
@@ -34,12 +37,16 @@ export function CvUpload({ resume }: { resume: IResume | null | undefined }) {
     if (file.size > CV_MAX_SIZE_BYTES) return setError(t('errors.file_too_large', { size: MAX_SIZE_MB }));
 
     setError(null);
+    setQuotaError(null);
     parse(
       { file, locale },
       {
         onError: (cause: IApiError) => {
           const code = (cause.details as { code?: string } | undefined)?.code;
           const known = KNOWN_ERRORS.find((entry) => entry === code);
+          const quota = getQuotaErrorCode(cause);
+
+          if (quota) return setQuotaError(quota);
 
           setError(known ? t(`errors.${known}`, { size: MAX_SIZE_MB }) : t('errors.generic'));
         },
@@ -104,6 +111,7 @@ export function CvUpload({ resume }: { resume: IResume | null | undefined }) {
           <span className='text-muted-foreground text-xs'>{t('step1Hint', { size: MAX_SIZE_MB })}</span>
         </button>
       ) : null}
+      {quotaError ? <QuotaNotice code={quotaError} kind='CV' /> : null}
       {error ? (
         <p role='alert' className='text-destructive text-sm'>
           {error}

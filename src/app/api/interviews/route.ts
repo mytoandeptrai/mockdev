@@ -2,8 +2,9 @@ import type { NextRequest } from 'next/server';
 
 import { createInterviewSchema, interviewListQuerySchema } from '@/api/interview/schema';
 import { HttpStatus } from '@/enums/enum';
-import { QuestionStatus } from '@/generated/prisma/enums';
+import { QuestionStatus, UsageKind } from '@/generated/prisma/enums';
 import { requireProfile } from '@/lib/server/auth';
+import { attachUsage, consumeUsage, refundUsage } from '@/lib/server/billing/entitlements';
 import { getOwnedSession, listInterviews, serializeSession } from '@/lib/server/interview';
 import { prisma } from '@/lib/server/prisma';
 import { getPracticeSource } from '@/lib/server/saved-questions';
@@ -53,15 +54,24 @@ export async function POST(req: NextRequest) {
       return Response.json({ message: 'Resume or question not found' }, { status: HttpStatus.NOT_FOUND });
     }
 
-    const created = await prisma.interviewSession.create({
-      data: {
-        ...data,
-        userId: profile.id,
-        resumeId: resume?.id,
-        questionId: question?.id,
-        practicePrompt: practice && !question ? practice.prompt.slice(0, 4000) : null,
-      },
-    });
+    // Charged once, here: a session that exists always runs to the end, feedback included.
+    const usageId = await consumeUsage(profile, UsageKind.INTERVIEW);
+    const created = await prisma.interviewSession
+      .create({
+        data: {
+          ...data,
+          userId: profile.id,
+          resumeId: resume?.id,
+          questionId: question?.id,
+          practicePrompt: practice && !question ? practice.prompt.slice(0, 4000) : null,
+        },
+      })
+      .catch(async (error) => {
+        await refundUsage(usageId);
+        throw error;
+      });
+
+    await attachUsage(usageId, created.id);
 
     return Response.json(serializeSession(await getOwnedSession(created.id, profile.id)), {
       status: HttpStatus.CREATED,

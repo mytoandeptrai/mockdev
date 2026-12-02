@@ -17,7 +17,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { buildRoute, ROUTES } from '@/constants/routes';
 import { useTranslations } from '@/hooks';
 import { useRouter } from '@/i18n/navigation';
+import { getQuotaErrorCode, type TQuotaErrorCode } from '@/api/billing';
 import { cn } from '@/lib/utils';
+import { QuotaNotice } from '@/modules/pricing/components/quota-notice';
 import { CvUpload } from './components/cv-upload';
 import { ResumeAnalysis } from './components/resume-analysis';
 import { StepCard } from './components/step-card';
@@ -43,11 +45,13 @@ export default function InterviewSetupPage() {
   const [targetLevel, setTargetLevel] = useState<Difficulty>('MID');
   const [mode, setMode] = useState<InterviewMode>('QUICK_15');
   const [error, setError] = useState<string | null>(null);
+  const [quotaError, setQuotaError] = useState<TQuotaErrorCode | null>(null);
 
   const start = () => {
     if (targetRole.trim().length < 2) return setError(t('setup.errors.roleRequired'));
 
     setError(null);
+    setQuotaError(null);
     createInterview(
       {
         mode,
@@ -59,7 +63,12 @@ export default function InterviewSetupPage() {
       },
       {
         onSuccess: (session) => router.push(buildRoute(ROUTES.INTERVIEW_SESSION, { sessionId: session.id })),
-        onError: () => setError(t('setup.errors.start')),
+        onError: (cause) => {
+          const quota = getQuotaErrorCode(cause);
+
+          setQuotaError(quota);
+          if (!quota) setError(t('setup.errors.start'));
+        },
       }
     );
   };
@@ -141,6 +150,11 @@ export default function InterviewSetupPage() {
             </div>
           </fieldset>
         </div>
+        {quotaError ? (
+          <div className='mt-4'>
+            <QuotaNotice code={quotaError} kind='INTERVIEW' />
+          </div>
+        ) : null}
         {error ? (
           <p role='alert' className='text-destructive mt-4 text-sm'>
             {error}

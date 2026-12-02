@@ -6,5 +6,8 @@
   "adminQuestions": "Manage questions",
   "history": "History",
   "adminInterviews": "User interviews",
-  "saved": "Saved questions"
+  "saved": "Saved questions",
+  "pricing": "Plans & billing",
+  "adminPlans": "Plans",
+  "adminOrders": "Payments"
 }

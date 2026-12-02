@@ -68,3 +68,13 @@ drop policy if exists "cv owners can delete" on storage.objects;
 create policy "cv owners can delete" on storage.objects
   for delete to authenticated
   using (bucket_id = 'cv-uploads' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- Billing tables: server-side access through Prisma only.
+alter table public.plans enable row level security;
+alter table public.subscriptions enable row level security;
+alter table public.payment_orders enable row level security;
+alter table public.usage_events enable row level security;
+
+-- PayOS order codes: start above the range a test channel may already have used.
+select setval(pg_get_serial_sequence('public.payment_orders', 'orderCode'), 100000)
+where not exists (select 1 from public.payment_orders);

@@ -231,9 +231,18 @@ export const deleteOwnedSession = async (id: string, userId: string) => {
   // Saved questions keep a copy of the answer and hint: take it before the transcript is gone.
   await syncFromTranscript(userId);
 
-  const { count } = isUuid(id) ? await prisma.interviewSession.deleteMany({ where: { id, userId } }) : { count: 0 };
+  const session = isUuid(id)
+    ? await prisma.interviewSession.findFirst({
+        where: { id, userId },
+        select: { _count: { select: { messages: true } } },
+      })
+    : null;
+  const { count } = session ? await prisma.interviewSession.deleteMany({ where: { id, userId } }) : { count: 0 };
 
   if (!count) throw { status: HttpStatus.NOT_FOUND, message: 'Interview not found' };
+
+  // An interview deleted before the interviewer said anything used no AI: give the use back.
+  if (!session?._count.messages) await prisma.usageEvent.deleteMany({ where: { userId, refId: id } });
 };
 
 /** Load a session the profile owns, or throw a 404 (never reveal that another user's session exists). */

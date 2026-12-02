@@ -50,7 +50,10 @@
     "adminQuestions": "Quản lý câu hỏi",
     "history": "Lịch sử phỏng vấn",
     "adminInterviews": "Phỏng vấn của người dùng",
-    "saved": "Câu hỏi đã lưu"
+    "saved": "Câu hỏi đã lưu",
+    "pricing": "Gói & thanh toán",
+    "adminPlans": "Gói dịch vụ",
+    "adminOrders": "Đơn thanh toán"
   },
   "loading": "Đang tải...",
   "noResults": "Không có kết quả.",

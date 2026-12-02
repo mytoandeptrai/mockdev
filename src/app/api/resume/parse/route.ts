@@ -3,7 +3,9 @@ import type { NextRequest } from 'next/server';
 import { CV_MAX_SIZE_BYTES, CV_MIME_TYPE } from '@/constants/const';
 import { env } from '@/constants/env';
 import { HttpStatus } from '@/enums/enum';
+import { UsageKind } from '@/generated/prisma/enums';
 import { requireProfile } from '@/lib/server/auth';
+import { consumeUsage, refundUsage } from '@/lib/server/billing/entitlements';
 import { prisma } from '@/lib/server/prisma';
 import { analyzeResume, extractPdfText, serializeResume } from '@/lib/server/resume';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -20,6 +22,9 @@ const badRequest = (message: string, code: string) =>
  * extract its text server-side, then let the LLM produce the structured analysis and the prep roadmap.
  */
 export async function POST(req: NextRequest) {
+  let usageId: string | null = null;
+  let isStored = false;
+
   try {
     const profile = await requireProfile();
 
@@ -41,6 +46,9 @@ export async function POST(req: NextRequest) {
     const rawText = await extractPdfText(buffer.slice(0));
 
     // Analyse before storing: a failed analysis must not leave an orphaned file in the bucket.
+    // Charged before the LLM call and given back if no analysis comes out of it.
+    usageId = await consumeUsage(profile, UsageKind.CV);
+
     const parsedData = await analyzeResume(rawText, locale);
 
     const safeName = file.name.replace(/[^\w.-]+/g, '_').slice(-80) || 'cv.pdf';
@@ -50,6 +58,8 @@ export async function POST(req: NextRequest) {
     const { error: uploadError } = await bucket.upload(path, buffer, { contentType: CV_MIME_TYPE, upsert: false });
 
     if (uploadError) {
+      await refundUsage(usageId);
+
       return Response.json(
         { message: `Upload failed: ${uploadError.message}`, code: 'upload_failed' },
         { status: HttpStatus.BAD_GATEWAY }
@@ -63,8 +73,12 @@ export async function POST(req: NextRequest) {
         throw error;
       });
 
+    isStored = true;
+
     return Response.json(serializeResume(resume), { status: HttpStatus.CREATED });
   } catch (error) {
+    if (!isStored) await refundUsage(usageId).catch(() => undefined);
+
     return createApiErrorResponse(error, 'Failed to analyse the resume');
   }
 }

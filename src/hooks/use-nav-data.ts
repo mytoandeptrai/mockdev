@@ -1,4 +1,16 @@
-import { Bookmark, BookOpen, History, LayoutDashboard, type LucideIcon, Mic, ShieldCheck, Users } from 'lucide-react';
+import {
+  Bookmark,
+  BookOpen,
+  CreditCard,
+  History,
+  LayoutDashboard,
+  type LucideIcon,
+  Mic,
+  Package,
+  Receipt,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
 
 import { ROUTES } from '@/constants/routes';
 import { useTranslations } from '@/hooks/use-translations';
@@ -26,6 +38,7 @@ export function useNavData(isAdmin = false): INavGroup[] {
         { title: t('interview'), url: ROUTES.INTERVIEW_SETUP, icon: Mic },
         { title: t('history'), url: ROUTES.HISTORY, icon: History },
         { title: t('saved'), url: ROUTES.SAVED, icon: Bookmark },
+        { title: t('pricing'), url: ROUTES.PRICING, icon: CreditCard },
       ],
     },
   ];
@@ -36,6 +49,8 @@ export function useNavData(isAdmin = false): INavGroup[] {
       items: [
         { title: t('adminQuestions'), url: ROUTES.ADMIN_QUESTIONS, icon: ShieldCheck },
         { title: t('adminInterviews'), url: ROUTES.ADMIN_INTERVIEWS, icon: Users },
+        { title: t('adminPlans'), url: ROUTES.ADMIN_PLANS, icon: Package },
+        { title: t('adminOrders'), url: ROUTES.ADMIN_ORDERS, icon: Receipt },
       ],
     });
   }

@@ -30,6 +30,14 @@ const envSchema = z.object({
   LLM_MODEL: z.string().min(1).optional(),
   AGNES_API_KEY: z.string().min(1).optional(),
   LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(250_000),
+
+  /** PayOS payment channel (server only). The three keys come together: any missing key closes payments. */
+  PAYOS_CLIENT_ID: z.string().min(1).optional(),
+  PAYOS_API_KEY: z.string().min(1).optional(),
+  PAYOS_CHECKSUM_KEY: z.string().min(1).optional(),
+  PAYOS_BASE_URL: z.url().default('https://api-merchant.payos.vn'),
+  /** `true` = without PayOS keys, orders are paid with a "simulate payment" button. Never enable in production. */
+  PAYMENT_MOCK: z.stringbool().default(false),
 });
 
 /**
@@ -54,6 +62,11 @@ export const env = envSchema.parse({
   LLM_MODEL: emptyToUndefined(process.env.LLM_MODEL),
   AGNES_API_KEY: emptyToUndefined(process.env.AGNES_API_KEY),
   LLM_TIMEOUT_MS: emptyToUndefined(process.env.LLM_TIMEOUT_MS),
+  PAYOS_CLIENT_ID: emptyToUndefined(process.env.PAYOS_CLIENT_ID),
+  PAYOS_API_KEY: emptyToUndefined(process.env.PAYOS_API_KEY),
+  PAYOS_CHECKSUM_KEY: emptyToUndefined(process.env.PAYOS_CHECKSUM_KEY),
+  PAYOS_BASE_URL: emptyToUndefined(process.env.PAYOS_BASE_URL)?.replace(/\/$/, ''),
+  PAYMENT_MOCK: emptyToUndefined(process.env.PAYMENT_MOCK),
 });
 
 type Env = typeof env;

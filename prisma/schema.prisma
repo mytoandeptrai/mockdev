@@ -59,6 +59,24 @@ enum SavedQuestionSource {
   INTERVIEW
 }
 
+enum BillingCycle {
+  MONTHLY
+  YEARLY
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  CANCELLED
+  EXPIRED
+  FAILED
+}
+
+enum UsageKind {
+  INTERVIEW
+  CV
+}
+
 /// Mirrors `auth.users` (same id). Kept in sync by the trigger in `prisma/sql/supabase-setup.sql`.
 model Profile {
   id        String   @id @db.Uuid
@@ -70,6 +88,9 @@ model Profile {
   resumes        Resume[]
   sessions       InterviewSession[]
   savedQuestions SavedQuestion[]
+  subscriptions  Subscription[]
+  paymentOrders  PaymentOrder[]
+  usageEvents    UsageEvent[]
 
   @@map("profiles")
 }
@@ -190,4 +211,106 @@ model SavedQuestion {
   @@unique([userId, messageId])
   @@index([userId, status])
   @@map("saved_questions")
+}
+
+/// A subscription plan admins price and size. Exactly one plan is the default (free) plan of every account.
+model Plan {
+  id                  String   @id @default(uuid()) @db.Uuid
+  code                String   @unique
+  name                String
+  description         String   @default("")
+  /// VND for 30 days; 0 on the default plan.
+  priceMonthly        Int      @default(0)
+  /// VND for 365 days; 0 = not sold yearly.
+  priceYearly         Int      @default(0)
+  /// Allowance of each 30-day period.
+  interviewsPerPeriod Int
+  cvPerPeriod         Int
+  /// null = no daily cap.
+  interviewsPerDay    Int?
+  isDefault           Boolean  @default(false)
+  isActive            Boolean  @default(true)
+  sortOrder           Int      @default(0)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  subscriptions Subscription[]
+  orders        PaymentOrder[]
+
+  @@map("plans")
+}
+
+/// One paid term. The limits are copied from the plan at purchase, so later plan edits only reach new terms.
+model Subscription {
+  id                  String       @id @default(uuid()) @db.Uuid
+  userId              String       @db.Uuid
+  planId              String       @db.Uuid
+  cycle               BillingCycle
+  interviewsPerPeriod Int
+  cvPerPeriod         Int
+  interviewsPerDay    Int?
+  startsAt            DateTime
+  expiresAt           DateTime
+  createdAt           DateTime     @default(now())
+
+  user   Profile       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan   Plan          @relation(fields: [planId], references: [id], onDelete: Restrict)
+  order  PaymentOrder?
+  usages UsageEvent[]
+
+  @@index([userId, expiresAt])
+  @@map("subscriptions")
+}
+
+model PaymentOrder {
+  /// PayOS order code. The sequence starts at 100001 (see `prisma/sql/supabase-setup.sql`).
+  orderCode           Int           @id @default(autoincrement())
+  userId              String        @db.Uuid
+  planId              String        @db.Uuid
+  cycle               BillingCycle
+  /// VND due, and the limits bought, as they were when the order was created.
+  amount              Int
+  interviewsPerPeriod Int
+  cvPerPeriod         Int
+  interviewsPerDay    Int?
+  status              PaymentStatus @default(PENDING)
+  /// VND actually received, as reported by the gateway.
+  amountPaid          Int?
+  paymentLinkId       String?
+  checkoutUrl         String?
+  /// Transfer details shown to the payer: qrCode, bin, accountNumber, accountName, description.
+  transfer            Json?
+  reference           String?
+  /// Set when the order needs an admin (e.g. short payment).
+  note                String?
+  subscriptionId      String?       @unique @db.Uuid
+  expiresAt           DateTime
+  createdAt           DateTime      @default(now())
+  paidAt              DateTime?
+
+  user         Profile       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan         Plan          @relation(fields: [planId], references: [id], onDelete: Restrict)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@map("payment_orders")
+}
+
+/// One metered AI action. Usage of a period is the number of events in it; a refund deletes the event.
+model UsageEvent {
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @db.Uuid
+  kind           UsageKind
+  /// The paid term it was charged to; null = the default plan.
+  subscriptionId String?   @db.Uuid
+  /// Interview session id for INTERVIEW.
+  refId          String?   @db.Uuid
+  createdAt      DateTime  @default(now())
+
+  user         Profile       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind, createdAt])
+  @@map("usage_events")
 }

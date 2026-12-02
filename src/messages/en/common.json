@@ -50,7 +50,10 @@
     "adminQuestions": "Manage questions",
     "history": "Interview history",
     "adminInterviews": "User interviews",
-    "saved": "Saved questions"
+    "saved": "Saved questions",
+    "pricing": "Plans & billing",
+    "adminPlans": "Plans",
+    "adminOrders": "Payments"
   },
   "loading": "Loading...",
   "noResults": "No results.",

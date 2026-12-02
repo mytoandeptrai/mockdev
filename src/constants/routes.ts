@@ -7,9 +7,12 @@ export const ROUTES = {
   INTERVIEW_SESSION: '/interview/:sessionId',
   HISTORY: '/history',
   SAVED: '/saved',
+  PRICING: '/pricing',
   ADMIN_QUESTIONS: '/admin/questions',
   ADMIN_INTERVIEWS: '/admin/interviews',
   ADMIN_INTERVIEW: '/admin/interviews/:sessionId',
+  ADMIN_PLANS: '/admin/plans',
+  ADMIN_ORDERS: '/admin/orders',
 } as const;
 
 /** Routes that stay reachable without a session (signed-in users are sent home instead). */

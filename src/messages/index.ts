@@ -1,6 +1,7 @@
 import type { Locale } from '@/i18n/routing';
 import enAdmin from './en/admin.json';
 import enAuth from './en/auth.json';
+import enBilling from './en/billing.json';
 import enCommon from './en/common.json';
 import enHome from './en/home.json';
 import enInterview from './en/interview.json';
@@ -12,6 +13,7 @@ import enSaved from './en/saved.json';
 import enValidation from './en/validation.json';
 import viAdmin from './vi/admin.json';
 import viAuth from './vi/auth.json';
+import viBilling from './vi/billing.json';
 import viCommon from './vi/common.json';
 import viHome from './vi/home.json';
 import viInterview from './vi/interview.json';
@@ -35,6 +37,7 @@ export const messages = {
   en: {
     admin: enAdmin,
     auth: enAuth,
+    billing: enBilling,
     common: enCommon,
     home: enHome,
     interview: enInterview,
@@ -48,6 +51,7 @@ export const messages = {
   vi: {
     admin: viAdmin,
     auth: viAuth,
+    billing: viBilling,
     common: viCommon,
     home: viHome,
     interview: viInterview,
