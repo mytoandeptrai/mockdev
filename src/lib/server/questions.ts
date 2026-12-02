@@ -108,7 +108,8 @@ export const listRelatedQuestions = async (
 };
 
 /** Every approved question, for `sitemap.xml`. */
-export const listQuestionSitemapEntries = () =>
+// `async`: without a database the client throws on access, which must be a rejection the sitemap can catch.
+export const listQuestionSitemapEntries = async () =>
   prisma.question.findMany({
     where: { status: QuestionStatus.APPROVED },
     select: { id: true, title: true, updatedAt: true },
