@@ -69,16 +69,29 @@ create policy "cv owners can delete" on storage.objects
   for delete to authenticated
   using (bucket_id = 'cv-uploads' and (storage.foldername(name))[1] = (select auth.uid())::text);
 
--- Admins (role claim copied into the JWT by step 3) remove the CVs of an account they delete.
+-- Admins remove the CVs of an account they delete. Checked against the profile, not the JWT, so a demoted or
+-- blocked admin loses access at once.
+create or replace function public.is_active_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = (select auth.uid()) and role = 'ADMIN' and "blockedAt" is null
+  );
+$$;
 drop policy if exists "admins can read cv" on storage.objects;
 create policy "admins can read cv" on storage.objects
   for select to authenticated
-  using (bucket_id = 'cv-uploads' and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'ADMIN');
+  using (bucket_id = 'cv-uploads' and (select public.is_active_admin()));
 
 drop policy if exists "admins can delete cv" on storage.objects;
 create policy "admins can delete cv" on storage.objects
   for delete to authenticated
-  using (bucket_id = 'cv-uploads' and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'ADMIN');
+  using (bucket_id = 'cv-uploads' and (select public.is_active_admin()));
 
 -- Billing tables: server-side access through Prisma only.
 alter table public.plans enable row level security;
