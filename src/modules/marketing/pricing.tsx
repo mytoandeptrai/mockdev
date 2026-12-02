@@ -29,7 +29,7 @@ export default async function PublicPricingPage() {
           locale,
           name: siteConfig.name,
           description: t('seo.pricingDescription'),
-          offers: plans.map((plan) => ({ name: plan.name, price: plan.priceMonthly })),
+          offers: plans.map((plan) => ({ name: plan.name, price: plan.priceMonthly || plan.priceYearly })),
         })}
       />
       <JsonLd
@@ -59,13 +59,15 @@ export default async function PublicPricingPage() {
             <div>
               <p className='flex items-baseline gap-1.5'>
                 <span className='text-3xl font-bold'>
-                  {plan.isDefault ? tPlan('free') : formatVnd(plan.priceMonthly)}
+                  {plan.isDefault ? tPlan('free') : formatVnd(plan.priceMonthly || plan.priceYearly)}
                 </span>
                 <span className='text-muted-foreground text-sm'>
-                  {plan.isDefault ? tPlan('forever') : t('pricing.perMonth')}
+                  {plan.isDefault
+                    ? tPlan('forever')
+                    : t(plan.priceMonthly > 0 ? 'pricing.perMonth' : 'pricing.perYear')}
                 </span>
               </p>
-              {!plan.isDefault && plan.priceYearly > 0 ? (
+              {!plan.isDefault && plan.priceMonthly > 0 && plan.priceYearly > 0 ? (
                 <p className='text-muted-foreground text-sm'>
                   {t('pricing.yearly', { price: formatVnd(plan.priceYearly) })}
                 </p>

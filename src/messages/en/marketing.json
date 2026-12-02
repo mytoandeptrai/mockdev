@@ -162,7 +162,8 @@
           "answer": "By bank transfer: scan the QR code with your banking app and the plan is activated as soon as the payment arrives."
         }
       }
-    }
+    },
+    "perYear": "/ year"
   },
   "questions": {
     "home": "Home",

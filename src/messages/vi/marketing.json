@@ -162,7 +162,8 @@
           "answer": "Chuyển khoản ngân hàng: quét mã QR bằng ứng dụng ngân hàng, gói được kích hoạt ngay khi tiền về."
         }
       }
-    }
+    },
+    "perYear": "/ năm"
   },
   "questions": {
     "home": "Trang chủ",

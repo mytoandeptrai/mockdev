@@ -43,7 +43,7 @@ export default async function LandingPage() {
           locale,
           name: siteConfig.name,
           description: t('seo.landingDescription', { count: roundDown(total) || 1000 }),
-          offers: plans.map((plan) => ({ name: plan.name, price: plan.priceMonthly })),
+          offers: plans.map((plan) => ({ name: plan.name, price: plan.priceMonthly || plan.priceYearly })),
         })}
       />
 
