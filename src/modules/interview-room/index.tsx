@@ -149,6 +149,8 @@ export default function InterviewRoomPage({ sessionId }: { sessionId: string }) 
   }
 
   const isGeneratingFeedback = finish.isPending;
+  // A failed opening request is not an error once the greeting is there (it was saved by an earlier request).
+  const isAnswerFailed = send.isError && send.variables?.content !== undefined;
   const isBusy = send.isPending || isGeneratingFeedback || session.isWrappedUp || secondsLeft === 0;
 
   return (
@@ -218,7 +220,7 @@ export default function InterviewRoomPage({ sessionId }: { sessionId: string }) 
         ) : null}
         {!isGeneratingFeedback && !finish.isError ? (
           <>
-            {send.isError ? (
+            {isAnswerFailed ? (
               <p role='alert' className='text-destructive px-4 pt-2 text-sm'>
                 {sendError}
               </p>
