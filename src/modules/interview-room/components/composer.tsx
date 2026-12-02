@@ -6,8 +6,15 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslations } from '@/hooks';
-import { useSpeechRecognition } from '../hooks/use-speech-recognition';
+import { type SpeechError, useSpeechRecognition } from '../hooks/use-speech-recognition';
 import { AudioWave } from './audio-wave';
+
+const MIC_ERRORS = {
+  permission: 'micError',
+  unavailable: 'micUnavailable',
+  'no-microphone': 'micMissing',
+  failed: 'micFailed',
+} as const satisfies Record<SpeechError, string>;
 
 interface Props {
   disabled: boolean;
@@ -50,9 +57,7 @@ export function Composer({ disabled, speechLang, onSend, onListenStart, onActivi
     );
   };
 
-  const toggleMic = () => {
-    if (isListening) return stop();
-
+  const startMic = () => {
     onListenStart();
     start();
   };
@@ -79,26 +84,29 @@ export function Composer({ disabled, speechLang, onSend, onListenStart, onActivi
           disabled={disabled}
           className='max-h-48 min-h-20 resize-none'
         />
-        <div className='flex flex-col gap-2'>
-          {isSupported ? (
-            <Button
-              type='button'
-              size='icon'
-              variant={isListening ? 'destructive' : 'outline'}
-              onClick={toggleMic}
-              disabled={disabled}
-              aria-label={isListening ? t('stopMic') : t('startMic')}
-              title={isListening ? t('stopMic') : t('startMic')}
-            >
-              {isListening ? <Square className='size-4' /> : <Mic className='size-4' />}
-            </Button>
-          ) : null}
-          <Button type='button' size='icon' onClick={send} disabled={disabled || !draft.trim()} aria-label={t('send')}>
-            <Send className='size-4' />
+        <Button type='button' size='icon' onClick={send} disabled={disabled || !draft.trim()} aria-label={t('send')}>
+          <Send className='size-4' />
+        </Button>
+      </div>
+      {isSupported ? (
+        <div className='flex flex-wrap items-center gap-2'>
+          <Button type='button' size='sm' variant='outline' onClick={startMic} disabled={disabled || isListening}>
+            <Mic className='size-4' />
+            {t('startMic')}
+          </Button>
+          <Button type='button' size='sm' variant='destructive' onClick={stop} disabled={!isListening}>
+            <Square className='size-4' />
+            {t('stopMic')}
           </Button>
         </div>
-      </div>
-      <p className='text-muted-foreground text-xs'>{error ? t('micError') : supportHint}</p>
+      ) : null}
+      {error ? (
+        <p className='text-destructive text-xs' role='alert'>
+          {t(MIC_ERRORS[error])}
+        </p>
+      ) : (
+        <p className='text-muted-foreground text-xs'>{supportHint}</p>
+      )}
     </div>
   );
 }
