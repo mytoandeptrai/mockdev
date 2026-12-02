@@ -120,7 +120,7 @@ export default function InterviewRoomPage({ sessionId }: { sessionId: string }) 
       <>
         {header}
         <section className='surface mx-auto flex w-full max-w-xl flex-col items-center gap-4 p-10 text-center'>
-          <span className='bg-brand text-primary-foreground flex size-16 items-center justify-center rounded-2xl shadow-md'>
+          <span className='bg-primary text-primary-foreground flex size-16 items-center justify-center rounded-2xl shadow-md'>
             <Mic className='size-6' aria-hidden />
           </span>
           <h2 className='text-lg font-semibold'>{t('room.readyTitle')}</h2>

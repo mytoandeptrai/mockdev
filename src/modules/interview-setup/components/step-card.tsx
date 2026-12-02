@@ -17,7 +17,7 @@ export function StepCard({
   return (
     <section className={cn('surface p-5 md:p-6', className)}>
       <header className='mb-4 flex items-start gap-3'>
-        <span className='bg-brand text-primary-foreground flex size-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold shadow-sm'>
+        <span className='bg-primary text-primary-foreground flex size-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold shadow-sm'>
           {step}
         </span>
         <div>

@@ -15,7 +15,7 @@ export function PageHeader({
   return (
     <div className='flex flex-wrap items-center justify-between gap-4'>
       <div className='flex items-start gap-3'>
-        <span className='bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-xl'>
+        <span className='bg-muted text-foreground flex size-11 shrink-0 items-center justify-center rounded-xl border'>
           <Icon className='size-5' aria-hidden />
         </span>
         <div className='space-y-0.5'>

@@ -27,7 +27,7 @@ export function Transcript({ messages, isThinking }: { messages: IInterviewMessa
             <span
               className={cn(
                 'flex size-8 shrink-0 items-center justify-center rounded-full',
-                isAi ? 'bg-brand text-primary-foreground' : 'bg-muted text-muted-foreground'
+                isAi ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
               )}
               aria-hidden
             >
@@ -49,7 +49,7 @@ export function Transcript({ messages, isThinking }: { messages: IInterviewMessa
       })}
       {isThinking ? (
         <p className='text-muted-foreground flex items-center gap-2.5 text-sm' role='status'>
-          <span className='bg-brand text-primary-foreground flex size-8 items-center justify-center rounded-full'>
+          <span className='bg-primary text-primary-foreground flex size-8 items-center justify-center rounded-full'>
             <Bot className='size-4' aria-hidden />
           </span>
           <span className='animate-pulse'>{t('thinking')}</span>

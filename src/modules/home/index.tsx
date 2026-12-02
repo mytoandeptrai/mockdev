@@ -11,9 +11,9 @@ import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 
 const STEPS = [
-  { key: 'questions', icon: BookOpen, href: ROUTES.QUESTIONS, tone: 'bg-sky-500/10 text-sky-600' },
-  { key: 'cv', icon: FileText, href: ROUTES.INTERVIEW_SETUP, tone: 'bg-amber-500/10 text-amber-600' },
-  { key: 'interview', icon: Mic, href: ROUTES.INTERVIEW_SETUP, tone: 'bg-primary/10 text-primary' },
+  { key: 'questions', icon: BookOpen, href: ROUTES.QUESTIONS, tone: 'bg-muted text-foreground' },
+  { key: 'cv', icon: FileText, href: ROUTES.INTERVIEW_SETUP, tone: 'bg-muted text-foreground' },
+  { key: 'interview', icon: Mic, href: ROUTES.INTERVIEW_SETUP, tone: 'bg-muted text-foreground' },
 ] as const;
 
 const scoreTone = (score: number) => {
@@ -38,7 +38,7 @@ export default function HomePage({ name }: { name: string }) {
 
   return (
     <>
-      <section className='bg-brand text-primary-foreground relative overflow-hidden rounded-3xl p-6 shadow-lg md:p-8'>
+      <section className='bg-brand relative overflow-hidden rounded-2xl p-6 shadow-lg md:p-8'>
         <div className='bg-dots absolute inset-0 opacity-60' aria-hidden />
         <div className='relative flex flex-wrap items-end justify-between gap-6'>
           <div className='max-w-xl space-y-3'>
@@ -48,7 +48,7 @@ export default function HomePage({ name }: { name: string }) {
             </span>
             <h1 className='text-2xl leading-tight font-bold md:text-3xl'>{t('greeting', { name })}</h1>
             <p className='text-sm text-white/80'>{t('subtitle')}</p>
-            <Button asChild size='lg' variant='secondary' className='text-primary mt-2 bg-white hover:bg-white/90'>
+            <Button asChild size='lg' variant='secondary' className='mt-2 bg-white text-neutral-900 hover:bg-white/90'>
               <Link href={ROUTES.INTERVIEW_SETUP}>
                 <Mic className='size-4' />
                 {t('steps.interview.cta')}
@@ -140,7 +140,7 @@ export default function HomePage({ name }: { name: string }) {
           </ul>
         ) : (
           <div className='surface flex flex-col items-center gap-3 border-dashed p-10 text-center shadow-none'>
-            <span className='bg-primary/10 text-primary flex size-12 items-center justify-center rounded-full'>
+            <span className='bg-muted text-foreground flex size-12 items-center justify-center rounded-full'>
               <Mic className='size-5' aria-hidden />
             </span>
             <p className='text-muted-foreground text-sm'>{t('historyEmpty')}</p>

@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 export function Logo({ compact = false, className }: { compact?: boolean; className?: string }) {
   return (
     <span className={cn('flex items-center gap-2 font-semibold tracking-tight', className)}>
-      <span className='bg-brand text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-lg shadow-sm'>
+      <span className='bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-lg shadow-sm'>
         <MessagesSquare className='size-4' aria-hidden />
       </span>
       {compact ? (

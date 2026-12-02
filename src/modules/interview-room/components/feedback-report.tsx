@@ -29,7 +29,7 @@ export function FeedbackReport({ feedback }: { feedback: IInterviewFeedback }) {
               background: `conic-gradient(var(--primary) ${overall * 36}deg, var(--muted) 0deg)`,
             }}
           >
-            <p className='bg-card text-brand flex size-[6.5rem] items-center justify-center rounded-full text-4xl font-bold tabular-nums'>
+            <p className='bg-card flex size-[6.5rem] items-center justify-center rounded-full text-4xl font-bold tabular-nums'>
               {overall}
             </p>
           </div>
