@@ -2,11 +2,12 @@
 
 import { Loader, Mic, Target } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
+import { useIsMutating } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { INTERVIEW_MODES, type InterviewMode, useCreateInterviewMutation } from '@/api/interview';
 import { DIFFICULTIES, type Difficulty, useQuestionQuery } from '@/api/questions';
-import { useLatestResumeQuery } from '@/api/resume';
+import { PARSE_RESUME_MUTATION_KEY, useLatestResumeQuery } from '@/api/resume';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -27,6 +28,8 @@ export default function InterviewSetupPage() {
   const { data: question } = useQuestionQuery(questionId);
   const { data: resume } = useLatestResumeQuery();
   const { mutate: createInterview, isPending } = useCreateInterviewMutation();
+  // Starting while a CV is still being analysed would attach the previous CV (or none).
+  const isAnalyzingCv = useIsMutating({ mutationKey: PARSE_RESUME_MUTATION_KEY }) > 0;
   const [targetRole, setTargetRole] = useState('');
   const [targetLevel, setTargetLevel] = useState<Difficulty>('MID');
   const [mode, setMode] = useState<InterviewMode>('QUICK_15');
@@ -128,7 +131,7 @@ export default function InterviewSetupPage() {
             {error}
           </p>
         ) : null}
-        <Button size='lg' className='mt-6 w-full sm:w-auto' onClick={start} disabled={isPending}>
+        <Button size='lg' className='mt-6 w-full sm:w-auto' onClick={start} disabled={isPending || isAnalyzingCv}>
           {isPending ? <Loader className='size-4 animate-spin' /> : <Mic className='size-4' />}
           {isPending ? t('setup.starting') : t('setup.start')}
         </Button>

@@ -8,3 +8,5 @@ export const resumeQueryKeys = {
   all: ['resume'] as const,
   latest: () => [...resumeQueryKeys.all, 'latest'] as const,
 };
+
+export const PARSE_RESUME_MUTATION_KEY = ['resume', 'parse'] as const;
