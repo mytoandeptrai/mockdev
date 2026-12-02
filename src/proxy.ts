@@ -1,7 +1,7 @@
 import createMiddleware from 'next-intl/middleware';
 import { type NextRequest, NextResponse } from 'next/server';
 
-import { ADMIN_ROUTE_PREFIX, MARKETING_ROUTES, PUBLIC_ROUTES, ROUTES } from '@/constants/routes';
+import { ADMIN_ROUTE_PREFIX, MARKETING_ROUTES, PUBLIC_ROUTES, ROUTES, NEXT_PARAM } from '@/constants/routes';
 import { getProxyUser } from '@/lib/supabase/proxy';
 import { DEFAULT_LOCALE, LOCALES, routing } from './i18n/routing';
 
@@ -42,8 +42,13 @@ export default async function proxy(req: NextRequest) {
 
   let response: NextResponse;
 
-  if (!user && !isPublic) response = redirectTo(ROUTES.LOGIN);
-  else if (user && isAuthPage) response = redirectTo(ROUTES.HOME);
+  if (!user && !isPublic) {
+    // Remember where the visitor was going, so signing in lands there (e.g. "practice this question").
+    const login = new URL(withLocale(locale, ROUTES.LOGIN), req.url);
+
+    if (req.nextUrl.search) login.searchParams.set(NEXT_PARAM, `${path}${req.nextUrl.search}`);
+    response = NextResponse.redirect(login);
+  } else if (user && isAuthPage) response = redirectTo(ROUTES.HOME);
   else if (user && appRoute) response = redirectTo(appRoute);
   else if (user && isAdminRoute && user.role !== ADMIN_ROLE) response = redirectTo(ROUTES.HOME);
   else response = intlProxy(req);

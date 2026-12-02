@@ -51,6 +51,29 @@ describe('LoginForm', () => {
     expect(loginRequest.mock.calls[0][0]).toEqual({ email: 'a@b.co', password: 'secret' });
   });
 
+  it('returns to the page the visitor was sent to sign in for, but never off-site', async () => {
+    loginRequest.mockResolvedValue({ authenticated: true });
+
+    for (const [search, target] of [
+      ['?next=%2Finterview%2Fsetup%3FquestionId%3Dabc', '/interview/setup?questionId=abc'],
+      ['?next=%2F%2Fevil.example', '/dashboard'],
+      ['?next=https%3A%2F%2Fevil.example', '/dashboard'],
+    ]) {
+      window.history.replaceState(null, '', `/login${search}`);
+      replace.mockClear();
+
+      const { unmount } = renderForm();
+
+      await userEvent.type(screen.getByPlaceholderText('your@email.com'), 'a@b.co');
+      await userEvent.type(screen.getByPlaceholderText('Enter your password'), 'secret');
+      await userEvent.click(screen.getByRole('button', { name: 'Sign In' }));
+      await waitFor(() => expect(replace).toHaveBeenCalledWith(target));
+      unmount();
+    }
+
+    window.history.replaceState(null, '', '/login');
+  });
+
   it('shows a generic error when the credentials are rejected', async () => {
     loginRequest.mockRejectedValue({ status: 401, message: 'bad credentials' });
     renderForm();

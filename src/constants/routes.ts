@@ -55,3 +55,9 @@ export const buildRoute = (route: string, params: Record<string, string | number
     (path, [key, value]) => path.replace(`:${key}`, encodeURIComponent(String(value))),
     route
   );
+
+/** Query param of the login page: the in-app path to open after signing in. */
+export const NEXT_PARAM = 'next';
+
+/** Only same-site paths are followed, never an absolute or protocol-relative URL. */
+export const safeNextPath = (next: string | null): string | null => (next && /^\/(?![/\\])/.test(next) ? next : null);

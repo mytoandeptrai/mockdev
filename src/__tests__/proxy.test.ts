@@ -20,6 +20,12 @@ describe('proxy session guard', () => {
     expect(await call('/vi/interview/setup')).toBe('http://localhost:3000/vi/login');
   });
 
+  it('remembers a destination that carries a query, for after sign-in', async () => {
+    expect(await call('/vi/interview/setup?questionId=abc')).toBe(
+      'http://localhost:3000/vi/login?next=%2Finterview%2Fsetup%3FquestionId%3Dabc'
+    );
+  });
+
   it('lets anonymous visitors read the marketing and question pages', async () => {
     for (const path of [
       '/',

@@ -9,7 +9,7 @@ import { AUTH_ERROR_CODES, createLoginSchema, type LoginFormData, useLoginMutati
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { ROUTES } from '@/constants/routes';
+import { NEXT_PARAM, ROUTES, safeNextPath } from '@/constants/routes';
 import { useTranslations } from '@/hooks';
 import { Link, useRouter } from '@/i18n/navigation';
 import type { IApiError } from '@/types/type';
@@ -39,7 +39,7 @@ export function LoginForm() {
 
     try {
       await login(data);
-      router.replace(ROUTES.HOME);
+      router.replace(safeNextPath(new URLSearchParams(window.location.search).get(NEXT_PARAM)) ?? ROUTES.HOME);
       router.refresh();
     } catch (cause) {
       const code = ((cause as IApiError).details as { code?: string } | undefined)?.code;
