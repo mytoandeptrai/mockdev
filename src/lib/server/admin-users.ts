@@ -7,8 +7,9 @@ import type { IAdminUser, IAdminUserDetail, IAdminUserListResponse } from '@/api
 import { env } from '@/constants/env';
 import { HttpStatus } from '@/enums/enum';
 import type { Prisma, Profile } from '@/generated/prisma/client';
-import { BillingCycle } from '@/generated/prisma/enums';
+import { BillingCycle, PaymentStatus } from '@/generated/prisma/enums';
 import { getDefaultPlan, getEntitlement } from '@/lib/server/billing/entitlements';
+import { cancelPayosLink } from '@/lib/server/billing/payos';
 import { DAY_MS, PERIOD_DAYS, YEAR_DAYS } from '@/lib/server/billing/periods';
 import { serializeSummary } from '@/lib/server/interview';
 import { escapeLike } from '@/lib/server/like';
@@ -276,6 +277,14 @@ export const deleteUser = async (admin: Profile, id: string) => {
 
     if (error) throw { status: HttpStatus.BAD_GATEWAY, message: 'Could not remove the CV files of this user' };
   }
+
+  // A checkout still open must not stay payable once its order is gone.
+  const open = await prisma.paymentOrder.findMany({
+    where: { userId: id, status: PaymentStatus.PENDING },
+    select: { orderCode: true },
+  });
+
+  await Promise.all(open.map(({ orderCode }) => cancelPayosLink(orderCode, 'Account deleted')));
 
   const deleted = await prisma.$transaction(async (tx) => {
     const { count } = await tx.profile.deleteMany({ where: { id } });
