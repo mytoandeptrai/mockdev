@@ -37,7 +37,11 @@ export function HintBar({ questionId, isUsed, isPending, isError, disabled, acti
 
     const timer = setTimeout(() => setOfferedFor(questionId), HINT_IDLE_MS);
 
-    return () => clearTimeout(timer);
+    // Typing or dictating again withdraws an offer that is already showing.
+    return () => {
+      clearTimeout(timer);
+      setOfferedFor(null);
+    };
   }, [canAsk, isPaused, questionId, activity]);
 
   if (isUsed) return <p className='text-muted-foreground px-4 pt-3 text-xs'>{t('used')}</p>;

@@ -17,9 +17,11 @@ const STEPS = [
 ] as const;
 
 const scoreTone = (score: number) => {
-  if (score >= 7) return 'bg-emerald-500/10 text-emerald-700';
+  if (score >= 7) return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
 
-  return score >= 4 ? 'bg-amber-500/10 text-amber-700' : 'bg-rose-500/10 text-rose-700';
+  return score >= 4
+    ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300'
+    : 'bg-rose-500/10 text-rose-700 dark:text-rose-300';
 };
 
 /** Dashboard: hero with the user's numbers, the three steps of the product, then the interview history. */
@@ -57,10 +59,10 @@ export default function HomePage({ name }: { name: string }) {
           </div>
           <dl className='grid w-full grid-cols-3 gap-3 sm:w-auto'>
             {stats.map(({ key, icon: Icon, value }) => (
-              <div key={key} className='rounded-2xl bg-white/12 px-4 py-3 backdrop-blur sm:min-w-28'>
-                <dt className='flex items-center gap-1.5 text-xs text-white/75'>
-                  <Icon className='size-3.5 shrink-0' aria-hidden />
-                  <span className='truncate'>{t(`stats.${key}`)}</span>
+              <div key={key} className='rounded-2xl bg-white/12 px-3 py-3 backdrop-blur sm:min-w-28 sm:px-4'>
+                <dt className='flex items-start gap-1.5 text-xs text-white/75'>
+                  <Icon className='mt-0.5 hidden size-3.5 shrink-0 sm:block' aria-hidden />
+                  <span>{t(`stats.${key}`)}</span>
                 </dt>
                 <dd className='mt-1 text-2xl font-bold tabular-nums'>{value}</dd>
               </div>
