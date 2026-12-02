@@ -1,18 +1,12 @@
 import type { z } from 'zod';
 
+import type { IAiProviderTestResult } from '@/api/ai-providers/type';
 import { env } from '@/constants/env';
+import { getLlmProviders, type ILlmProvider } from '@/lib/server/ai-providers';
 
 export interface ILlmMessage {
   role: 'system' | 'user' | 'assistant';
   content: string;
-}
-
-interface ILlmProvider {
-  name: string;
-  baseUrl: string;
-  apiKey: string;
-  model: string;
-  headers?: Record<string, string>;
 }
 
 interface ILlmOptions {
@@ -21,34 +15,20 @@ interface ILlmOptions {
   json?: boolean;
 }
 
-/** Primary first, fallback second. A provider without credentials is skipped. */
-export const getLlmProviders = (): ILlmProvider[] => {
-  const providers: ILlmProvider[] = [];
-
-  if (env.GEMINI_API_KEY) {
-    providers.push({
-      name: 'gemini',
-      baseUrl: env.GEMINI_BASE_URL,
-      apiKey: env.GEMINI_API_KEY,
-      model: env.GEMINI_MODEL,
-    });
+class ProviderStatusError extends Error {
+  constructor(
+    message: string,
+    readonly status: number
+  ) {
+    super(message);
   }
+}
 
-  if (env.AGNES_API_KEY && env.LLM_BASE_URL && env.LLM_MODEL) {
-    providers.push({
-      name: 'fallback',
-      baseUrl: env.LLM_BASE_URL,
-      apiKey: env.AGNES_API_KEY,
-      model: env.LLM_MODEL,
-      // The opencode gateway refuses requests that carry no session id.
-      headers: { 'x-opencode-session': crypto.randomUUID() },
-    });
-  }
-
-  return providers;
-};
-
-const callProvider = async (provider: ILlmProvider, messages: ILlmMessage[], options: ILlmOptions): Promise<string> => {
+const callProvider = async (
+  provider: ILlmProvider,
+  messages: ILlmMessage[],
+  options: ILlmOptions & { timeoutMs?: number }
+): Promise<string> => {
   const response = await fetch(`${provider.baseUrl}/chat/completions`, {
     method: 'POST',
     headers: {
@@ -62,11 +42,14 @@ const callProvider = async (provider: ILlmProvider, messages: ILlmMessage[], opt
       temperature: options.temperature ?? 0.4,
       ...(options.json ? { response_format: { type: 'json_object' } } : {}),
     }),
-    signal: AbortSignal.timeout(env.LLM_TIMEOUT_MS),
+    signal: AbortSignal.timeout(options.timeoutMs ?? env.LLM_TIMEOUT_MS),
   });
 
   if (!response.ok) {
-    throw new Error(`${provider.name} answered ${response.status}: ${(await response.text()).slice(0, 300)}`);
+    throw new ProviderStatusError(
+      `${provider.name} answered ${response.status}: ${(await response.text()).slice(0, 300)}`,
+      response.status
+    );
   }
 
   const body = (await response.json()) as { choices?: { message?: { content?: string | null } }[] };
@@ -79,9 +62,29 @@ const callProvider = async (provider: ILlmProvider, messages: ILlmMessage[], opt
 
 export const LLM_UNAVAILABLE_CODE = 'ai_unavailable';
 
-/** Chat completion with automatic fallback to the secondary provider. */
+/** One tiny completion, to tell an admin whether a provider's endpoint, model and key work. */
+export const testProvider = async (provider: ILlmProvider): Promise<IAiProviderTestResult> => {
+  const start = Date.now();
+
+  try {
+    await callProvider(provider, [{ role: 'user', content: 'Reply with the single word: ok' }], { timeoutMs: 20_000 });
+
+    return { ok: true, ms: Date.now() - start };
+  } catch (error) {
+    // The provider's answer can carry account details: only its status goes back to the browser.
+    console.error(`AI provider test failed: ${error instanceof Error ? error.message : String(error)}`);
+
+    return {
+      ok: false,
+      ms: Date.now() - start,
+      ...(error instanceof ProviderStatusError ? { status: error.status } : {}),
+    };
+  }
+};
+
+/** Chat completion that moves on to the next provider when one fails. */
 export const chatCompletion = async (messages: ILlmMessage[], options: ILlmOptions = {}): Promise<string> => {
-  const providers = getLlmProviders();
+  const providers = await getLlmProviders();
 
   if (!providers.length) throw { status: 503, message: 'No LLM provider is configured' };
 

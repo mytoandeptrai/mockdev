@@ -32,6 +32,8 @@ const envSchema = z.object({
   LLM_MODEL: z.string().min(1).optional(),
   AGNES_API_KEY: z.string().min(1).optional(),
   LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(250_000),
+  /** Encrypts the API keys admins save in the AI settings (server only). Without it they cannot be saved. */
+  AI_SETTINGS_SECRET: z.string().min(16).optional(),
 
   /** PayOS payment channel (server only). The three keys come together: any missing key closes payments. */
   PAYOS_CLIENT_ID: z.string().min(1).optional(),
@@ -65,6 +67,7 @@ export const env = envSchema.parse({
   LLM_MODEL: emptyToUndefined(process.env.LLM_MODEL),
   AGNES_API_KEY: emptyToUndefined(process.env.AGNES_API_KEY),
   LLM_TIMEOUT_MS: emptyToUndefined(process.env.LLM_TIMEOUT_MS),
+  AI_SETTINGS_SECRET: emptyToUndefined(process.env.AI_SETTINGS_SECRET),
   PAYOS_CLIENT_ID: emptyToUndefined(process.env.PAYOS_CLIENT_ID),
   PAYOS_API_KEY: emptyToUndefined(process.env.PAYOS_API_KEY),
   PAYOS_CHECKSUM_KEY: emptyToUndefined(process.env.PAYOS_CHECKSUM_KEY),
