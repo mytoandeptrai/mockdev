@@ -27,11 +27,20 @@ class ProviderStatusError extends Error {
   }
 }
 
+class EmptyCompletionError extends Error {
+  constructor(
+    message: string,
+    readonly usage?: IAiTokenUsage
+  ) {
+    super(message);
+  }
+}
+
 const callProvider = async (
   provider: ILlmProvider,
   messages: ILlmMessage[],
   options: Omit<ILlmOptions, 'usage'> & { timeoutMs?: number }
-): Promise<{ content: string; usage: IAiTokenUsage }> => {
+): Promise<{ content: string; usage?: IAiTokenUsage }> => {
   const response = await fetch(`${provider.baseUrl}/chat/completions`, {
     method: 'POST',
     // A redirect would carry the request (and its key) to a host nobody validated.
@@ -62,17 +71,17 @@ const callProvider = async (
     usage?: { prompt_tokens?: number; completion_tokens?: number; cost?: number };
   };
   const content = body.choices?.[0]?.message?.content?.trim();
-
-  if (!content) throw new Error(`${provider.name} returned an empty completion`);
-
-  return {
-    content,
-    usage: {
-      promptTokens: body.usage?.prompt_tokens ?? 0,
-      completionTokens: body.usage?.completion_tokens ?? 0,
-      cost: body.usage?.cost,
-    },
+  // Left out when the provider does not report it, so the call counts as "cost unknown" rather than free.
+  const usage = body.usage && {
+    promptTokens: body.usage.prompt_tokens ?? 0,
+    completionTokens: body.usage.completion_tokens ?? 0,
+    cost: body.usage.cost,
   };
+
+  // An empty answer is still billed: the usage travels with the error.
+  if (!content) throw new EmptyCompletionError(`${provider.name} returned an empty completion`, usage);
+
+  return { content, usage };
 };
 
 export const LLM_UNAVAILABLE_CODE = 'ai_unavailable';
@@ -122,6 +131,7 @@ export const chatCompletion = async (messages: ILlmMessage[], options: ILlmOptio
         ...options.usage,
         provider,
         ms: Date.now() - start,
+        usage: error instanceof EmptyCompletionError ? error.usage : undefined,
         error: { message, status: error instanceof ProviderStatusError ? error.status : undefined },
       });
     }

@@ -84,14 +84,15 @@ export const transcribeRecording = async (
       usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number };
     };
 
+    const used = body.usageMetadata;
+
     await logAiCall({
       ...log,
       ms: Date.now() - start,
-      usage: {
-        promptTokens: body.usageMetadata?.promptTokenCount ?? 0,
-        // Thinking tokens are billed as output.
-        completionTokens:
-          (body.usageMetadata?.candidatesTokenCount ?? 0) + (body.usageMetadata?.thoughtsTokenCount ?? 0),
+      // Thinking tokens are billed as output.
+      usage: used && {
+        promptTokens: used.promptTokenCount ?? 0,
+        completionTokens: (used.candidatesTokenCount ?? 0) + (used.thoughtsTokenCount ?? 0),
       },
     });
 
