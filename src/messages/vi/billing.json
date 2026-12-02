@@ -33,6 +33,7 @@
     "currentBadge": "Gói hiện tại",
     "choose": "Chọn {name}",
     "renew": "Gia hạn {name}",
+    "notMonthly": "Không bán theo tháng",
     "notYearly": "Không bán theo năm",
     "included": "Có sẵn cho mọi tài khoản"
   },

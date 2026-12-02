@@ -19,8 +19,11 @@ interface Props {
 
 export function PlanCard({ plan, cycle, isCurrent, canBuy, isPending, onChoose }: Props) {
   const { t } = useTranslations('billing.plan');
-  const price = cycle === 'YEARLY' ? plan.priceYearly : plan.priceMonthly;
-  const isSold = !plan.isDefault && price > 0;
+  const cyclePrice = cycle === 'YEARLY' ? plan.priceYearly : plan.priceMonthly;
+  const isSold = !plan.isDefault && cyclePrice > 0;
+  // A plan that is not sold for this term shows the price of the term it is sold for.
+  const isYearlyPrice = isSold ? cycle === 'YEARLY' : plan.priceYearly > 0 && cycle !== 'YEARLY';
+  const price = isSold ? cyclePrice : plan.priceMonthly || plan.priceYearly;
   const features = [
     t('interviews', { count: plan.interviewsPerPeriod }),
     t('cv', { count: plan.cvPerPeriod }),
@@ -42,7 +45,7 @@ export function PlanCard({ plan, cycle, isCurrent, canBuy, isPending, onChoose }
       <p className='flex items-baseline gap-1.5'>
         <span className='text-3xl font-bold'>{plan.isDefault ? t('free') : formatVnd(price)}</span>
         <span className='text-muted-foreground text-sm'>
-          {plan.isDefault ? t('forever') : t(cycle === 'YEARLY' ? 'perYear' : 'perMonth')}
+          {plan.isDefault ? t('forever') : t(isYearlyPrice ? 'perYear' : 'perMonth')}
         </span>
       </p>
       <ul className='flex-1 space-y-2 text-sm'>
@@ -61,7 +64,9 @@ export function PlanCard({ plan, cycle, isCurrent, canBuy, isPending, onChoose }
           disabled={!isSold || !canBuy || isPending}
           variant={isCurrent ? 'outline' : 'default'}
         >
-          {isSold ? t(isCurrent ? 'renew' : 'choose', { name: plan.name }) : t('notYearly')}
+          {isSold
+            ? t(isCurrent ? 'renew' : 'choose', { name: plan.name })
+            : t(cycle === 'YEARLY' ? 'notYearly' : 'notMonthly')}
         </Button>
       )}
     </article>

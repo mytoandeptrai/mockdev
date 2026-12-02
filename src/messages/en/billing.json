@@ -33,6 +33,7 @@
     "currentBadge": "Current plan",
     "choose": "Choose {name}",
     "renew": "Renew {name}",
+    "notMonthly": "Not sold monthly",
     "notYearly": "Not sold yearly",
     "included": "Included with every account"
   },
