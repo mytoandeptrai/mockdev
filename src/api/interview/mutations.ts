@@ -46,7 +46,12 @@ export const useInterviewHintMutation = () => {
 
   return useMutation<IInterviewSession, IApiError, { id: string; locale: string }>({
     mutationFn: requestInterviewHintRequest,
-    onSuccess: (session) => queryClient.setQueryData(interviewQueryKeys.detail(session.id), session),
+    // The cache is cleared on sign-out: a hint that lands afterwards must not put the old account's session back.
+    onSuccess: (session) => {
+      const key = interviewQueryKeys.detail(session.id);
+
+      if (queryClient.getQueryData(key)) queryClient.setQueryData(key, session);
+    },
   });
 };
 
