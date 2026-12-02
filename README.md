@@ -30,7 +30,7 @@ Built with Next.js 16, React 19, Supabase (Auth, Postgres, Storage), Prisma 7 an
 | `/`, `/pricing` | Public | Landing page and price list. Signed-in users go to `/dashboard` and `/billing`. |
 | `/questions`, `/questions/[slug]` | Public | Question list and one page per question. Signed-in users on the list go to `/question-bank`. |
 | `/privacy`, `/terms`, `/refund-policy`, `/content-sources`, `/about` | Public | Legal and contact pages. |
-| `/login`, `/register` | Public | Supabase email/password auth. Google is shown as "coming soon". |
+| `/login`, `/register` | Public | Supabase email/password auth and Google sign-in (enable the Google provider in Supabase and allow `<origin>/**` as a redirect URL). |
 | `/dashboard` | User | Product steps and the latest interviews. |
 | `/question-bank` | User | Question bank with filters, search and save. |
 | `/interview/setup`, `/interview/[sessionId]` | User | CV, optional JD, role/level/length, then the interview room and its feedback. |

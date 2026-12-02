@@ -93,3 +93,10 @@ export const safeNextPath = (next: string | null): string | null => {
     return null;
   }
 };
+
+/** Where Google sign-in lands once it is done (kept in a cookie while the visitor is at Google). */
+export const OAUTH_NEXT_COOKIE = 'oauth_next';
+
+/** Why the login page was reopened after a sign-in that happened outside the form. */
+export const OAUTH_ERROR_PARAM = 'error';
+export const OAUTH_ERROR = { FAILED: 'google', BLOCKED: 'blocked' } as const;

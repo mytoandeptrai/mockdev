@@ -100,9 +100,9 @@ describe('LoginForm', () => {
     expect(await screen.findByText(/confirm your email/i)).toBeInTheDocument();
   });
 
-  it('shows Google sign-in as coming soon', () => {
+  it('offers Google sign-in', () => {
     renderForm();
 
-    expect(screen.getByRole('button', { name: 'Google - Coming Soon' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeEnabled();
   });
 });

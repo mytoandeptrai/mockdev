@@ -2,14 +2,14 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { AUTH_ERROR_CODES, createLoginSchema, type LoginFormData, useLoginMutation } from '@/api/auth';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { NEXT_PARAM, ROUTES, safeNextPath } from '@/constants/routes';
+import { NEXT_PARAM, OAUTH_ERROR, OAUTH_ERROR_PARAM, ROUTES, safeNextPath } from '@/constants/routes';
 import { useTranslations } from '@/hooks';
 import { Link, useRouter } from '@/i18n/navigation';
 import type { IApiError } from '@/types/type';
@@ -22,6 +22,14 @@ export function LoginForm() {
   const { t: tValidation } = useTranslations('validation');
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+
+  // Google sign-in ends outside this form: it sends the visitor back here with the reason when it fails.
+  useEffect(() => {
+    const reason = new URLSearchParams(window.location.search).get(OAUTH_ERROR_PARAM);
+
+    if (reason === OAUTH_ERROR.BLOCKED) setError(t('accountBlocked'));
+    else if (reason === OAUTH_ERROR.FAILED) setError(t('googleFailed'));
+  }, [t]);
 
   const schema = useMemo(
     () =>
