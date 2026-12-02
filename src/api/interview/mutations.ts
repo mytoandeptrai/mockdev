@@ -2,7 +2,12 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { IApiError } from '@/types/type';
 import { interviewQueryKeys } from './keys';
-import { createInterviewRequest, finishInterviewRequest, sendInterviewMessageRequest } from './requests';
+import {
+  createInterviewRequest,
+  finishInterviewRequest,
+  requestInterviewHintRequest,
+  sendInterviewMessageRequest,
+} from './requests';
 import type { ICreateInterviewBody, IInterviewSession } from './type';
 
 /** Every mutation answers with the whole session: write it straight into the cache. */
@@ -33,6 +38,15 @@ export const useSendInterviewMessageMutation = () => {
     onSuccess: store,
     // The turn may have been saved even though this request failed (reload mid-answer, duplicate turn).
     onError: (_error, { id }) => queryClient.invalidateQueries({ queryKey: interviewQueryKeys.detail(id) }),
+  });
+};
+
+export const useInterviewHintMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<IInterviewSession, IApiError, { id: string; locale: string }>({
+    mutationFn: requestInterviewHintRequest,
+    onSuccess: (session) => queryClient.setQueryData(interviewQueryKeys.detail(session.id), session),
   });
 };
 

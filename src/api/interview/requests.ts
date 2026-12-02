@@ -49,6 +49,23 @@ export const sendInterviewMessageRequest = async ({
   return data;
 };
 
+/** Ask for the outline of the interviewer's current question (once per question). */
+export const requestInterviewHintRequest = async ({
+  id,
+  locale,
+}: {
+  id: string;
+  locale: string;
+}): Promise<IInterviewSession> => {
+  const { data } = await requestInternal.post<IInterviewSession>(
+    buildRoute(INTERVIEW_KEYS.HINT, { id }),
+    { locale },
+    { timeout: LLM_REQUEST_TIMEOUT_MS }
+  );
+
+  return data;
+};
+
 export const finishInterviewRequest = async ({
   id,
   locale,

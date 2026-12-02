@@ -24,6 +24,8 @@ export interface IInterviewMessage {
   turnIndex: number;
   role: 'AI' | 'USER';
   content: string;
+  /** Key points of the hint used on this interviewer turn; empty when no hint was asked. */
+  hint: string[];
   createdAt: string;
 }
 
@@ -58,4 +60,6 @@ export interface IInterviewSession extends IInterviewSummary {
   totalTurns: number;
   /** The interviewer has said goodbye: only the feedback is left to generate. */
   isWrappedUp: boolean;
+  /** Number of interviewer questions the candidate asked a hint for. */
+  hintsUsed: number;
 }

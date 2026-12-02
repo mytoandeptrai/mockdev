@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { feedbackSchema } from '@/api/interview/schema';
+import { feedbackSchema, hintSchema } from '@/api/interview/schema';
 import type { IInterviewFeedback, IInterviewSession, IInterviewSummary } from '@/api/interview/type';
 import { resumeAnalysisSchema } from '@/api/resume/schema';
 import { INTERVIEW_DURATION_MINUTES } from '@/constants/const';
@@ -81,11 +81,12 @@ export const serializeSession = (session: SessionRecord): IInterviewSession => {
 
   return {
     ...serializeSummary(session),
-    messages: session.messages.map(({ id, turnIndex, role, content, createdAt }) => ({
+    messages: session.messages.map(({ id, turnIndex, role, content, hint, createdAt }) => ({
       id,
       turnIndex,
       role,
       content,
+      hint,
       createdAt: createdAt.toISOString(),
     })),
     feedback: parseFeedback(session.feedback),
@@ -95,6 +96,7 @@ export const serializeSession = (session: SessionRecord): IInterviewSession => {
     turn: Math.min(Math.max(aiTurns, 1), script.length),
     totalTurns: script.length,
     isWrappedUp,
+    hintsUsed: session.messages.filter(({ hint }) => hint.length > 0).length,
   };
 };
 
@@ -132,6 +134,56 @@ const questionContext = (session: SessionRecord): string | null =>
         .filter(Boolean)
         .join('\n')
     : null;
+
+/**
+ * Give the candidate an outline for the interviewer's current question: three or four points to cover, never the
+ * answer. One hint per question: asking again returns the stored one. Hints are not part of the scored transcript.
+ */
+export const requestHint = async (session: SessionRecord, locale: string) => {
+  const question = session.messages.at(-1);
+
+  if (session.status === InterviewStatus.COMPLETED || !question || serializeSession(session).isWrappedUp) {
+    throw { status: HttpStatus.CONFLICT, message: 'There is no open question to get a hint for' };
+  }
+  if (question.role !== MessageRole.AI) {
+    throw { status: HttpStatus.CONFLICT, message: 'The interviewer has not asked the next question yet' };
+  }
+  if (question.hint.length) return session;
+
+  const context = [
+    `Target: ${session.targetLevel} ${session.targetRole}.`,
+    resumeContext(session) ? `Candidate CV analysis: ${resumeContext(session)}` : '',
+    session.question ? `Practised question: ${session.question.title}` : '',
+    `Interviewer's question:\n${question.content}`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+  const { points } = await chatCompletionJson(
+    [
+      {
+        role: 'system',
+        content: `You coach a candidate during a mock technical interview. The candidate is stuck on the interviewer's question and asked for a hint.
+Reply with JSON only: {"points": ["...", "...", "..."]}.
+Rules:
+- 3 or 4 points, each one short line (max 20 words), written in ${LANGUAGE_NAMES[locale] ?? 'English'}.
+- Each point names an angle, concept or structure step the answer should cover (for example "State the trade-off between consistency and latency you accepted").
+- Never give the answer itself, concrete values, code, or a ready-made sentence to repeat. The candidate must still do the reasoning.
+- When the question is about the candidate's own experience, point to what to recall from it (situation, decision, result), not what to say.`,
+      },
+      { role: 'user', content: context },
+    ],
+    hintSchema,
+    { temperature: 0.4 }
+  );
+
+  // Guarded write: a concurrent second request must not replace the hint the candidate already saw.
+  await prisma.interviewMessage.updateMany({
+    where: { id: question.id, hint: { isEmpty: true } },
+    data: { hint: points },
+  });
+
+  return getOwnedSession(session.id, session.userId);
+};
 
 /**
  * Advance the interview by one exchange: store the candidate's answer (when there is one) and generate the

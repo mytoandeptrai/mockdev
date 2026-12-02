@@ -95,7 +95,17 @@
     "aiUnavailable": "The AI interviewer is busy right now. Please try again in a few minutes.",
     "sendError": "The interviewer could not answer. Please send again.",
     "loadError": "This interview could not be found.",
-    "newInterview": "New interview"
+    "newInterview": "New interview",
+    "hint": {
+      "get": "Get a hint",
+      "loading": "Preparing your hint...",
+      "note": "Key points only, not the answer. One hint per question; it does not change your score.",
+      "offer": "Stuck on this one? A hint gives you the key points to cover.",
+      "used": "You used the hint for this question.",
+      "error": "The hint could not be generated. Try again.",
+      "dismiss": "Dismiss the hint offer",
+      "title": "Hint: points to cover"
+    }
   },
   "feedback": {
     "overall": "Overall, out of 10",
@@ -113,6 +123,7 @@
     "evidence": "What you said",
     "roadmap": "What to work on next",
     "transcript": "Full transcript",
-    "none": "This interview ended before you answered, so there is no feedback."
+    "none": "This interview ended before you answered, so there is no feedback.",
+    "hintsUsed": "{count, plural, =0 {No hints used} one {# hint used} other {# hints used}}. Hints do not affect your scores."
   }
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { Mic, Send, Square } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -16,16 +16,23 @@ interface Props {
   onSend: (content: string, onSent: () => void) => void;
   /** Called when the microphone opens, so the interviewer's voice can be cut. */
   onListenStart: () => void;
+  /** Called while the candidate types or dictates, with whether the microphone is open. */
+  onActivity: (isListening: boolean) => void;
 }
 
 /** Answer box: dictate with the microphone (when the browser supports it) and/or type, then send. */
-export function Composer({ disabled, speechLang, onSend, onListenStart }: Props) {
+export function Composer({ disabled, speechLang, onSend, onListenStart, onActivity }: Props) {
   const { t } = useTranslations('interview.room');
   const [draft, setDraft] = useState('');
   const { isSupported, isListening, interim, error, start, stop } = useSpeechRecognition({
     lang: speechLang,
     onFinal: (text) => setDraft((current) => (current ? `${current} ${text}` : text)),
   });
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: report each change of the answer or the microphone
+  useEffect(() => {
+    onActivity(isListening);
+  }, [draft, interim, isListening]);
 
   const supportHint = isSupported ? t('voiceHint') : t('voiceUnsupported');
 

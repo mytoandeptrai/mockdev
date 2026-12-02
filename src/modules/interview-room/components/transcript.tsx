@@ -1,6 +1,6 @@
 'use client';
 
-import { Bot, User } from 'lucide-react';
+import { Bot, Lightbulb, User } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
 import type { IInterviewMessage } from '@/api/interview';
@@ -11,11 +11,12 @@ export function Transcript({ messages, isThinking }: { messages: IInterviewMessa
   const { t } = useTranslations('interview.room');
   const endRef = useRef<HTMLDivElement>(null);
   const count = messages.length;
+  const hintCount = messages.filter(({ hint }) => hint.length).length;
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: scroll when a message arrives or the typing state flips
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scroll when a message or hint arrives or the typing state flips
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [count, isThinking]);
+  }, [count, hintCount, isThinking]);
 
   return (
     <div className='flex-1 space-y-5 overflow-y-auto p-4 md:p-6' role='log' aria-live='polite'>
@@ -23,10 +24,10 @@ export function Transcript({ messages, isThinking }: { messages: IInterviewMessa
         const isAi = message.role === 'AI';
 
         return (
-          <div key={message.id} className={cn('flex items-end gap-2.5', !isAi && 'flex-row-reverse')}>
+          <div key={message.id} className={cn('flex items-start gap-2.5', !isAi && 'flex-row-reverse')}>
             <span
               className={cn(
-                'flex size-8 shrink-0 items-center justify-center rounded-full',
+                'mt-5 flex size-8 shrink-0 items-center justify-center rounded-full',
                 isAi ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
               )}
               aria-hidden
@@ -43,6 +44,19 @@ export function Transcript({ messages, isThinking }: { messages: IInterviewMessa
               >
                 {message.content}
               </p>
+              {message.hint.length ? (
+                <div className='w-full space-y-1.5 rounded-xl border border-dashed px-4 py-3 text-sm'>
+                  <p className='flex items-center gap-1.5 font-medium'>
+                    <Lightbulb className='size-4' aria-hidden />
+                    {t('hint.title')}
+                  </p>
+                  <ul className='text-muted-foreground list-disc space-y-1 pl-5'>
+                    {message.hint.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
             </div>
           </div>
         );

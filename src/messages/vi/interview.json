@@ -95,7 +95,17 @@
     "aiUnavailable": "AI phỏng vấn đang quá tải. Vui lòng thử lại sau ít phút.",
     "sendError": "Người phỏng vấn chưa trả lời được. Vui lòng gửi lại.",
     "loadError": "Không tìm thấy buổi phỏng vấn này.",
-    "newInterview": "Phỏng vấn mới"
+    "newInterview": "Phỏng vấn mới",
+    "hint": {
+      "get": "Gợi ý",
+      "loading": "Đang chuẩn bị gợi ý...",
+      "note": "Chỉ là các ý chính, không phải câu trả lời. Mỗi câu hỏi một lần; không ảnh hưởng đến điểm.",
+      "offer": "Bạn đang bí câu này? Gợi ý sẽ cho bạn các ý chính cần nhắc tới.",
+      "used": "Bạn đã dùng gợi ý cho câu hỏi này.",
+      "error": "Không tạo được gợi ý. Hãy thử lại.",
+      "dismiss": "Ẩn đề nghị gợi ý",
+      "title": "Gợi ý: các ý cần nhắc tới"
+    }
   },
   "feedback": {
     "overall": "Tổng thể, thang 10",
@@ -113,6 +123,7 @@
     "evidence": "Những gì bạn đã nói",
     "roadmap": "Cần luyện tiếp",
     "transcript": "Toàn bộ nội dung",
-    "none": "Buổi phỏng vấn kết thúc trước khi bạn trả lời nên chưa có đánh giá."
+    "none": "Buổi phỏng vấn kết thúc trước khi bạn trả lời nên chưa có đánh giá.",
+    "hintsUsed": "{count, plural, =0 {Không dùng gợi ý nào} other {Đã dùng # gợi ý}}. Gợi ý không ảnh hưởng đến điểm."
   }
 }

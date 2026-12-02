@@ -4,6 +4,7 @@ export const INTERVIEW_KEYS = {
   STATS: '/interviews/stats',
   DETAIL: '/interviews/:id',
   MESSAGES: '/interviews/:id/messages',
+  HINT: '/interviews/:id/hint',
   FINISH: '/interviews/:id/finish',
 } as const;
 

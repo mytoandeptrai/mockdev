@@ -133,6 +133,8 @@ model InterviewMessage {
   turnIndex Int
   role      MessageRole
   content   String
+  /// Outline the candidate asked for on this interviewer turn (key points only). Empty = no hint used.
+  hint      String[]    @default([])
   createdAt DateTime    @default(now())
 
   session InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)

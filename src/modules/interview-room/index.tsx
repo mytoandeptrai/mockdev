@@ -3,7 +3,12 @@
 import { Clock, Loader, Mic, Plus, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
-import { useFinishInterviewMutation, useInterviewQuery, useSendInterviewMessageMutation } from '@/api/interview';
+import {
+  useFinishInterviewMutation,
+  useInterviewHintMutation,
+  useInterviewQuery,
+  useSendInterviewMessageMutation,
+} from '@/api/interview';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
@@ -14,6 +19,7 @@ import { DifficultyBadge } from '@/modules/questions/components/question-badges'
 import { AudioWave } from './components/audio-wave';
 import { Composer } from './components/composer';
 import { FeedbackReport } from './components/feedback-report';
+import { HintBar } from './components/hint-bar';
 import { Transcript } from './components/transcript';
 import { formatClock, useCountdown } from './hooks/use-countdown';
 import { useSpeechSynthesis } from './hooks/use-speech-synthesis';
@@ -27,6 +33,9 @@ export default function InterviewRoomPage({ sessionId }: { sessionId: string }) 
   const { data: session, isLoading, isError } = useInterviewQuery(sessionId);
   const send = useSendInterviewMessageMutation();
   const finish = useFinishInterviewMutation();
+  const hint = useInterviewHintMutation();
+  const [activity, setActivity] = useState(0);
+  const [isListening, setIsListening] = useState(false);
   const { isSupported: canSpeak, isSpeaking, speak, cancel } = useSpeechSynthesis(speechLang);
   const [isVoiceOn, setIsVoiceOn] = useState(true);
   const spokenIdRef = useRef<string | null>(null);
@@ -101,7 +110,7 @@ export default function InterviewRoomPage({ sessionId }: { sessionId: string }) 
       <>
         {header}
         {session.feedback ? (
-          <FeedbackReport feedback={session.feedback} />
+          <FeedbackReport feedback={session.feedback} hintsUsed={session.hintsUsed} />
         ) : (
           <p className='text-muted-foreground text-sm'>{t('feedback.none')}</p>
         )}
@@ -214,12 +223,29 @@ export default function InterviewRoomPage({ sessionId }: { sessionId: string }) 
                 {sendError}
               </p>
             ) : null}
+            {lastMessage?.role === 'AI' ? (
+              <HintBar
+                questionId={lastMessage.id}
+                isUsed={lastMessage.hint.length > 0}
+                isPending={hint.isPending}
+                isError={hint.isError}
+                disabled={isBusy}
+                activity={activity}
+                isPaused={isSpeaking || isListening}
+                onRequest={() => hint.mutate({ id: sessionId, locale })}
+              />
+            ) : null}
             <Composer
               disabled={isBusy}
               speechLang={speechLang}
               onListenStart={cancel}
+              onActivity={(listening) => {
+                setIsListening(listening);
+                setActivity((current) => current + 1);
+              }}
               onSend={(content, onSent) => {
                 cancel();
+                hint.reset();
                 send.mutate({ id: sessionId, content, locale }, { onSuccess: onSent });
               }}
             />

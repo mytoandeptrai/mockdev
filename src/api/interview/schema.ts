@@ -20,6 +20,12 @@ export const sendMessageSchema = z.object({
   locale: z.string().max(5).default('en'),
 });
 
+/** Body of `POST /api/interviews/:id/hint`. */
+export const hintRequestSchema = z.object({ locale: z.string().max(5).default('en') });
+
+/** Outline for the current question: the points to cover, never the answer itself. */
+export const hintSchema = z.object({ points: z.array(z.string().trim().min(1).max(240)).min(3).max(4) });
+
 const scoreSchema = z.object({
   /** 0 (no signal) to 10 (outstanding). */
   score: z.coerce.number().min(0).max(10),

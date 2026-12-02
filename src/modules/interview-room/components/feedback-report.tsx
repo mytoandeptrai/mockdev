@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle2, Quote, XCircle } from 'lucide-react';
+import { CheckCircle2, Lightbulb, Quote, XCircle } from 'lucide-react';
 
 import { FEEDBACK_DIMENSIONS, type IInterviewFeedback } from '@/api/interview';
 import { Badge } from '@/components/ui/badge';
@@ -14,7 +14,7 @@ const scoreColor = (score: number) => {
 };
 
 /** Rubric feedback: four scores, findings that quote the candidate, and the improvement roadmap. */
-export function FeedbackReport({ feedback }: { feedback: IInterviewFeedback }) {
+export function FeedbackReport({ feedback, hintsUsed }: { feedback: IInterviewFeedback; hintsUsed: number }) {
   const { t } = useTranslations('interview.feedback');
   const scores = FEEDBACK_DIMENSIONS.map((dimension) => feedback.scores[dimension].score);
   const overall = Math.round((scores.reduce((sum, score) => sum + score, 0) / scores.length) * 10) / 10;
@@ -35,7 +35,13 @@ export function FeedbackReport({ feedback }: { feedback: IInterviewFeedback }) {
           </div>
           <p className='text-muted-foreground text-sm'>{t('overall')}</p>
         </div>
-        <p className='flex-1 leading-relaxed'>{feedback.summary}</p>
+        <div className='flex-1 space-y-3'>
+          <p className='leading-relaxed'>{feedback.summary}</p>
+          <p className='text-muted-foreground flex items-center gap-1.5 text-sm'>
+            <Lightbulb className='size-4 shrink-0' aria-hidden />
+            {t('hintsUsed', { count: hintsUsed })}
+          </p>
+        </div>
       </section>
 
       <section className='grid gap-4 md:grid-cols-2'>
