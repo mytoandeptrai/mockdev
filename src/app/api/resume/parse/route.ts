@@ -22,6 +22,12 @@ const badRequest = (message: string, code: string) =>
 export async function POST(req: NextRequest) {
   try {
     const profile = await requireProfile();
+
+    // Reject oversized uploads before buffering the body (1 MB of slack for the multipart envelope).
+    if (Number(req.headers.get('content-length') ?? 0) > CV_MAX_SIZE_BYTES + 1024 * 1024) {
+      return badRequest('The file is too large', 'file_too_large');
+    }
+
     const form = await req.formData().catch(() => null);
     const file = form?.get('file');
     const locale = String(form?.get('locale') ?? 'en');
