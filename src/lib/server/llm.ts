@@ -98,13 +98,14 @@ export const chatCompletion = async (messages: ILlmMessage[], options: ILlmOptio
 
 /** Models sometimes wrap JSON in a Markdown fence or add a sentence around it. */
 export const extractJson = (text: string): unknown => {
-  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i)?.[1] ?? text;
-  const start = fenced.search(/[[{]/);
-  const end = Math.max(fenced.lastIndexOf('}'), fenced.lastIndexOf(']'));
+  // Only an outer fence is a wrapper: fences inside the JSON are code examples in string values.
+  const body = text.trim().match(/^```(?:json)?\s*([\s\S]*?)```$/i)?.[1] ?? text;
+  const start = body.search(/[[{]/);
+  const end = Math.max(body.lastIndexOf('}'), body.lastIndexOf(']'));
 
   if (start === -1 || end <= start) throw new Error('No JSON found in the completion');
 
-  return JSON.parse(fenced.slice(start, end + 1));
+  return JSON.parse(body.slice(start, end + 1));
 };
 
 /** Structured output: the completion is parsed and validated with `schema`, retrying with the error fed back. */
