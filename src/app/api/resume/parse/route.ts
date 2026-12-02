@@ -40,12 +40,14 @@ export async function POST(req: NextRequest) {
     // Parse first: an unreadable file is rejected before anything is stored.
     const rawText = await extractPdfText(buffer.slice(0));
 
+    // Analyse before storing: a failed analysis must not leave an orphaned file in the bucket.
+    const parsedData = await analyzeResume(rawText, locale);
+
     const safeName = file.name.replace(/[^\w.-]+/g, '_').slice(-80) || 'cv.pdf';
     const path = `${profile.id}/${crypto.randomUUID()}-${safeName}`;
     const supabase = await createSupabaseServerClient();
-    const { error: uploadError } = await supabase.storage
-      .from(env.SUPABASE_STORAGE_BUCKET_CV)
-      .upload(path, buffer, { contentType: CV_MIME_TYPE, upsert: false });
+    const bucket = supabase.storage.from(env.SUPABASE_STORAGE_BUCKET_CV);
+    const { error: uploadError } = await bucket.upload(path, buffer, { contentType: CV_MIME_TYPE, upsert: false });
 
     if (uploadError) {
       return Response.json(
@@ -54,8 +56,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const parsedData = await analyzeResume(rawText, locale);
-    const resume = await prisma.resume.create({ data: { userId: profile.id, fileUrl: path, rawText, parsedData } });
+    const resume = await prisma.resume
+      .create({ data: { userId: profile.id, fileUrl: path, rawText, parsedData } })
+      .catch(async (error) => {
+        await bucket.remove([path]);
+        throw error;
+      });
 
     return Response.json(serializeResume(resume), { status: HttpStatus.CREATED });
   } catch (error) {
