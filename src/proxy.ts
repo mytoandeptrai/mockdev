@@ -8,6 +8,7 @@ import {
   PUBLIC_ROUTES,
   ROUTES,
   NEXT_PARAM,
+  safeNextPath,
 } from '@/constants/routes';
 import { getProxyUser } from '@/lib/supabase/proxy';
 import { DEFAULT_LOCALE, LOCALES, routing } from './i18n/routing';
@@ -56,8 +57,10 @@ export default async function proxy(req: NextRequest) {
 
     if (req.nextUrl.search) login.searchParams.set(NEXT_PARAM, `${path}${req.nextUrl.search}`);
     response = NextResponse.redirect(login);
-  } else if (user && isAuthPage) response = redirectTo(ROUTES.HOME);
-  else if (user && appRoute) response = redirectTo(appRoute);
+  } else if (user && isAuthPage) {
+    // Signing in refreshes the login page: keep the destination it was given.
+    response = redirectTo(safeNextPath(req.nextUrl.searchParams.get(NEXT_PARAM)) ?? ROUTES.HOME);
+  } else if (user && appRoute) response = redirectTo(appRoute);
   else if (user && isAdminRoute && user.role !== ADMIN_ROLE) response = redirectTo(ROUTES.HOME);
   else response = intlProxy(req);
 

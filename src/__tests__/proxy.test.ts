@@ -67,6 +67,13 @@ describe('proxy session guard', () => {
     expect(await call('/vi/register', 'USER')).toBe('http://localhost:3000/vi/dashboard');
   });
 
+  it('sends a user who just signed in to the destination the login page was given', async () => {
+    expect(await call('/login?next=%2Finterview%2Fsetup%3FquestionId%3Dq1', 'USER')).toBe(
+      'http://localhost:3000/interview/setup?questionId=q1'
+    );
+    expect(await call('/vi/login?next=%2F%2Fevil.example', 'USER')).toBe('http://localhost:3000/vi/dashboard');
+  });
+
   it('lets anonymous visitors reach the auth pages', async () => {
     expect(await call('/login')).toBeNull();
     expect(await call('/register')).toBeNull();
