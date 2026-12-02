@@ -1,8 +1,3 @@
 {
-  "invalidEmail": "Email không hợp lệ",
-  "passwordRequired": "Vui lòng nhập mật khẩu",
-  "nameRequired": "Tên là bắt buộc",
-  "passwordTooShort": "Mật khẩu phải có ít nhất {min} ký tự",
-  "passwordMismatch": "Mật khẩu không khớp",
   "required": "Trường này là bắt buộc"
 }

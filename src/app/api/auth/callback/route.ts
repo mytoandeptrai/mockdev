@@ -14,8 +14,8 @@ import { getCurrentProfile } from '@/lib/server/auth';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 /**
- * Landing URL of the confirmation email and of Google sign-in: exchange the one-time code for a session, then open
- * the app (or the page Google sign-in was started for).
+ * Landing URL of Google sign-in: exchange the one-time code for a session, then open the app (or the page the
+ * sign-in was started for).
  */
 export async function GET(req: NextRequest) {
   const code = req.nextUrl.searchParams.get('code');

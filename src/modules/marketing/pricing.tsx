@@ -89,7 +89,7 @@ export default async function PublicPricingPage() {
               ))}
             </ul>
             <Button variant={plan.id === popularId ? 'default' : 'outline'} asChild>
-              <Link href={ROUTES.REGISTER}>
+              <Link href={ROUTES.LOGIN}>
                 {plan.isDefault ? t('pricing.startFree') : t('pricing.choose', { name: plan.name })}
               </Link>
             </Button>

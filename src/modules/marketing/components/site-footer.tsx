@@ -58,11 +58,6 @@ export async function SiteFooter() {
                 {t('nav.signIn')}
               </Link>
             </li>
-            <li>
-              <Link href={ROUTES.REGISTER} className={linkClass}>
-                {t('footer.register')}
-              </Link>
-            </li>
           </ul>
         </nav>
         <nav aria-label={t('legal.title')} className='space-y-2'>

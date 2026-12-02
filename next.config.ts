@@ -24,7 +24,15 @@ const nextConfig: NextConfig = {
   turbopack: {
     rules: {
       '*.svg': {
-        loaders: ['@svgr/webpack'],
+        loaders: [
+          {
+            loader: '@svgr/webpack',
+            // Keep `viewBox`, otherwise an icon drawn at another size than its own is cropped instead of scaled.
+            options: {
+              svgoConfig: { plugins: [{ name: 'preset-default', params: { overrides: { removeViewBox: false } } }] },
+            },
+          },
+        ],
         as: '*.js',
       },
     },

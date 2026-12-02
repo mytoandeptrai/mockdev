@@ -4,7 +4,7 @@ import { Suspense } from 'react';
 import { HeaderLocaleSwitcher, Logo } from '@/components/common';
 import { useTranslationsServer } from '@/hooks/use-translations-server';
 
-/** Shell of the login and register pages: product pitch on the left (desktop only), the form on the right. */
+/** Shell of the sign-in page: product pitch on the left (desktop only), the form on the right. */
 export async function AuthLayout({ children }: { children: React.ReactNode }) {
   const { t } = await useTranslationsServer('auth.pitch');
 

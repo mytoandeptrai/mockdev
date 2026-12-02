@@ -53,7 +53,7 @@ export default async function LandingPage() {
         <p className='text-muted-foreground max-w-2xl text-lg text-balance'>{t('hero.subtitle')}</p>
         <div className='flex flex-wrap justify-center gap-3'>
           <Button size='lg' asChild>
-            <Link href={ROUTES.REGISTER}>
+            <Link href={ROUTES.LOGIN}>
               {t('hero.primary')}
               <ArrowRight className='size-4' aria-hidden />
             </Link>
@@ -160,7 +160,7 @@ export default async function LandingPage() {
         <h2 className='text-2xl font-bold md:text-3xl'>{t('cta.title')}</h2>
         <p className='max-w-xl opacity-80'>{t('cta.subtitle')}</p>
         <Button size='lg' variant='secondary' asChild>
-          <Link href={ROUTES.REGISTER}>{t('cta.button')}</Link>
+          <Link href={ROUTES.LOGIN}>{t('cta.button')}</Link>
         </Button>
       </section>
     </>

@@ -10,7 +10,7 @@ Chính sách này giải thích {name} thu thập dữ liệu gì khi bạn sử
 
 ## Dữ liệu chúng tôi thu thập
 
-- **Dữ liệu tài khoản:** họ tên, địa chỉ email và mật khẩu (chỉ được lưu dưới dạng mã băm tại nhà cung cấp dịch vụ xác thực). Nếu bạn đăng nhập bằng Google, chúng tôi nhận thông tin hồ sơ cơ bản (họ tên và địa chỉ email) từ Google.
+- **Dữ liệu tài khoản:** họ tên và địa chỉ email. Bạn đăng nhập bằng Google, nên chúng tôi nhận thông tin hồ sơ cơ bản (họ tên và địa chỉ email) từ Google. Chúng tôi không bao giờ thấy hoặc lưu mật khẩu Google của bạn.
 - **CV:** file PDF bạn tải lên, phần văn bản trích từ file, kết quả phân tích và lộ trình ôn tập được tạo từ đó.
 - **Mô tả công việc:** văn bản hoặc file PDF bạn thêm khi chuẩn bị buổi phỏng vấn, và kết quả so khớp với CV.
 - **Dữ liệu phỏng vấn:** câu hỏi, câu trả lời của bạn (gõ chữ, hoặc chuyển từ giọng nói thành văn bản), gợi ý bạn đã yêu cầu, điểm và nhận xét.
@@ -84,7 +84,7 @@ Các điều khoản này áp dụng khi bạn sử dụng {name} tại {url}, d
 
 ## Tài khoản
 
-- Cung cấp thông tin chính xác và giữ bí mật mật khẩu. Bạn chịu trách nhiệm về hoạt động trên tài khoản của mình.
+- Cung cấp thông tin chính xác và bảo vệ tài khoản Google bạn dùng để đăng nhập. Bạn chịu trách nhiệm về hoạt động trên tài khoản của mình.
 - Mỗi tài khoản chỉ dành cho một người. Không chia sẻ hoặc bán lại tài khoản.
 - Bạn phải từ 16 tuổi trở lên.
 

@@ -1,24 +1,14 @@
-import type { Metadata } from 'next';
-
-import { ROUTES } from '@/constants/routes';
-import { useTranslationsServer } from '@/hooks/use-translations-server';
-import { toLocale } from '@/i18n/routing';
-import { buildMetadata } from '@/lib/seo';
-import RegisterPage from '@/modules/auth/register-page';
+import { NEXT_PARAM, ROUTES } from '@/constants/routes';
+import { redirect } from '@/i18n/navigation';
 import type { PageProps } from '@/types/type';
 
-export async function generateMetadata({ params }: Pick<PageProps<{ locale: string }>, 'params'>): Promise<Metadata> {
+/** There is no separate sign-up any more: old links to this page open the sign-in page. */
+export default async function Page({ params, searchParams }: PageProps<{ locale: string }>) {
   const { locale } = await params;
-  const { t } = await useTranslationsServer('common.seo', locale);
+  const next = (await searchParams)?.[NEXT_PARAM];
 
-  return buildMetadata({
-    locale: toLocale(locale),
-    path: ROUTES.REGISTER,
-    title: t('register'),
-    description: t('description'),
+  return redirect({
+    href: typeof next === 'string' ? { pathname: ROUTES.LOGIN, query: { [NEXT_PARAM]: next } } : ROUTES.LOGIN,
+    locale,
   });
-}
-
-export default function Page() {
-  return <RegisterPage />;
 }

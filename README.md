@@ -30,7 +30,7 @@ Built with Next.js 16, React 19, Supabase (Auth, Postgres, Storage), Prisma 7 an
 | `/`, `/pricing` | Public | Landing page and price list. Signed-in users go to `/dashboard` and `/billing`. |
 | `/questions`, `/questions/[slug]` | Public | Question list and one page per question. Signed-in users on the list go to `/question-bank`. |
 | `/privacy`, `/terms`, `/refund-policy`, `/content-sources`, `/about` | Public | Legal and contact pages. |
-| `/login`, `/register` | Public | Supabase email/password auth and Google sign-in (enable the Google provider in Supabase and allow `<origin>/**` as a redirect URL). |
+| `/login` | Public | Google sign-in through Supabase, the only way to sign in or sign up (enable the Google provider in Supabase and allow `<origin>/**` as a redirect URL). `/register` redirects here. |
 | `/dashboard` | User | Product steps and the latest interviews. |
 | `/question-bank` | User | Question bank with filters, search and save. |
 | `/interview/setup`, `/interview/[sessionId]` | User | CV, optional JD, role/level/length, then the interview room and its feedback. |
@@ -58,7 +58,8 @@ Notes:
 
 - New accounts get a `profiles` row from a database trigger; `profiles.role` is mirrored into the auth token so
   `src/proxy.ts` can guard `/admin/*`. Admin API routes re-check the role in the database.
-- If "Confirm email" is enabled in Supabase Auth, users must open the emailed link before signing in.
+- Sign-in is Google only. Turn the Email provider off in Supabase (Authentication > Sign In / Providers), otherwise
+  accounts can still be created with the public anon key outside the app.
 - CVs are stored in a private bucket under `<userId>/...`; text extraction (`unpdf`) and the LLM call run on the server.
 - Voice uses the browser's Web Speech API (Chrome, Edge, Safari). Other browsers fall back to typing. Only the
   transcribed text is stored.
@@ -125,7 +126,7 @@ To take real payments, set the three `PAYOS_*` keys, set `PAYMENT_MOCK=false` an
 ```
 src/
   app/
-    [locale]/              layout, providers, error, not-found, (auth)/login|register, (public)/ landing, pricing, questions, legal; (app)/ dashboard, interview, history, saved, billing, admin
+    [locale]/              layout, providers, error, not-found, (auth)/login, (public)/ landing, pricing, questions, legal; (app)/ dashboard, interview, history, saved, billing, admin
     api/                   BFF Route Handlers: auth, questions, resume, interviews, job-descriptions, saved-questions, billing, admin, health
     global-not-found.tsx   404 for URLs outside any locale
   proxy.ts                 next-intl + session guard (Next.js 16 name for middleware)
