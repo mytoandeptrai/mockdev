@@ -54,20 +54,34 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('cv-uploads', 'cv-uploads', false, 10485760, array['application/pdf'])
 on conflict (id) do nothing;
 
+-- Checked against the profile, not the JWT, so a blocked account loses its CV folder at once.
+create or replace function public.is_active_account()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select not exists (
+    select 1 from public.profiles
+    where id = (select auth.uid()) and "blockedAt" is not null
+  );
+$$;
+
 drop policy if exists "cv owners can upload" on storage.objects;
 create policy "cv owners can upload" on storage.objects
   for insert to authenticated
-  with check (bucket_id = 'cv-uploads' and (storage.foldername(name))[1] = (select auth.uid())::text);
+  with check (bucket_id = 'cv-uploads' and (storage.foldername(name))[1] = (select auth.uid())::text and (select public.is_active_account()));
 
 drop policy if exists "cv owners can read" on storage.objects;
 create policy "cv owners can read" on storage.objects
   for select to authenticated
-  using (bucket_id = 'cv-uploads' and (storage.foldername(name))[1] = (select auth.uid())::text);
+  using (bucket_id = 'cv-uploads' and (storage.foldername(name))[1] = (select auth.uid())::text and (select public.is_active_account()));
 
 drop policy if exists "cv owners can delete" on storage.objects;
 create policy "cv owners can delete" on storage.objects
   for delete to authenticated
-  using (bucket_id = 'cv-uploads' and (storage.foldername(name))[1] = (select auth.uid())::text);
+  using (bucket_id = 'cv-uploads' and (storage.foldername(name))[1] = (select auth.uid())::text and (select public.is_active_account()));
 
 -- Admins remove the CVs of an account they delete. Checked against the profile, not the JWT, so a demoted or
 -- blocked admin loses access at once.
