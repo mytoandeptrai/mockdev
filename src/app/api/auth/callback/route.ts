@@ -1,7 +1,15 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { env } from '@/constants/env';
-import { OAUTH_ERROR, OAUTH_ERROR_PARAM, OAUTH_NEXT_COOKIE, ROUTES, safeNextPath } from '@/constants/routes';
+import {
+  NEXT_PARAM,
+  OAUTH_ERROR,
+  OAUTH_ERROR_PARAM,
+  OAUTH_NEXT_COOKIE,
+  ROUTES,
+  safeNextPath,
+} from '@/constants/routes';
+import { DEFAULT_LOCALE, LOCALES } from '@/i18n/routing';
 import { getCurrentProfile } from '@/lib/server/auth';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
@@ -40,5 +48,14 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  return land(`${ROUTES.LOGIN}?${OAUTH_ERROR_PARAM}=${reason}`);
+  // Back to the login page in the visitor's language, still heading to the page they wanted.
+  const locale = LOCALES.find(
+    (code) => code !== DEFAULT_LOCALE && (next === `/${code}` || next?.startsWith(`/${code}/`))
+  );
+  const destination = locale ? next?.slice(locale.length + 1) : next;
+  const params = new URLSearchParams({ [OAUTH_ERROR_PARAM]: reason });
+
+  if (destination && destination !== ROUTES.HOME) params.set(NEXT_PARAM, destination);
+
+  return land(`${locale ? `/${locale}` : ''}${ROUTES.LOGIN}?${params}`);
 }
