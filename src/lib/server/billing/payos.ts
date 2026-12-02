@@ -108,14 +108,22 @@ export const getPayosStatus = async (orderCode: number): Promise<IPayosStatus | 
   }
 };
 
-export const cancelPayosLink = async (orderCode: number, reason: string) => {
-  if (!isPayosConfigured()) return;
+/** Cancel a payment link. Returns whether the link can no longer be paid. */
+export const cancelPayosLink = async (orderCode: number, reason: string): Promise<boolean> => {
+  if (!isPayosConfigured()) return true;
 
-  // A failure here is harmless: the next status check settles whatever really happened.
-  await request(`/v2/payment-requests/${orderCode}/cancel`, {
+  // A failure here is harmless to most callers: the next status check settles whatever really happened.
+  const reply = await request(`/v2/payment-requests/${orderCode}/cancel`, {
     method: 'POST',
     body: JSON.stringify({ cancellationReason: reason }),
-  }).catch(() => undefined);
+  }).catch(() => null);
+
+  if (reply?.code === '00') return true;
+
+  // Refused: fine when the link was already cancelled or has expired.
+  const status = (await getPayosStatus(orderCode))?.status;
+
+  return status === 'CANCELLED' || status === 'EXPIRED';
 };
 
 /** Verify a webhook body. Returns `null` on a bad signature. */

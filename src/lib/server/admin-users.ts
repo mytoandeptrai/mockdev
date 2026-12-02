@@ -266,6 +266,17 @@ export const resetPlan = async (id: string) => {
 export const deleteUser = async (admin: Profile, id: string) => {
   if (id === admin.id) throw ownAccount();
 
+  // A checkout still open must not stay payable once its order is gone: keep the account when it cannot be closed.
+  const open = await prisma.paymentOrder.findMany({
+    where: { userId: id, status: PaymentStatus.PENDING, expiresAt: { gt: new Date() } },
+    select: { orderCode: true },
+  });
+  const closed = await Promise.all(open.map(({ orderCode }) => cancelPayosLink(orderCode, 'Account deleted')));
+
+  if (closed.includes(false)) {
+    throw { status: HttpStatus.BAD_GATEWAY, message: 'Could not cancel the open payment link of this user' };
+  }
+
   const resumes = await prisma.resume.findMany({ where: { userId: id }, select: { fileUrl: true } });
 
   if (resumes.length) {
@@ -277,14 +288,6 @@ export const deleteUser = async (admin: Profile, id: string) => {
 
     if (error) throw { status: HttpStatus.BAD_GATEWAY, message: 'Could not remove the CV files of this user' };
   }
-
-  // A checkout still open must not stay payable once its order is gone.
-  const open = await prisma.paymentOrder.findMany({
-    where: { userId: id, status: PaymentStatus.PENDING },
-    select: { orderCode: true },
-  });
-
-  await Promise.all(open.map(({ orderCode }) => cancelPayosLink(orderCode, 'Account deleted')));
 
   const deleted = await prisma.$transaction(async (tx) => {
     const { count } = await tx.profile.deleteMany({ where: { id } });
