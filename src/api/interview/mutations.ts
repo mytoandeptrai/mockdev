@@ -6,10 +6,11 @@ import {
   createInterviewRequest,
   deleteInterviewRequest,
   finishInterviewRequest,
+  matchJobDescriptionRequest,
   requestInterviewHintRequest,
   sendInterviewMessageRequest,
 } from './requests';
-import type { ICreateInterviewBody, IInterviewSession } from './type';
+import type { ICreateInterviewBody, IInterviewSession, IJobMatchResponse } from './type';
 
 /** Every mutation answers with the whole session: write it straight into the cache. */
 const useStoreSession = () => {
@@ -76,3 +77,8 @@ export const useFinishInterviewMutation = () => {
     onSuccess: store,
   });
 };
+
+export const useMatchJobDescriptionMutation = () =>
+  useMutation<IJobMatchResponse, IApiError, Parameters<typeof matchJobDescriptionRequest>[0]>({
+    mutationFn: matchJobDescriptionRequest,
+  });

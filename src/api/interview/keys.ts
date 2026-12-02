@@ -8,6 +8,7 @@ export const INTERVIEW_KEYS = {
   MESSAGES: '/interviews/:id/messages',
   HINT: '/interviews/:id/hint',
   FINISH: '/interviews/:id/finish',
+  JOB_MATCH: '/job-descriptions/match',
   ADMIN_LIST: '/admin/interviews',
   ADMIN_DETAIL: '/admin/interviews/:id',
 } as const;

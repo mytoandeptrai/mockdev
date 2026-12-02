@@ -14,7 +14,7 @@
   },
   "setup": {
     "title": "Set up your mock interview",
-    "subtitle": "Three short steps. Your CV is optional but makes the interview about your own projects.",
+    "subtitle": "Four short steps. Your CV and the job description are optional but make the interview about your own projects and the job you want.",
     "practiceBanner": "You are practicing one question:",
     "practiceHint": "The interviewer will ask this question and probe your answer.",
     "step1": "Upload your CV",
@@ -124,7 +124,16 @@
     "roadmap": "What to work on next",
     "transcript": "Full transcript",
     "none": "This interview ended before you answered, so there is no feedback.",
-    "hintsUsed": "{count, plural, =0 {No hints used} one {# hint used} other {# hints used}}. Hints do not affect your scores."
+    "hintsUsed": "{count, plural, =0 {No hints used} one {# hint used} other {# hints used}}. Hints do not affect your scores.",
+    "job": {
+      "title": "Against the job description",
+      "summary": "{met} of {total} main requirements clearly shown in your answers.",
+      "level": {
+        "met": "Shown",
+        "partial": "Partly shown",
+        "not_shown": "Not shown"
+      }
+    }
   },
   "history": {
     "title": "Interview history",
@@ -155,6 +164,35 @@
       "down": "Down {change} points over your last {count} scored interviews",
       "label": "Overall score of your last {count} scored interviews; the latest is {score} out of 10",
       "point": "{score}/10 on {date}"
+    }
+  },
+  "jd": {
+    "title": "Job description (optional)",
+    "subtitle": "Paste the job posting or upload it as a PDF. The interviewer will ask what this job really requires. It is used for this interview only.",
+    "placeholder": "Paste the job description here: responsibilities, requirements, tech stack...",
+    "upload": "Upload JD as PDF",
+    "match": "Match with my CV",
+    "analyse": "Analyse this job",
+    "clear": "Clear",
+    "hint": "Matching is optional and does not use up your plan. You can start the interview right away.",
+    "analysing": "Reading the job description... this can take up to a minute.",
+    "tooShort": "The job description needs at least {min} characters.",
+    "fit": "CV fit",
+    "noCv": "Upload a CV in step 1 to see how well you fit this job.",
+    "requirements": "What this job requires",
+    "topics": "Topics to revise",
+    "missing": "Required, but not in your CV",
+    "matched": "Required, and in your CV",
+    "badge": "Tailored to a job description",
+    "errors": {
+      "invalid_type": "Please choose a PDF file.",
+      "file_too_large": "This file is larger than {size} MB.",
+      "empty_pdf": "We could not find any text in this PDF. Paste the job description instead.",
+      "unreadable_pdf": "This file is not a readable PDF.",
+      "jd_too_short": "The job description needs at least {min} characters.",
+      "jd_rate_limit": "You have analysed many job descriptions in the last hour. You can still start the interview with this one.",
+      "ai_unavailable": "Our AI is busy right now. You can still start the interview with this job description.",
+      "generic": "We could not analyse this job description. You can still start the interview with it."
     }
   }
 }

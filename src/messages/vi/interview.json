@@ -14,7 +14,7 @@
   },
   "setup": {
     "title": "Chuẩn bị buổi phỏng vấn thử",
-    "subtitle": "Ba bước ngắn. CV là tùy chọn nhưng giúp buổi phỏng vấn xoay quanh chính dự án của bạn.",
+    "subtitle": "Bốn bước ngắn. CV và mô tả công việc là tùy chọn nhưng giúp buổi phỏng vấn xoay quanh chính dự án của bạn và công việc bạn nhắm tới.",
     "practiceBanner": "Bạn đang luyện một câu hỏi:",
     "practiceHint": "Người phỏng vấn sẽ hỏi câu này và đào sâu câu trả lời của bạn.",
     "step1": "Tải CV lên",
@@ -124,7 +124,16 @@
     "roadmap": "Cần luyện tiếp",
     "transcript": "Toàn bộ nội dung",
     "none": "Buổi phỏng vấn kết thúc trước khi bạn trả lời nên chưa có đánh giá.",
-    "hintsUsed": "{count, plural, =0 {Không dùng gợi ý nào} other {Đã dùng # gợi ý}}. Gợi ý không ảnh hưởng đến điểm."
+    "hintsUsed": "{count, plural, =0 {Không dùng gợi ý nào} other {Đã dùng # gợi ý}}. Gợi ý không ảnh hưởng đến điểm.",
+    "job": {
+      "title": "So với mô tả công việc",
+      "summary": "Câu trả lời của bạn thể hiện rõ {met} / {total} yêu cầu chính.",
+      "level": {
+        "met": "Đã thể hiện",
+        "partial": "Thể hiện một phần",
+        "not_shown": "Chưa thể hiện"
+      }
+    }
   },
   "history": {
     "title": "Lịch sử phỏng vấn",
@@ -155,6 +164,35 @@
       "down": "Giảm {change} điểm qua {count} buổi có điểm gần nhất",
       "label": "Điểm tổng của {count} buổi có điểm gần nhất; buổi mới nhất đạt {score} trên 10",
       "point": "{score}/10 ngày {date}"
+    }
+  },
+  "jd": {
+    "title": "Mô tả công việc (không bắt buộc)",
+    "subtitle": "Dán tin tuyển dụng hoặc tải lên file PDF. Người phỏng vấn sẽ hỏi đúng những gì công việc này yêu cầu. JD chỉ dùng cho buổi phỏng vấn này.",
+    "placeholder": "Dán mô tả công việc vào đây: trách nhiệm, yêu cầu, tech stack...",
+    "upload": "Tải JD dạng PDF",
+    "match": "So khớp với CV của tôi",
+    "analyse": "Phân tích công việc này",
+    "clear": "Xóa",
+    "hint": "So khớp là tùy chọn và không tốn lượt của gói. Bạn có thể bắt đầu phỏng vấn ngay.",
+    "analysing": "Đang đọc mô tả công việc... có thể mất tới một phút.",
+    "tooShort": "Mô tả công việc cần ít nhất {min} ký tự.",
+    "fit": "Độ phù hợp",
+    "noCv": "Tải CV ở bước 1 để xem bạn phù hợp với công việc này đến đâu.",
+    "requirements": "Công việc này yêu cầu",
+    "topics": "Chủ đề nên ôn",
+    "missing": "JD yêu cầu nhưng CV chưa có",
+    "matched": "JD yêu cầu và CV đã có",
+    "badge": "Bám theo mô tả công việc",
+    "errors": {
+      "invalid_type": "Vui lòng chọn tệp PDF.",
+      "file_too_large": "Tệp này lớn hơn {size} MB.",
+      "empty_pdf": "Không tìm thấy chữ trong PDF này. Bạn hãy dán mô tả công việc vào ô bên trên.",
+      "unreadable_pdf": "Tệp này không phải PDF đọc được.",
+      "jd_too_short": "Mô tả công việc cần ít nhất {min} ký tự.",
+      "jd_rate_limit": "Bạn đã phân tích nhiều JD trong một giờ qua. Bạn vẫn có thể bắt đầu phỏng vấn với JD này.",
+      "ai_unavailable": "AI đang bận. Bạn vẫn có thể bắt đầu phỏng vấn với mô tả công việc này.",
+      "generic": "Không phân tích được mô tả công việc này. Bạn vẫn có thể bắt đầu phỏng vấn với nó."
     }
   }
 }

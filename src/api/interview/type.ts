@@ -6,6 +6,8 @@ import type {
   createInterviewSchema,
   FEEDBACK_DIMENSIONS,
   feedbackSchema,
+  JD_LEVELS,
+  jobMatchSchema,
   INTERVIEW_MODES,
   INTERVIEW_STATUSES,
 } from './schema';
@@ -14,6 +16,13 @@ export type InterviewMode = (typeof INTERVIEW_MODES)[number];
 export type InterviewStatus = (typeof INTERVIEW_STATUSES)[number];
 export type FeedbackDimension = (typeof FEEDBACK_DIMENSIONS)[number];
 export type IInterviewFeedback = z.output<typeof feedbackSchema>;
+export type IJobMatch = z.output<typeof jobMatchSchema>;
+export type JobRequirementLevel = (typeof JD_LEVELS)[number];
+/** Answer of `POST /api/job-descriptions/match`: the JD text (extracted from the PDF or as pasted) and its match. */
+export interface IJobMatchResponse {
+  text: string;
+  match: IJobMatch;
+}
 export type ICreateInterviewBody = z.input<typeof createInterviewSchema>;
 
 /** Stage of the interviewer's script (see `src/lib/server/interview.ts`). */
@@ -93,4 +102,7 @@ export interface IInterviewSession extends IInterviewSummary {
   totalTurns: number;
   /** The interviewer has said goodbye: only the feedback is left to generate. */
   isWrappedUp: boolean;
+  /** The interview was prepared against a job description. */
+  hasJobDescription: boolean;
+  jobMatch: IJobMatch | null;
 }

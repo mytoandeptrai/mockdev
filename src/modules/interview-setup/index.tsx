@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useIsMutating } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { INTERVIEW_MODES, type InterviewMode, useCreateInterviewMutation } from '@/api/interview';
+import { INTERVIEW_MODES, type InterviewMode, JD_MIN_CHARACTERS, useCreateInterviewMutation } from '@/api/interview';
 import { useSavedQuestionQuery } from '@/api/saved';
 import { DIFFICULTIES, type Difficulty, useQuestionQuery } from '@/api/questions';
 import { PARSE_RESUME_MUTATION_KEY, useLatestResumeQuery } from '@/api/resume';
@@ -21,6 +21,7 @@ import { getQuotaErrorCode, type TQuotaErrorCode } from '@/api/billing';
 import { cn } from '@/lib/utils';
 import { QuotaNotice } from '@/modules/pricing/components/quota-notice';
 import { CvUpload } from './components/cv-upload';
+import { type IJobDescriptionValue, JobDescription } from './components/job-description';
 import { ResumeAnalysis } from './components/resume-analysis';
 import { StepCard } from './components/step-card';
 
@@ -44,11 +45,19 @@ export default function InterviewSetupPage() {
   const [targetRole, setTargetRole] = useState('');
   const [targetLevel, setTargetLevel] = useState<Difficulty>('MID');
   const [mode, setMode] = useState<InterviewMode>('QUICK_15');
+  const [job, setJob] = useState<IJobDescriptionValue>({ text: '', match: null });
   const [error, setError] = useState<string | null>(null);
   const [quotaError, setQuotaError] = useState<TQuotaErrorCode | null>(null);
 
   const start = () => {
     if (targetRole.trim().length < 2) return setError(t('setup.errors.roleRequired'));
+
+    const jobDescription = job.text.trim();
+
+    // A few stray characters are not a job description: say so instead of silently ignoring them.
+    if (jobDescription && jobDescription.length < JD_MIN_CHARACTERS) {
+      return setError(t('jd.tooShort', { min: JD_MIN_CHARACTERS }));
+    }
 
     setError(null);
     setQuotaError(null);
@@ -60,6 +69,8 @@ export default function InterviewSetupPage() {
         resumeId: resume?.id,
         questionId: question?.id,
         savedQuestionId: savedQuestion?.id,
+        jobDescription: jobDescription || undefined,
+        jobMatch: jobDescription ? job.match : undefined,
       },
       {
         onSuccess: (session) => router.push(buildRoute(ROUTES.INTERVIEW_SESSION, { sessionId: session.id })),
@@ -100,7 +111,11 @@ export default function InterviewSetupPage() {
         )}
       </StepCard>
 
-      <StepCard step={3} title={t('setup.step3')}>
+      <StepCard step={3} title={t('jd.title')} hint={t('jd.subtitle')}>
+        <JobDescription value={job} onChange={setJob} resumeId={resume?.id} />
+      </StepCard>
+
+      <StepCard step={4} title={t('setup.step3')}>
         <div className='grid gap-5 md:grid-cols-2'>
           <div className='grid gap-2'>
             <Label htmlFor='target-role'>{t('setup.targetRole')}</Label>

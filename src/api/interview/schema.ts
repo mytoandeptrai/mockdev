@@ -18,6 +18,32 @@ export const interviewListQuerySchema = z.object({
   search: z.preprocess(emptyToUndefined, z.string().trim().max(120).optional()),
 });
 
+export const JD_MAX_CHARACTERS = 12_000;
+export const JD_MIN_CHARACTERS = 80;
+export const JD_LEVELS = ['met', 'partial', 'not_shown'] as const;
+
+const shortList = (max: number) => z.array(z.string().trim().min(1).max(200)).max(max).default([]);
+
+/** How the candidate's CV lines up with a job description (no CV: the requirements and what to review only). */
+export const jobMatchSchema = z.object({
+  jobTitle: z.string().trim().max(160).default(''),
+  /** 0-100, or null when there is no CV to compare with. */
+  fitScore: z.coerce.number().min(0).max(100).nullable().default(null),
+  summary: z.string().trim().max(800).default(''),
+  /** The main things the job asks for: the interview and the feedback go through these. */
+  requirements: z.array(z.string().trim().min(1).max(200)).min(1).max(8),
+  matchedSkills: shortList(15),
+  missingSkills: shortList(15),
+  topicsToReview: shortList(8),
+});
+
+/** Body of `POST /api/job-descriptions/match` when the JD is pasted (a PDF goes as multipart `file`). */
+export const jobMatchRequestSchema = z.object({
+  text: z.string().trim().min(JD_MIN_CHARACTERS).max(JD_MAX_CHARACTERS),
+  resumeId: z.uuid().nullish(),
+  locale: z.string().max(5).default('en'),
+});
+
 /** Body of `POST /api/interviews`. */
 export const createInterviewSchema = z.object({
   mode: z.enum(INTERVIEW_MODES),
@@ -27,6 +53,10 @@ export const createInterviewSchema = z.object({
   questionId: z.uuid().nullish(),
   /** Practise a saved question again (takes precedence over `questionId`). */
   savedQuestionId: z.uuid().nullish(),
+  /** Optional job description: the interviewer targets what the job asks for. Kept on this interview only. */
+  jobDescription: z.string().trim().min(JD_MIN_CHARACTERS).max(JD_MAX_CHARACTERS).nullish(),
+  /** The match shown to the candidate before starting, when they asked for one. */
+  jobMatch: jobMatchSchema.nullish(),
 });
 
 /** Body of `POST /api/interviews/:id/messages`. No `content` = ask the interviewer to open the session. */
@@ -64,5 +94,17 @@ export const feedbackSchema = z.object({
     .default([]),
   detailedRoadmap: z
     .array(z.object({ title: z.string().min(1), actions: z.array(z.string().min(1)).min(1).max(6) }))
+    .default([]),
+  /** Only for interviews with a job description: how the answers covered each main requirement of the job. */
+  jobAssessment: z
+    .array(
+      z.object({
+        requirement: z.string().min(1),
+        // Anything unexpected from the LLM counts as "not shown" rather than failing the whole feedback.
+        level: z.enum(JD_LEVELS).catch('not_shown'),
+        comment: z.string().default(''),
+      })
+    )
+    .max(10)
     .default([]),
 });

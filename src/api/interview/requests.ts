@@ -9,6 +9,7 @@ import type {
   IInterviewListResponse,
   IInterviewSession,
   IInterviewStats,
+  IJobMatchResponse,
 } from './type';
 
 /** Every interviewer turn and the final feedback wait on the LLM. */
@@ -102,6 +103,45 @@ export const finishInterviewRequest = async ({
     { locale },
     { timeout: LLM_REQUEST_TIMEOUT_MS }
   );
+
+  return data;
+};
+
+/** One LLM call, plus PDF text extraction when a file is sent. */
+const JOB_MATCH_TIMEOUT_MS = 3 * 60 * 1000;
+
+/** Read a job description (pasted text or a PDF) and compare it with the CV, when there is one. */
+export const matchJobDescriptionRequest = async ({
+  text,
+  file,
+  resumeId,
+  locale,
+}: {
+  text?: string;
+  file?: File;
+  resumeId?: string | null;
+  locale: string;
+}): Promise<IJobMatchResponse> => {
+  if (!file) {
+    const { data } = await requestInternal.post<IJobMatchResponse>(
+      INTERVIEW_KEYS.JOB_MATCH,
+      { text, resumeId, locale },
+      { timeout: JOB_MATCH_TIMEOUT_MS }
+    );
+
+    return data;
+  }
+
+  const form = new FormData();
+
+  form.append('file', file);
+  form.append('locale', locale);
+  if (resumeId) form.append('resumeId', resumeId);
+
+  const { data } = await requestInternal.post<IJobMatchResponse>(INTERVIEW_KEYS.JOB_MATCH, form, {
+    timeout: JOB_MATCH_TIMEOUT_MS,
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
 
   return data;
 };

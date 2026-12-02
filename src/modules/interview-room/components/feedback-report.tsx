@@ -1,8 +1,8 @@
 'use client';
 
-import { CheckCircle2, Lightbulb, Quote, XCircle } from 'lucide-react';
+import { Briefcase, CheckCircle2, CircleDashed, CircleMinus, Lightbulb, Quote, XCircle } from 'lucide-react';
 
-import { FEEDBACK_DIMENSIONS, type IInterviewFeedback } from '@/api/interview';
+import { FEEDBACK_DIMENSIONS, type IInterviewFeedback, type JobRequirementLevel } from '@/api/interview';
 import { Badge } from '@/components/ui/badge';
 import { useTranslations } from '@/hooks';
 import { cn } from '@/lib/utils';
@@ -11,6 +11,12 @@ const scoreColor = (score: number) => {
   if (score >= 7) return 'bg-emerald-500';
 
   return score >= 4 ? 'bg-amber-500' : 'bg-rose-500';
+};
+
+const LEVEL_ICONS: Record<JobRequirementLevel, React.ReactNode> = {
+  met: <CheckCircle2 className='size-4 text-emerald-600' aria-hidden />,
+  partial: <CircleMinus className='size-4 text-amber-600' aria-hidden />,
+  not_shown: <CircleDashed className='text-muted-foreground size-4' aria-hidden />,
 };
 
 /** Rubric feedback: four scores, findings that quote the candidate, and the improvement roadmap. */
@@ -62,6 +68,35 @@ export function FeedbackReport({ feedback, hintsUsed }: { feedback: IInterviewFe
           );
         })}
       </section>
+
+      {feedback.jobAssessment.length ? (
+        <section className='space-y-3'>
+          <h2 className='flex items-center gap-2 text-lg font-semibold'>
+            <Briefcase className='size-5' aria-hidden />
+            {t('job.title')}
+          </h2>
+          <p className='text-muted-foreground text-sm'>
+            {t('job.summary', {
+              met: feedback.jobAssessment.filter(({ level }) => level === 'met').length,
+              total: feedback.jobAssessment.length,
+            })}
+          </p>
+          <ul className='surface divide-y'>
+            {feedback.jobAssessment.map((item) => (
+              <li key={item.requirement} className='flex gap-3 p-4'>
+                <span className='mt-0.5 shrink-0'>{LEVEL_ICONS[item.level]}</span>
+                <div className='min-w-0 flex-1 space-y-1'>
+                  <div className='flex flex-wrap items-center justify-between gap-2'>
+                    <p className='font-medium'>{item.requirement}</p>
+                    <Badge variant={item.level === 'met' ? 'default' : 'outline'}>{t(`job.level.${item.level}`)}</Badge>
+                  </div>
+                  {item.comment ? <p className='text-muted-foreground text-sm'>{item.comment}</p> : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {feedback.evidence.length ? (
         <section className='space-y-3'>

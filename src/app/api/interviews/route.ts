@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
       return Response.json({ message: body.error.issues[0]?.message }, { status: HttpStatus.BAD_REQUEST });
     }
 
-    const { resumeId, savedQuestionId, questionId: _bankQuestionId, ...data } = body.data;
+    const { resumeId, savedQuestionId, questionId: _bankQuestionId, jobDescription, jobMatch, ...data } = body.data;
     // A saved bank question is practised as that question; a saved interview question by its text.
     const practice = savedQuestionId ? await getPracticeSource(savedQuestionId, profile.id) : null;
     const questionId = practice ? practice.questionId : body.data.questionId;
@@ -64,6 +64,9 @@ export async function POST(req: NextRequest) {
           resumeId: resume?.id,
           questionId: question?.id,
           practicePrompt: practice && !question ? practice.prompt.slice(0, 4000) : null,
+          jobDescription: jobDescription ?? null,
+          // A match without its job description means nothing.
+          jobMatch: jobDescription && jobMatch ? jobMatch : undefined,
         },
       })
       .catch(async (error) => {

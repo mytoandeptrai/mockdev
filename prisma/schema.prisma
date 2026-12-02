@@ -144,6 +144,10 @@ model InterviewSession {
   questionId     String?         @db.Uuid
   /// Set when the session practises a saved interview question that is not in the bank: the question to ask.
   practicePrompt String?
+  /// Text of the job description the candidate attached to this interview (optional).
+  jobDescription String?
+  /// CV-vs-JD match computed before the interview: { fitScore, requirements, missingSkills, ... }.
+  jobMatch       Json?
   mode           InterviewMode
   targetRole     String
   targetLevel    Difficulty

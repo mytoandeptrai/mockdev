@@ -92,6 +92,7 @@ export default function InterviewRoomPage({ sessionId }: { sessionId: string }) 
           <Badge variant='secondary'>{t(`mode.${session.mode}`)}</Badge>
           <DifficultyBadge difficulty={session.targetLevel} />
           <Badge variant='outline'>{t(`status.${session.status}`)}</Badge>
+          {session.hasJobDescription ? <Badge variant='outline'>{t('jd.badge')}</Badge> : null}
         </div>
       </div>
       {isCompleted ? (
