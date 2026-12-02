@@ -1,3 +1,27 @@
 {
-  "title": "Trang chủ"
+  "title": "Trang chủ",
+  "greeting": "Chào {name}, sẵn sàng luyện tập chưa?",
+  "subtitle": "Làm theo các bước sau để chuẩn bị cho buổi phỏng vấn kỹ thuật sắp tới.",
+  "steps": {
+    "questions": {
+      "title": "1. Học ngân hàng câu hỏi",
+      "description": "Xem các câu hỏi chọn lọc kèm bẫy cần tránh và cách trả lời.",
+      "cta": "Xem câu hỏi"
+    },
+    "cv": {
+      "title": "2. Tải CV lên",
+      "description": "Nhận tech stack, các điểm dễ bị chất vấn và lộ trình ôn tập 3 trụ cột.",
+      "cta": "Tải CV"
+    },
+    "interview": {
+      "title": "3. Phỏng vấn thử",
+      "description": "15 hoặc 45 phút với AI Tech Lead, bằng giọng nói hoặc gõ chữ, có chấm điểm.",
+      "cta": "Bắt đầu phỏng vấn"
+    }
+  },
+  "history": "Các buổi phỏng vấn của bạn",
+  "historyEmpty": "Chưa có buổi phỏng vấn nào. Hãy bắt đầu buổi đầu tiên ở trên.",
+  "score": "{score}/10",
+  "view": "Mở",
+  "practiceOf": "Luyện tập: {title}"
 }

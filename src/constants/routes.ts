@@ -1,16 +1,21 @@
 export const ROUTES = {
   HOME: '/',
   LOGIN: '/login',
-  ITEM1: '/item1',
-  REACT_19: '/react-19',
+  REGISTER: '/register',
+  QUESTIONS: '/questions',
+  INTERVIEW_SETUP: '/interview/setup',
+  INTERVIEW_SESSION: '/interview/:sessionId',
+  ADMIN_QUESTIONS: '/admin/questions',
 } as const;
 
-/** Routes that stay reachable without a session. */
-export const PUBLIC_ROUTES: string[] = [ROUTES.LOGIN];
+/** Routes that stay reachable without a session (signed-in users are sent home instead). */
+export const PUBLIC_ROUTES: string[] = [ROUTES.LOGIN, ROUTES.REGISTER];
 
-/** Routes listed in `sitemap.xml`. */
-/** The CMS pages sit behind the session guard, so only the login page is public and indexable. */
-export const INDEXABLE_ROUTES: string[] = [ROUTES.LOGIN];
+/** Routes only the `ADMIN` role may open. */
+export const ADMIN_ROUTE_PREFIX = '/admin';
+
+/** Routes listed in `sitemap.xml`: everything else sits behind the session guard. */
+export const INDEXABLE_ROUTES: string[] = [ROUTES.LOGIN, ROUTES.REGISTER];
 
 /**
  * Replace `:param` placeholders of a route.

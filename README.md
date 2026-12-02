@@ -1,7 +1,39 @@
-# Next.js CMS Template
+# MockDev
 
-A Content Management System template built with Next.js 16, React 19 and TypeScript: layered architecture, typed i18n,
-a Backend-for-Frontend (BFF) with httpOnly-cookie auth, and a shadcn/ui component library.
+AI technical interview practice: a curated question bank, CV analysis with an adaptive prep roadmap, timed mock
+interviews by voice or text with an AI Tech Lead, and rubric feedback that quotes your own answers.
+Built with Next.js 16, React 19, Supabase (Auth, Postgres, Storage) and Prisma 7.
+
+## Features
+
+| Route                        | What it does                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------ |
+| `/login`, `/register`        | Supabase email/password auth (SSR cookies). Google is shown as "coming soon".        |
+| `/`                          | Dashboard: the three steps of the product and your interview history.                |
+| `/questions`                 | Question bank: filters, search, detail drawer, "Practice this question".             |
+| `/interview/setup`           | Upload a CV (PDF), get the analysis and a 3-pillar roadmap, pick role, level, length. |
+| `/interview/[sessionId]`     | Mock interview room: countdown, voice in/out with text fallback, then the feedback.  |
+| `/admin/questions`           | Admins only: question CRUD, approve/archive, re-run ingestion.                       |
+
+## Getting started
+
+```bash
+cp .env.example .env.local   # fill in Supabase, database and LLM values
+pnpm install
+pnpm db:push                 # sync prisma/schema.prisma to Supabase Postgres
+pnpm db:setup                # RLS, profile/role triggers, private cv-uploads bucket + policies
+pnpm db:seed                 # crawl GitHub sources + LLM generation (50+ questions, deduplicated)
+pnpm db:set-admin you@example.com   # promote an existing account to ADMIN (sign in again afterwards)
+pnpm dev
+```
+
+Notes:
+
+- New accounts get a `profiles` row from a database trigger; `profiles.role` is mirrored into the auth token so
+  `src/proxy.ts` can guard `/admin/*`. Admin API routes re-check the role in the database.
+- If "Confirm email" is enabled in Supabase Auth, users must open the emailed link before signing in.
+- CVs are stored in a private bucket under `<userId>/...`; text extraction (`unpdf`) and the LLM call run on the server.
+- Voice uses the browser's Web Speech API (Chrome, Edge, Safari). Other browsers fall back to typing.
 
 ## Tech Stack
 
@@ -24,11 +56,11 @@ a Backend-for-Frontend (BFF) with httpOnly-cookie auth, and a shadcn/ui componen
 ```
 src/
   app/
-    [locale]/              layout, providers, error, not-found, (auth)/login, (cms)/item1
-    api/                   BFF Route Handlers: auth, item1, media, health
+    [locale]/              layout, providers, error, not-found, (auth)/login|register, (app)/questions|interview|admin
+    api/                   BFF Route Handlers: auth, questions, resume, interviews, admin, health
     global-not-found.tsx   404 for URLs outside any locale
   proxy.ts                 next-intl + session guard (Next.js 16 name for middleware)
-  api/<domain>/            keys, requests, queries, mutations, type, schema, index   (auth, item1, media)
+  api/<domain>/            keys, requests, queries, mutations, type, schema, index   (auth, questions, resume, interview)
   modules/<page>/          page-level UI: index.tsx, components/, hooks, __tests__/
   components/
     ui/                    shadcn/ui primitives (do not hand-edit, wrap them in common/)
@@ -48,11 +80,10 @@ Principles:
 
 - **Thin pages, fat modules.** `app/**/page.tsx` only composes a module from `src/modules`.
 - **One folder per API domain** under `src/api`. Components never call axios directly: they use the domain's `queries` /
-  `mutations`. Query keys come from a factory (`item1QueryKeys`) and mutations invalidate it.
-- **BFF.** The browser only talks to `/api/*`. Route Handlers call the real backend (`NEXT_PUBLIC_API_URL`) on the server.
-- **Auth.** `/api/auth/login` stores the tokens in `httpOnly` cookies. `src/proxy.ts` redirects anonymous visitors to
-  `/login` before anything renders; `lib/server/backend.ts` attaches the access token and renews it once on a 401.
-  The browser never sees a token.
+  `mutations`. Query keys come from a factory (`questionQueryKeys`) and mutations invalidate it.
+- **BFF.** The browser only talks to `/api/*`. Route Handlers use Prisma, Supabase and the LLM on the server.
+- **Auth.** Supabase SSR keeps the session in `httpOnly` cookies. `src/proxy.ts` refreshes it, redirects anonymous
+  visitors to `/login` and non-admins away from `/admin`. Route Handlers call `requireProfile` / `requireAdmin`.
 - **i18n.** Never import `useTranslations` from `next-intl` (Biome blocks it): use `@/hooks` on the client and
   `@/hooks/use-translations-server` on the server. Add every key to **all** locales; `pnpm type-check` fails otherwise.
   Navigation helpers come from `@/i18n/navigation`.
@@ -64,27 +95,15 @@ Principles:
 - `buildMetadata()` (`src/lib/seo.ts`) builds a page's full metadata: title, description, canonical, hreflang, Open Graph, Twitter, robots.
   Every page exports `generateMetadata` and calls it; the layout holds the title template and the `WebSite` JSON-LD
   (`components/seo/json-ld.tsx`).
-- `app/sitemap.ts` lists `INDEXABLE_ROUTES` (only the public login page: the CMS sits behind the session guard) once per
+- `app/sitemap.ts` lists `INDEXABLE_ROUTES` (the public login and register pages: the app sits behind the session guard) once per
   locale with hreflang alternates. Pages behind the guard pass `noIndex: true`.
 - `app/robots.ts`, `app/manifest.ts`, `app/opengraph-image` and `app/twitter-image` are generated routes.
 - Outside `NEXT_PUBLIC_APP_ENV=production` everything is `noindex` (robots.txt, meta robots and `X-Robots-Tag`).
 - Security headers are set in `next.config.ts`.
 
-## React 19 playground
-
-`/react-19` (sidebar: Dashboard > React 19 hooks) has one small working example per hook, with comments:
-`useActionState` + `useFormStatus` (Server Action form), `useOptimistic` (instant UI with automatic rollback), `use()`
-(promise streamed from a Server Component, conditional context), async `useTransition` and `useDeferredValue`.
-Code: `src/modules/react-19-page`.
-
-## Getting Started
+## Scripts
 
 Requirements: Node.js >= 22 (see `.nvmrc`) and pnpm.
-
-```bash
-pnpm install
-pnpm dev                     # http://localhost:3000, demo mode: sign in with demo@example.com / demo1234
-```
 
 | Script                            | Purpose                                   |
 | --------------------------------- | ----------------------------------------- |
@@ -94,18 +113,12 @@ pnpm dev                     # http://localhost:3000, demo mode: sign in with de
 | `pnpm type-check`                 | `next typegen` + `tsc --noEmit`           |
 | `pnpm test` / `test:coverage`     | Vitest                                    |
 | `pnpm check`                      | lint + type-check + test                  |
+| `pnpm db:push` / `db:setup`       | Sync the Prisma schema / apply Supabase SQL |
+| `pnpm db:seed` / `db:set-admin`   | Seed the question bank / promote an admin |
 
 ## Customization
 
-- **Demo mode.** With `NEXT_PUBLIC_API_URL` unset (the default) there is no backend: login accepts only
-  `demo@example.com` / `demo1234` (`DEMO_ACCOUNT` in `src/constants/const.ts`), Item1 is mocked, and `/api/media` answers 501.
-  The login page shows the credentials. Set the variable to switch to your real backend.
-- **Backend URL:** `NEXT_PUBLIC_API_URL` in `.env.local` (baked in at build time, also a Docker build arg). The login
-  endpoint is expected at `POST /auth/login` returning `{ accessToken, refreshToken }`; token refresh at
-  `POST /users/token/refresh` (see `src/lib/server/backend.ts`).
-- **Item1 is a mock.** `src/lib/server/item1-mock.ts` is an in-memory backend behind `/api/item1`. Replace its calls with
-  `backendRequest(...)` from `src/lib/server/backend.ts` to go live.
-- **Add an API domain:** copy `src/api/item1`, add the Route Handlers in `src/app/api/<domain>`.
+- **Add an API domain:** copy `src/api/questions`, add the Route Handlers in `src/app/api/<domain>`.
 - **Add a page:** create `src/modules/<name>-page`, then a thin route in `src/app/[locale]/`.
 - **Add a locale:** add it to `LOCALES` in `src/i18n/routing.ts` and create `src/messages/<locale>/*.json`.
 - **Theme:** edit the `@theme inline` block in `src/styles/globals.css`.

@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum QuestionCategory {
+  FRONTEND
+  BACKEND
+  SYSTEM_DESIGN
+  CS_FUNDAMENTALS
+  BEHAVIORAL
+}
+
+enum Difficulty {
+  JUNIOR
+  MID
+  SENIOR
+}
+
+enum QuestionStatus {
+  DRAFT
+  PENDING_REVIEW
+  APPROVED
+  ARCHIVED
+}
+
+enum InterviewMode {
+  QUICK_15
+  FULL_45
+}
+
+enum InterviewStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum MessageRole {
+  AI
+  USER
+}
+
+/// Mirrors `auth.users` (same id). Kept in sync by the trigger in `prisma/sql/supabase-setup.sql`.
+model Profile {
+  id        String   @id @db.Uuid
+  email     String   @unique
+  fullName  String?
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+
+  resumes  Resume[]
+  sessions InterviewSession[]
+
+  @@map("profiles")
+}
+
+model Question {
+  id              String           @id @default(uuid()) @db.Uuid
+  title           String
+  /// SHA-256 of the normalised title: prevents duplicate inserts across ingestion runs.
+  contentHash     String           @unique
+  category        QuestionCategory
+  subCategory     String?
+  difficulty      Difficulty
+  contentMarkdown String
+  sampleAnswer    String?
+  trapPoints      String[]
+  tags            String[]
+  sourceUrl       String?
+  status          QuestionStatus   @default(APPROVED)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  sessions InterviewSession[]
+
+  @@index([category, difficulty, status])
+  @@map("questions")
+}
+
+model Resume {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  /// Object path inside the CV storage bucket.
+  fileUrl    String
+  rawText    String?
+  /// { techStack, projects, metrics, redFlags, roadmap }
+  parsedData Json?
+  createdAt  DateTime @default(now())
+
+  user     Profile            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions InterviewSession[]
+
+  @@index([userId])
+  @@map("resumes")
+}
+
+model InterviewSession {
+  id          String          @id @default(uuid()) @db.Uuid
+  userId      String          @db.Uuid
+  resumeId    String?         @db.Uuid
+  /// Set when the session was started from "Practice this Question".
+  questionId  String?         @db.Uuid
+  mode        InterviewMode
+  targetRole  String
+  targetLevel Difficulty
+  status      InterviewStatus @default(PENDING)
+  /// { scores, evidence, detailedRoadmap }
+  feedback    Json?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  user     Profile            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resume   Resume?            @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  question Question?          @relation(fields: [questionId], references: [id], onDelete: SetNull)
+  messages InterviewMessage[]
+
+  @@index([userId])
+  @@map("interview_sessions")
+}
+
+model InterviewMessage {
+  id        String      @id @default(uuid()) @db.Uuid
+  sessionId String      @db.Uuid
+  turnIndex Int
+  role      MessageRole
+  content   String
+  createdAt DateTime    @default(now())
+
+  session InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, turnIndex])
+  @@map("interview_messages")
+}

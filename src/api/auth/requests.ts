@@ -1,9 +1,15 @@
 import { requestInternal } from '../axios';
 import { AUTH_KEYS } from './keys';
-import type { ILoginBody, ILoginResponse } from './type';
+import type { ILoginBody, ILoginResponse, IRegisterBody, IRegisterResponse } from './type';
 
 export const loginRequest = async (body: ILoginBody): Promise<ILoginResponse> => {
   const { data } = await requestInternal.post<ILoginResponse>(AUTH_KEYS.LOGIN, body);
+
+  return data;
+};
+
+export const registerRequest = async (body: IRegisterBody): Promise<IRegisterResponse> => {
+  const { data } = await requestInternal.post<IRegisterResponse>(AUTH_KEYS.REGISTER, body);
 
   return data;
 };

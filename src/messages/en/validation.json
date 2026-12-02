@@ -1,5 +1,8 @@
 {
   "invalidEmail": "Invalid email",
-  "passwordRequired": "String must contain at least 1 character(s)",
-  "nameRequired": "Name is required"
+  "passwordRequired": "Password is required",
+  "nameRequired": "Name is required",
+  "passwordTooShort": "Password must be at least {min} characters",
+  "passwordMismatch": "Passwords do not match",
+  "required": "This field is required"
 }

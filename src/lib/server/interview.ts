@@ -1,0 +1,256 @@
+import 'server-only';
+
+import { feedbackSchema } from '@/api/interview/schema';
+import type { IInterviewFeedback, IInterviewSession, IInterviewSummary } from '@/api/interview/type';
+import { resumeAnalysisSchema } from '@/api/resume/schema';
+import { INTERVIEW_DURATION_MINUTES } from '@/constants/const';
+import { HttpStatus } from '@/enums/enum';
+import type { Prisma } from '@/generated/prisma/client';
+import { InterviewStatus, MessageRole } from '@/generated/prisma/enums';
+import { buildInterviewerPrompt, filterGroundedEvidence, getPhase, getScript } from '@/lib/server/interview-script';
+import { chatCompletion, chatCompletionJson, type ILlmMessage } from '@/lib/server/llm';
+import { prisma } from '@/lib/server/prisma';
+import { LANGUAGE_NAMES } from '@/lib/server/resume';
+
+const sessionInclude = {
+  messages: { orderBy: { turnIndex: 'asc' } },
+  question: true,
+  resume: { select: { parsedData: true } },
+} satisfies Prisma.InterviewSessionInclude;
+
+type SessionRecord = Prisma.InterviewSessionGetPayload<{ include: typeof sessionInclude }>;
+
+const overallScore = (feedback: IInterviewFeedback | null): number | null => {
+  if (!feedback) return null;
+
+  const scores = Object.values(feedback.scores).map(({ score }) => score);
+
+  return Math.round((scores.reduce((sum, score) => sum + score, 0) / scores.length) * 10) / 10;
+};
+
+const parseFeedback = (value: unknown): IInterviewFeedback | null => {
+  const parsed = feedbackSchema.safeParse(value);
+
+  return parsed.success ? parsed.data : null;
+};
+
+export const serializeSummary = (session: {
+  id: string;
+  mode: IInterviewSummary['mode'];
+  targetRole: string;
+  targetLevel: IInterviewSummary['targetLevel'];
+  status: IInterviewSummary['status'];
+  feedback: unknown;
+  createdAt: Date;
+  question?: { title: string } | null;
+}): IInterviewSummary => ({
+  id: session.id,
+  mode: session.mode,
+  targetRole: session.targetRole,
+  targetLevel: session.targetLevel,
+  status: session.status,
+  overallScore: overallScore(parseFeedback(session.feedback)),
+  questionTitle: session.question?.title ?? null,
+  createdAt: session.createdAt.toISOString(),
+});
+
+const timing = (session: SessionRecord) => {
+  const durationMinutes = INTERVIEW_DURATION_MINUTES[session.mode];
+  const startedAt = session.messages[0]?.createdAt ?? null;
+  const timeIsUp = startedAt ? Date.now() >= startedAt.getTime() + durationMinutes * 60_000 : false;
+
+  return { durationMinutes, startedAt, timeIsUp };
+};
+
+export const serializeSession = (session: SessionRecord): IInterviewSession => {
+  const script = getScript(session.mode, Boolean(session.questionId));
+  const { durationMinutes, startedAt } = timing(session);
+  const aiTurns = session.messages.filter((message) => message.role === MessageRole.AI).length;
+  const lastMessage = session.messages.at(-1);
+  // The interviewer has spoken its closing turn when the last message is theirs and the script is exhausted.
+  const isWrappedUp =
+    session.status === InterviewStatus.COMPLETED ||
+    (lastMessage?.role === MessageRole.AI && getPhase(script, aiTurns) === 'WRAP_UP');
+
+  return {
+    ...serializeSummary(session),
+    messages: session.messages.map(({ id, turnIndex, role, content, createdAt }) => ({
+      id,
+      turnIndex,
+      role,
+      content,
+      createdAt: createdAt.toISOString(),
+    })),
+    feedback: parseFeedback(session.feedback),
+    startedAt: startedAt?.toISOString() ?? null,
+    durationMinutes,
+    phase: getPhase(script, Math.max(aiTurns, 1)),
+    turn: Math.min(Math.max(aiTurns, 1), script.length),
+    totalTurns: script.length,
+    isWrappedUp,
+  };
+};
+
+/** Load a session the profile owns, or throw a 404 (never reveal that another user's session exists). */
+export const getOwnedSession = async (id: string, userId: string): Promise<SessionRecord> => {
+  const session = /^[0-9a-f-]{36}$/i.test(id)
+    ? await prisma.interviewSession.findFirst({ where: { id, userId }, include: sessionInclude })
+    : null;
+
+  if (!session) throw { status: HttpStatus.NOT_FOUND, message: 'Interview not found' };
+
+  return session;
+};
+
+const resumeContext = (session: SessionRecord): string | null => {
+  const parsed = resumeAnalysisSchema.safeParse(session.resume?.parsedData);
+
+  if (!parsed.success) return null;
+
+  const { summary, techStack, projects, metrics, redFlags } = parsed.data;
+
+  return JSON.stringify({ summary, techStack, projects, metrics, redFlags });
+};
+
+const questionContext = (session: SessionRecord): string | null =>
+  session.question
+    ? [
+        `Title: ${session.question.title}`,
+        `Prompt: ${session.question.contentMarkdown.slice(0, 1500)}`,
+        session.question.trapPoints.length ? `Traps to test: ${session.question.trapPoints.join('; ')}` : '',
+        session.question.sampleAnswer
+          ? `Expected answer (never reveal): ${session.question.sampleAnswer.slice(0, 2000)}`
+          : '',
+      ]
+        .filter(Boolean)
+        .join('\n')
+    : null;
+
+/**
+ * Advance the interview by one exchange: store the candidate's answer (when there is one) and generate the
+ * interviewer's next turn according to the script. With no messages yet, the interviewer opens the session.
+ */
+export const advanceInterview = async (session: SessionRecord, content: string | undefined, locale: string) => {
+  if (session.status === InterviewStatus.COMPLETED) {
+    throw { status: HttpStatus.CONFLICT, message: 'This interview is already completed' };
+  }
+
+  const hasStarted = session.messages.length > 0;
+
+  if (hasStarted && !content) throw { status: HttpStatus.BAD_REQUEST, message: 'An answer is required' };
+  if (serializeSession(session).isWrappedUp) {
+    throw { status: HttpStatus.CONFLICT, message: 'The interviewer already closed this interview' };
+  }
+
+  const script = getScript(session.mode, Boolean(session.questionId));
+  const { durationMinutes, timeIsUp } = timing(session);
+  const turn = session.messages.filter((message) => message.role === MessageRole.AI).length + 1;
+  const phase = getPhase(script, turn, timeIsUp);
+  const history: ILlmMessage[] = session.messages.map((message) => ({
+    role: message.role === MessageRole.AI ? 'assistant' : 'user',
+    content: message.content,
+  }));
+
+  if (hasStarted && content) history.push({ role: 'user', content });
+
+  const reply = await chatCompletion(
+    [
+      {
+        role: 'system',
+        content: buildInterviewerPrompt({
+          phase,
+          turn: Math.min(turn, script.length),
+          totalTurns: script.length,
+          durationMinutes,
+          targetRole: session.targetRole,
+          targetLevel: session.targetLevel,
+          language: LANGUAGE_NAMES[locale] ?? 'English',
+          resumeContext: resumeContext(session),
+          questionContext: questionContext(session),
+        }),
+      },
+      ...(history.length
+        ? history
+        : [{ role: 'user' as const, content: 'The candidate has joined. Begin the interview.' }]),
+    ],
+    { temperature: 0.6 }
+  );
+
+  // Only persist once the LLM answered, so a failed turn can simply be retried.
+  const nextIndex = (session.messages.at(-1)?.turnIndex ?? -1) + 1;
+  const rows = [
+    ...(hasStarted && content
+      ? [{ sessionId: session.id, turnIndex: nextIndex, role: MessageRole.USER, content }]
+      : []),
+    {
+      sessionId: session.id,
+      turnIndex: hasStarted && content ? nextIndex + 1 : nextIndex,
+      role: MessageRole.AI,
+      content: reply,
+    },
+  ];
+
+  await prisma.$transaction([
+    prisma.interviewMessage.createMany({ data: rows }),
+    prisma.interviewSession.update({ where: { id: session.id }, data: { status: InterviewStatus.IN_PROGRESS } }),
+  ]);
+
+  return getOwnedSession(session.id, session.userId);
+};
+
+const FEEDBACK_PROMPT = `You are the Staff Engineer who just ran this mock interview. Write the rubric feedback.
+Answer with JSON only:
+{
+  "summary": "3-4 sentences: overall level shown, hire signal, the single most important thing to fix",
+  "scores": {
+    "accuracy": {"score": 0-10, "comment": "technical correctness of what was said"},
+    "depth": {"score": 0-10, "comment": "trade-offs, failure scenarios, reasoning beyond the surface"},
+    "star": {"score": 0-10, "comment": "structure of the stories: Situation, Task, Action, Result"},
+    "communication": {"score": 0-10, "comment": "clarity, concision, answering the question asked"}
+  },
+  "evidence": [{"dimension": "accuracy|depth|star|communication", "verdict": "strength|weakness", "quote": "", "comment": ""}],
+  "detailedRoadmap": [{"title": "", "actions": ["concrete action", ...]}]
+}
+Rules:
+- Be honest and calibrated to the target level: short, vague or missing answers score low.
+- "evidence": 4 to 8 items. Each "quote" MUST be copied word for word from a CANDIDATE message (a short excerpt, at most 30 words). Never quote the interviewer and never paraphrase.
+- "detailedRoadmap": 3 to 5 steps to improve before a real interview, ordered by impact.`;
+
+/** Generate the rubric feedback from the transcript and complete the session. Idempotent once completed. */
+export const finishInterview = async (session: SessionRecord, locale: string) => {
+  if (session.status === InterviewStatus.COMPLETED) return session;
+
+  const answers = session.messages
+    .filter((message) => message.role === MessageRole.USER)
+    .map((message) => message.content);
+  let feedback: IInterviewFeedback | null = null;
+
+  // Nothing to assess when the candidate never answered: complete without feedback.
+  if (answers.length) {
+    const transcript = session.messages
+      .map((message) => `${message.role === MessageRole.AI ? 'INTERVIEWER' : 'CANDIDATE'}: ${message.content}`)
+      .join('\n\n');
+    const generated = await chatCompletionJson(
+      [
+        { role: 'system', content: FEEDBACK_PROMPT },
+        {
+          role: 'user',
+          content: `Target: ${session.targetLevel} ${session.targetRole}. Write comments in ${LANGUAGE_NAMES[locale] ?? 'English'}; keep quotes in their original language.\n\nTranscript:\n${transcript}`,
+        },
+      ],
+      feedbackSchema,
+      { temperature: 0.2 }
+    );
+
+    feedback = { ...generated, evidence: filterGroundedEvidence(generated.evidence, answers) };
+  }
+
+  await prisma.interviewSession.update({
+    where: { id: session.id },
+    data: { status: InterviewStatus.COMPLETED, feedback: feedback ?? undefined },
+  });
+
+  return getOwnedSession(session.id, session.userId);
+};
+
+export { sessionInclude };

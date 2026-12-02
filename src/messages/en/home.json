@@ -1,3 +1,27 @@
 {
-  "title": "Home"
+  "title": "Home",
+  "greeting": "Hi {name}, ready to practice?",
+  "subtitle": "Follow these steps to prepare for your next technical interview.",
+  "steps": {
+    "questions": {
+      "title": "1. Study the question bank",
+      "description": "Browse curated questions with the traps to avoid and how to answer.",
+      "cta": "Browse questions"
+    },
+    "cv": {
+      "title": "2. Upload your CV",
+      "description": "Get your tech stack, likely challenges and a 3-pillar prep roadmap.",
+      "cta": "Upload CV"
+    },
+    "interview": {
+      "title": "3. Take a mock interview",
+      "description": "15 or 45 minutes with an AI Tech Lead, by voice or text, with scored feedback.",
+      "cta": "Start interview"
+    }
+  },
+  "history": "Your interviews",
+  "historyEmpty": "No interviews yet. Start your first one above.",
+  "score": "{score}/10",
+  "view": "Open",
+  "practiceOf": "Practice: {title}"
 }

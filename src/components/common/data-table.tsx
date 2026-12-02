@@ -6,6 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { DataTablePagination } from './data-table-pagination';
 import type { IPageInfo } from '@/types/type';
 import { cn } from '@/lib/utils';
+import { useTranslations } from '@/hooks/use-translations';
 import { transformMetaToPaginationState } from '@/utils/pagination';
 
 interface DataTableProps<TData, TValue> {
@@ -23,6 +24,7 @@ export function DataTable<TData, TValue>({
   listMeta,
   containerClassName,
 }: DataTableProps<TData, TValue>) {
+  const { t } = useTranslations('common');
   const table = useReactTable({
     pageCount: listMeta?.total_pages || 0,
     data,
@@ -70,7 +72,7 @@ export function DataTable<TData, TValue>({
           ) : (
             <TableRow>
               <TableCell colSpan={columns.length} className='h-24 text-center'>
-                No results.
+                {t('noResults')}
               </TableCell>
             </TableRow>
           )}

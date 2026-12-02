@@ -1,0 +1,116 @@
+{
+  "mode": {
+    "QUICK_15": "Nhanh (15 phút)",
+    "FULL_45": "Chuyên sâu (45 phút)"
+  },
+  "modeHint": {
+    "QUICK_15": "Giới thiệu, đào sâu một dự án và một tình huống thiết kế.",
+    "FULL_45": "Thêm câu hỏi thiết kế nâng cao, dự án thứ hai và câu hỏi hành vi."
+  },
+  "status": {
+    "PENDING": "Chưa bắt đầu",
+    "IN_PROGRESS": "Đang diễn ra",
+    "COMPLETED": "Đã hoàn thành"
+  },
+  "setup": {
+    "title": "Chuẩn bị buổi phỏng vấn thử",
+    "subtitle": "Ba bước ngắn. CV là tùy chọn nhưng giúp buổi phỏng vấn xoay quanh chính dự án của bạn.",
+    "practiceBanner": "Bạn đang luyện một câu hỏi:",
+    "practiceHint": "Người phỏng vấn sẽ hỏi câu này và đào sâu câu trả lời của bạn.",
+    "step1": "Tải CV lên",
+    "step1Hint": "Chỉ nhận PDF, tối đa {size} MB. CV được đọc trên máy chủ của chúng tôi và không chia sẻ cho ai.",
+    "dropzone": "Bấm để chọn tệp PDF hoặc kéo thả vào đây",
+    "analyzing": "Đang đọc CV và xây dựng lộ trình... có thể mất đến một phút.",
+    "replace": "Tải CV khác",
+    "usingCv": "Đang dùng {fileName}",
+    "skipCv": "Tiếp tục không cần CV",
+    "step2": "Phân tích CV và lộ trình ôn tập",
+    "step2Empty": "Tải CV lên để xem tech stack, những điểm người phỏng vấn sẽ chất vấn và lộ trình 3 trụ cột.",
+    "summary": "Hồ sơ",
+    "techStack": "Tech stack phát hiện được",
+    "projects": "Dự án",
+    "metrics": "Số liệu bạn nêu",
+    "redFlags": "Điểm người phỏng vấn sẽ chất vấn",
+    "none": "Không tìm thấy.",
+    "roadmap": "Lộ trình ôn tập 3 trụ cột",
+    "pillar": {
+      "projectDeepDive": "Đào sâu dự án",
+      "systemDesign": "Thiết kế hệ thống & kiến trúc",
+      "behavioralStar": "Hành vi (STAR)"
+    },
+    "likelyQuestions": "Câu hỏi có thể gặp",
+    "step3": "Chọn buổi phỏng vấn",
+    "targetRole": "Vị trí ứng tuyển",
+    "targetRolePlaceholder": "vd. Frontend Engineer",
+    "targetLevel": "Cấp độ",
+    "modeLabel": "Thời lượng",
+    "start": "Bắt đầu phỏng vấn",
+    "starting": "Đang bắt đầu...",
+    "errors": {
+      "invalid_type": "Vui lòng chọn tệp PDF.",
+      "file_too_large": "Tệp lớn hơn {size} MB.",
+      "empty_pdf": "Không tìm thấy văn bản trong PDF này. Không hỗ trợ ảnh scan: hãy xuất CV dạng PDF văn bản.",
+      "unreadable_pdf": "Tệp này không phải PDF đọc được.",
+      "upload_failed": "Tải lên thất bại. Vui lòng thử lại.",
+      "generic": "Không thể phân tích CV. Vui lòng thử lại.",
+      "start": "Không thể bắt đầu phỏng vấn. Vui lòng thử lại.",
+      "roleRequired": "Hãy cho biết vị trí bạn đang chuẩn bị."
+    }
+  },
+  "phase": {
+    "INTRO": "Giới thiệu",
+    "DEEP_DIVE": "Đào sâu dự án",
+    "SYSTEM_DESIGN": "Thiết kế hệ thống",
+    "BEHAVIORAL": "Hành vi",
+    "QUESTION": "Câu hỏi luyện tập",
+    "FOLLOW_UP": "Câu hỏi đào sâu",
+    "WRAP_UP": "Kết thúc"
+  },
+  "room": {
+    "interviewer": "Người phỏng vấn AI",
+    "you": "Bạn",
+    "thinking": "Người phỏng vấn đang suy nghĩ...",
+    "turn": "Câu {turn} / {total}",
+    "timeLeft": "Thời gian còn lại",
+    "readyTitle": "Sẵn sàng khi bạn muốn",
+    "readyHint": "Đồng hồ {minutes} phút bắt đầu khi người phỏng vấn chào bạn. Bạn có thể trả lời bằng giọng nói hoặc gõ chữ.",
+    "begin": "Bắt đầu phỏng vấn",
+    "connecting": "Đang kết nối...",
+    "answerPlaceholder": "Gõ câu trả lời hoặc dùng micro...",
+    "answerLabel": "Câu trả lời của bạn",
+    "send": "Gửi câu trả lời",
+    "startMic": "Bắt đầu nói",
+    "stopMic": "Tắt micro",
+    "listening": "Đang nghe...",
+    "voiceHint": "Mẹo: bấm micro để trả lời bằng giọng nói. Nhấn Ctrl+Enter để gửi.",
+    "voiceUnsupported": "Trình duyệt này không hỗ trợ nhập giọng nói, hãy gõ câu trả lời. Nhấn Ctrl+Enter để gửi.",
+    "micError": "Không dùng được micro. Hãy kiểm tra quyền của trình duyệt hoặc gõ câu trả lời.",
+    "muteVoice": "Tắt giọng người phỏng vấn",
+    "unmuteVoice": "Bật giọng người phỏng vấn",
+    "end": "Kết thúc phỏng vấn",
+    "generatingFeedback": "Buổi phỏng vấn đã xong. Đang chuẩn bị đánh giá...",
+    "feedbackError": "Không thể tạo đánh giá.",
+    "retryFeedback": "Thử lại",
+    "sendError": "Người phỏng vấn chưa trả lời được. Vui lòng gửi lại.",
+    "loadError": "Không tìm thấy buổi phỏng vấn này.",
+    "newInterview": "Phỏng vấn mới"
+  },
+  "feedback": {
+    "overall": "Tổng thể, thang 10",
+    "outOfTen": "{score}/10",
+    "dimension": {
+      "accuracy": "Độ chính xác",
+      "depth": "Chiều sâu",
+      "star": "Cấu trúc STAR",
+      "communication": "Giao tiếp"
+    },
+    "verdict": {
+      "strength": "Điểm mạnh",
+      "weakness": "Cần cải thiện"
+    },
+    "evidence": "Những gì bạn đã nói",
+    "roadmap": "Cần luyện tiếp",
+    "transcript": "Toàn bộ nội dung",
+    "none": "Buổi phỏng vấn kết thúc trước khi bạn trả lời nên chưa có đánh giá."
+  }
+}

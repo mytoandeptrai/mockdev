@@ -1,0 +1,138 @@
+'use client';
+
+import { Loader, Mic, Target } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import { useState } from 'react';
+
+import { INTERVIEW_MODES, type InterviewMode, useCreateInterviewMutation } from '@/api/interview';
+import { DIFFICULTIES, type Difficulty, useQuestionQuery } from '@/api/questions';
+import { useLatestResumeQuery } from '@/api/resume';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { buildRoute, ROUTES } from '@/constants/routes';
+import { useTranslations } from '@/hooks';
+import { useRouter } from '@/i18n/navigation';
+import { cn } from '@/lib/utils';
+import { CvUpload } from './components/cv-upload';
+import { ResumeAnalysis } from './components/resume-analysis';
+import { StepCard } from './components/step-card';
+
+export default function InterviewSetupPage() {
+  const { t } = useTranslations('interview');
+  const { t: tQuestions } = useTranslations('questions.difficulty');
+  const router = useRouter();
+  const questionId = useSearchParams().get('questionId');
+  const { data: question } = useQuestionQuery(questionId);
+  const { data: resume } = useLatestResumeQuery();
+  const { mutate: createInterview, isPending } = useCreateInterviewMutation();
+  const [targetRole, setTargetRole] = useState('');
+  const [targetLevel, setTargetLevel] = useState<Difficulty>('MID');
+  const [mode, setMode] = useState<InterviewMode>('QUICK_15');
+  const [error, setError] = useState<string | null>(null);
+
+  const start = () => {
+    if (targetRole.trim().length < 2) return setError(t('setup.errors.roleRequired'));
+
+    setError(null);
+    createInterview(
+      { mode, targetRole: targetRole.trim(), targetLevel, resumeId: resume?.id, questionId: question?.id },
+      {
+        onSuccess: (session) => router.push(buildRoute(ROUTES.INTERVIEW_SESSION, { sessionId: session.id })),
+        onError: () => setError(t('setup.errors.start')),
+      }
+    );
+  };
+
+  return (
+    <>
+      <div className='space-y-1'>
+        <h1 className='text-2xl font-bold'>{t('setup.title')}</h1>
+        <p className='text-muted-foreground text-sm'>{t('setup.subtitle')}</p>
+      </div>
+
+      {question ? (
+        <div className='border-primary/30 bg-primary/5 flex items-start gap-3 rounded-xl border p-4'>
+          <Target className='text-primary mt-0.5 size-5 shrink-0' aria-hidden />
+          <div className='text-sm'>
+            <p className='text-muted-foreground'>{t('setup.practiceBanner')}</p>
+            <p className='font-semibold'>{question.title}</p>
+            <p className='text-muted-foreground mt-1'>{t('setup.practiceHint')}</p>
+          </div>
+        </div>
+      ) : null}
+
+      <StepCard step={1} title={t('setup.step1')}>
+        <CvUpload resume={resume} />
+      </StepCard>
+
+      <StepCard step={2} title={t('setup.step2')}>
+        {resume?.parsedData ? (
+          <ResumeAnalysis analysis={resume.parsedData} />
+        ) : (
+          <p className='text-muted-foreground text-sm'>{t('setup.step2Empty')}</p>
+        )}
+      </StepCard>
+
+      <StepCard step={3} title={t('setup.step3')}>
+        <div className='grid gap-5 md:grid-cols-2'>
+          <div className='grid gap-2'>
+            <Label htmlFor='target-role'>{t('setup.targetRole')}</Label>
+            <Input
+              id='target-role'
+              value={targetRole}
+              onChange={(event) => setTargetRole(event.target.value)}
+              placeholder={t('setup.targetRolePlaceholder')}
+              maxLength={80}
+            />
+          </div>
+          <div className='grid gap-2'>
+            <Label htmlFor='target-level'>{t('setup.targetLevel')}</Label>
+            <Select value={targetLevel} onValueChange={(value) => setTargetLevel(value as Difficulty)}>
+              <SelectTrigger id='target-level' className='w-full'>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {DIFFICULTIES.map((level) => (
+                  <SelectItem key={level} value={level}>
+                    {tQuestions(level)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <fieldset className='grid gap-2 md:col-span-2'>
+            <legend className='mb-2 text-sm font-medium'>{t('setup.modeLabel')}</legend>
+            <div className='grid gap-3 sm:grid-cols-2'>
+              {INTERVIEW_MODES.map((option) => (
+                <button
+                  key={option}
+                  type='button'
+                  aria-pressed={mode === option}
+                  onClick={() => setMode(option)}
+                  className={cn(
+                    'rounded-lg border-2 p-4 text-left transition-colors',
+                    mode === option ? 'border-primary bg-primary/5' : 'hover:border-primary/40'
+                  )}
+                >
+                  <p className='font-semibold'>{t(`mode.${option}`)}</p>
+                  <p className='text-muted-foreground mt-1 text-sm'>{t(`modeHint.${option}`)}</p>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+        {error ? (
+          <p role='alert' className='text-destructive mt-4 text-sm'>
+            {error}
+          </p>
+        ) : null}
+        <Button size='lg' className='mt-6 w-full sm:w-auto' onClick={start} disabled={isPending}>
+          {isPending ? <Loader className='size-4 animate-spin' /> : <Mic className='size-4' />}
+          {isPending ? t('setup.starting') : t('setup.start')}
+        </Button>
+      </StepCard>
+    </>
+  );
+}

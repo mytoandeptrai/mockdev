@@ -7,6 +7,8 @@ describe('sitemap', () => {
     expect(entries.map((entry) => entry.url)).toEqual([
       'http://localhost:3000/login',
       'http://localhost:3000/vi/login',
+      'http://localhost:3000/register',
+      'http://localhost:3000/vi/register',
     ]);
     expect(entries[0].alternates?.languages).toMatchObject({ vi: 'http://localhost:3000/vi/login' });
   });

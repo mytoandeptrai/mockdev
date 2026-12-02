@@ -1,0 +1,116 @@
+{
+  "mode": {
+    "QUICK_15": "Quick (15 min)",
+    "FULL_45": "Full deep-dive (45 min)"
+  },
+  "modeHint": {
+    "QUICK_15": "Intro, one project deep-dive and a design scenario.",
+    "FULL_45": "Adds design follow-ups, a second project and behavioral questions."
+  },
+  "status": {
+    "PENDING": "Not started",
+    "IN_PROGRESS": "In progress",
+    "COMPLETED": "Completed"
+  },
+  "setup": {
+    "title": "Set up your mock interview",
+    "subtitle": "Three short steps. Your CV is optional but makes the interview about your own projects.",
+    "practiceBanner": "You are practicing one question:",
+    "practiceHint": "The interviewer will ask this question and probe your answer.",
+    "step1": "Upload your CV",
+    "step1Hint": "PDF only, up to {size} MB. We read it on our server and never share it.",
+    "dropzone": "Click to choose a PDF, or drop it here",
+    "analyzing": "Reading your CV and building your roadmap... this can take up to a minute.",
+    "replace": "Upload a different CV",
+    "usingCv": "Using {fileName}",
+    "skipCv": "Continue without a CV",
+    "step2": "Your CV analysis and prep roadmap",
+    "step2Empty": "Upload a CV to see your tech stack, the claims an interviewer will challenge, and a 3-pillar roadmap.",
+    "summary": "Profile",
+    "techStack": "Detected tech stack",
+    "projects": "Projects",
+    "metrics": "Metrics you claim",
+    "redFlags": "What an interviewer will challenge",
+    "none": "Nothing found.",
+    "roadmap": "Your 3-pillar prep roadmap",
+    "pillar": {
+      "projectDeepDive": "Project deep-dive",
+      "systemDesign": "System design & architecture",
+      "behavioralStar": "Behavioral (STAR)"
+    },
+    "likelyQuestions": "Likely questions",
+    "step3": "Choose the interview",
+    "targetRole": "Target role",
+    "targetRolePlaceholder": "e.g. Frontend Engineer",
+    "targetLevel": "Target level",
+    "modeLabel": "Length",
+    "start": "Start interview",
+    "starting": "Starting...",
+    "errors": {
+      "invalid_type": "Please choose a PDF file.",
+      "file_too_large": "This file is larger than {size} MB.",
+      "empty_pdf": "We could not find any text in this PDF. Scanned images are not supported: export your CV as a text PDF.",
+      "unreadable_pdf": "This file is not a readable PDF.",
+      "upload_failed": "The upload failed. Please try again.",
+      "generic": "We could not analyse your CV. Please try again.",
+      "start": "We could not start the interview. Please try again.",
+      "roleRequired": "Tell us which role you are preparing for."
+    }
+  },
+  "phase": {
+    "INTRO": "Introduction",
+    "DEEP_DIVE": "Project deep-dive",
+    "SYSTEM_DESIGN": "System design",
+    "BEHAVIORAL": "Behavioral",
+    "QUESTION": "Practice question",
+    "FOLLOW_UP": "Follow-up",
+    "WRAP_UP": "Wrap-up"
+  },
+  "room": {
+    "interviewer": "AI interviewer",
+    "you": "You",
+    "thinking": "The interviewer is thinking...",
+    "turn": "Question {turn} of {total}",
+    "timeLeft": "Time left",
+    "readyTitle": "Ready when you are",
+    "readyHint": "The {minutes}-minute timer starts when the interviewer greets you. You can answer by voice or by typing.",
+    "begin": "Begin interview",
+    "connecting": "Connecting...",
+    "answerPlaceholder": "Type your answer, or use the microphone...",
+    "answerLabel": "Your answer",
+    "send": "Send answer",
+    "startMic": "Start speaking",
+    "stopMic": "Stop microphone",
+    "listening": "Listening...",
+    "voiceHint": "Tip: click the microphone to answer by voice. Press Ctrl+Enter to send.",
+    "voiceUnsupported": "Voice input is not available in this browser, so type your answer. Press Ctrl+Enter to send.",
+    "micError": "The microphone could not be used. Check the browser permission, or type your answer.",
+    "muteVoice": "Mute interviewer voice",
+    "unmuteVoice": "Turn on interviewer voice",
+    "end": "End interview",
+    "generatingFeedback": "Interview finished. Preparing your feedback...",
+    "feedbackError": "We could not generate your feedback.",
+    "retryFeedback": "Try again",
+    "sendError": "The interviewer could not answer. Please send again.",
+    "loadError": "This interview could not be found.",
+    "newInterview": "New interview"
+  },
+  "feedback": {
+    "overall": "Overall, out of 10",
+    "outOfTen": "{score}/10",
+    "dimension": {
+      "accuracy": "Accuracy",
+      "depth": "Depth",
+      "star": "STAR structure",
+      "communication": "Communication"
+    },
+    "verdict": {
+      "strength": "Strength",
+      "weakness": "To improve"
+    },
+    "evidence": "What you said",
+    "roadmap": "What to work on next",
+    "transcript": "Full transcript",
+    "none": "This interview ended before you answered, so there is no feedback."
+  }
+}

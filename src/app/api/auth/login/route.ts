@@ -1,18 +1,14 @@
 import type { NextRequest } from 'next/server';
 
-import { AUTH_KEYS } from '@/api/auth/keys';
 import { createLoginSchema } from '@/api/auth/schema';
-import type { ILoginResponse } from '@/api/auth/type';
-import { request } from '@/api/axios';
-import { isDemoMode } from '@/constants/env';
+import { AUTH_ERROR_CODES, type ILoginResponse } from '@/api/auth/type';
 import { HttpStatus } from '@/enums/enum';
-import { demoLogin } from '@/lib/server/demo-auth';
-import { parseTokenPair, setAuthCookies } from '@/lib/server/backend';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { createApiErrorResponse } from '@/utils/api-error';
 
 const loginSchema = createLoginSchema({ invalidEmail: 'Invalid email', passwordRequired: 'Password is required' });
 
-/** Browser -> /api/auth/login -> backend /auth/login. The tokens never reach the browser: they become httpOnly cookies. */
+/** Browser -> /api/auth/login -> Supabase Auth. The session never reaches the browser: it becomes httpOnly cookies. */
 export async function POST(req: NextRequest) {
   const parsed = loginSchema.safeParse(await req.json().catch(() => null));
 
@@ -21,18 +17,17 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { data } = isDemoMode ? demoLogin(parsed.data) : await request.post(AUTH_KEYS.LOGIN, parsed.data);
-    const tokens = parseTokenPair(data);
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase.auth.signInWithPassword(parsed.data);
 
-    // Never answer "authenticated" without tokens: the cookies would be empty and the guard would bounce the user.
-    if (!tokens) {
+    if (error) {
+      const unconfirmed = error.code === AUTH_ERROR_CODES.EMAIL_NOT_CONFIRMED;
+
       return Response.json(
-        { message: 'Login response has no accessToken/refreshToken' },
-        { status: HttpStatus.BAD_GATEWAY }
+        { message: error.message, code: error.code },
+        { status: unconfirmed ? HttpStatus.FORBIDDEN : HttpStatus.UNAUTHORIZED }
       );
     }
-
-    await setAuthCookies(tokens);
 
     return Response.json({ authenticated: true } satisfies ILoginResponse);
   } catch (error) {

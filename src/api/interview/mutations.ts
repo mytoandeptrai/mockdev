@@ -1,0 +1,43 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+
+import type { IApiError } from '@/types/type';
+import { interviewQueryKeys } from './keys';
+import { createInterviewRequest, finishInterviewRequest, sendInterviewMessageRequest } from './requests';
+import type { ICreateInterviewBody, IInterviewSession } from './type';
+
+/** Every mutation answers with the whole session: write it straight into the cache. */
+const useStoreSession = () => {
+  const queryClient = useQueryClient();
+
+  return (session: IInterviewSession) => {
+    queryClient.setQueryData(interviewQueryKeys.detail(session.id), session);
+    queryClient.invalidateQueries({ queryKey: interviewQueryKeys.list() });
+  };
+};
+
+export const useCreateInterviewMutation = () => {
+  const store = useStoreSession();
+
+  return useMutation<IInterviewSession, IApiError, ICreateInterviewBody>({
+    mutationFn: createInterviewRequest,
+    onSuccess: store,
+  });
+};
+
+export const useSendInterviewMessageMutation = () => {
+  const store = useStoreSession();
+
+  return useMutation<IInterviewSession, IApiError, { id: string; content?: string; locale: string }>({
+    mutationFn: sendInterviewMessageRequest,
+    onSuccess: store,
+  });
+};
+
+export const useFinishInterviewMutation = () => {
+  const store = useStoreSession();
+
+  return useMutation<IInterviewSession, IApiError, { id: string; locale: string }>({
+    mutationFn: finishInterviewRequest,
+    onSuccess: store,
+  });
+};

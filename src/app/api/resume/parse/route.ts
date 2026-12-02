@@ -1,0 +1,58 @@
+import type { NextRequest } from 'next/server';
+
+import { CV_MAX_SIZE_BYTES, CV_MIME_TYPE } from '@/constants/const';
+import { env } from '@/constants/env';
+import { HttpStatus } from '@/enums/enum';
+import { requireProfile } from '@/lib/server/auth';
+import { prisma } from '@/lib/server/prisma';
+import { analyzeResume, extractPdfText, serializeResume } from '@/lib/server/resume';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createApiErrorResponse } from '@/utils/api-error';
+
+/** PDF parsing plus one LLM call. */
+export const maxDuration = 300;
+
+const badRequest = (message: string, code: string) =>
+  Response.json({ message, code }, { status: HttpStatus.BAD_REQUEST });
+
+/**
+ * Upload a CV: store the PDF in the private bucket (under the user's own folder, enforced by storage policies),
+ * extract its text server-side, then let the LLM produce the structured analysis and the prep roadmap.
+ */
+export async function POST(req: NextRequest) {
+  try {
+    const profile = await requireProfile();
+    const form = await req.formData().catch(() => null);
+    const file = form?.get('file');
+    const locale = String(form?.get('locale') ?? 'en');
+
+    if (!(file instanceof File)) return badRequest('A PDF file is required', 'file_required');
+    if (file.type !== CV_MIME_TYPE) return badRequest('Only PDF files are accepted', 'invalid_type');
+    if (file.size > CV_MAX_SIZE_BYTES) return badRequest('The file is too large', 'file_too_large');
+
+    const buffer = await file.arrayBuffer();
+    // Parse first: an unreadable file is rejected before anything is stored.
+    const rawText = await extractPdfText(buffer.slice(0));
+
+    const safeName = file.name.replace(/[^\w.-]+/g, '_').slice(-80) || 'cv.pdf';
+    const path = `${profile.id}/${crypto.randomUUID()}-${safeName}`;
+    const supabase = await createSupabaseServerClient();
+    const { error: uploadError } = await supabase.storage
+      .from(env.SUPABASE_STORAGE_BUCKET_CV)
+      .upload(path, buffer, { contentType: CV_MIME_TYPE, upsert: false });
+
+    if (uploadError) {
+      return Response.json(
+        { message: `Upload failed: ${uploadError.message}`, code: 'upload_failed' },
+        { status: HttpStatus.BAD_GATEWAY }
+      );
+    }
+
+    const parsedData = await analyzeResume(rawText, locale);
+    const resume = await prisma.resume.create({ data: { userId: profile.id, fileUrl: path, rawText, parsedData } });
+
+    return Response.json(serializeResume(resume), { status: HttpStatus.CREATED });
+  } catch (error) {
+    return createApiErrorResponse(error, 'Failed to analyse the resume');
+  }
+}

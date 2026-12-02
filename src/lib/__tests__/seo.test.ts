@@ -33,7 +33,7 @@ describe('seo helpers', () => {
   });
 
   it('builds schema.org payloads', () => {
-    expect(webSiteJsonLd({ locale: 'vi', name: 'Jacob', description: 'd' })).toMatchObject({
+    expect(webSiteJsonLd({ locale: 'vi', name: 'MockDev', description: 'd' })).toMatchObject({
       '@type': 'WebSite',
       url: 'http://localhost:3000/vi',
       inLanguage: 'vi',

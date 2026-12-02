@@ -4,7 +4,7 @@ import { ROUTES } from '@/constants/routes';
 import { useTranslationsServer } from '@/hooks/use-translations-server';
 import { toLocale } from '@/i18n/routing';
 import { buildMetadata } from '@/lib/seo';
-import LoginPage from '@/modules/login-page';
+import LoginPage from '@/modules/auth/login-page';
 import type { PageProps } from '@/types/type';
 
 export async function generateMetadata({ params }: Pick<PageProps<{ locale: string }>, 'params'>): Promise<Metadata> {

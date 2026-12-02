@@ -7,8 +7,8 @@ export { isProductionEnv };
 /** Locale-independent site facts. Localised copy lives in `src/messages/<locale>/common.json`. */
 export const siteConfig = {
   appUrl: env.APP_URL,
-  name: 'Jacob',
-  shortName: 'Jacob',
-  description: 'Jacob Template',
+  name: 'MockDev',
+  shortName: 'MockDev',
+  description: 'AI technical interview practice',
   ogImage: `${env.APP_URL}/og-image.jpg`,
 };

@@ -38,11 +38,22 @@
   },
   "confirm": "Confirm",
   "seo": {
-    "siteName": "Jacob",
-    "defaultTitle": "Jacob CMS",
-    "description": "Jacob Template: a Next.js content management system with typed i18n and a secure BFF.",
+    "siteName": "MockDev",
+    "defaultTitle": "MockDev - AI technical interview practice",
+    "description": "Practice technical interviews with an AI Tech Lead: question bank, CV-based roadmap, timed mock interviews and scored feedback.",
     "login": "Sign in",
-    "item1": "Item management",
-    "react19": "React 19 hooks"
-  }
+    "register": "Create account",
+    "home": "Dashboard",
+    "questions": "Question bank",
+    "interviewSetup": "Set up a mock interview",
+    "interviewRoom": "Mock interview",
+    "adminQuestions": "Manage questions"
+  },
+  "loading": "Loading...",
+  "noResults": "No results.",
+  "save": "Save",
+  "search": "Search",
+  "all": "All",
+  "back": "Back",
+  "retry": "Try again"
 }

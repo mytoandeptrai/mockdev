@@ -1,14 +1,15 @@
 import createMiddleware from 'next-intl/middleware';
 import { type NextRequest, NextResponse } from 'next/server';
 
-import { COOKIE_KEYS } from '@/constants/const';
-import { PUBLIC_ROUTES, ROUTES } from '@/constants/routes';
+import { ADMIN_ROUTE_PREFIX, PUBLIC_ROUTES, ROUTES } from '@/constants/routes';
+import { getProxyUser } from '@/lib/supabase/proxy';
 import { DEFAULT_LOCALE, LOCALES, routing } from './i18n/routing';
 
 // Next.js 16 renamed `middleware.ts` to `proxy.ts`. next-intl negotiates the locale and handles redirects here.
 const intlProxy = createMiddleware(routing);
 
 const LOCALE_PREFIX = new RegExp(`^/(${LOCALES.join('|')})(?=/|$)`);
+const ADMIN_ROLE = 'ADMIN';
 
 const splitLocale = (pathname: string) => {
   const locale = pathname.match(LOCALE_PREFIX)?.[1] ?? DEFAULT_LOCALE;
@@ -23,18 +24,30 @@ const withLocale = (locale: string, path: string) => {
   return path === '/' ? `/${locale}` : `/${locale}${path}`;
 };
 
-/** Session guard: the BFF stores the tokens in httpOnly cookies, so the server can decide before rendering. */
-export default function proxy(req: NextRequest) {
+/**
+ * Session and role guard. The Supabase session lives in httpOnly cookies, so the server decides before rendering:
+ * anonymous visitors go to the login page, and `/admin/*` needs the `ADMIN` role (checked again by the pages
+ * and Route Handlers against the database).
+ */
+export default async function proxy(req: NextRequest) {
   const { locale, path } = splitLocale(req.nextUrl.pathname);
-  const hasSession = Boolean(
-    req.cookies.get(COOKIE_KEYS.ACCESS_TOKEN)?.value || req.cookies.get(COOKIE_KEYS.REFRESH_TOKEN)?.value
-  );
+  const cookiesToSet: Parameters<typeof getProxyUser>[1] = [];
+  const user = await getProxyUser(req, cookiesToSet);
   const isPublic = PUBLIC_ROUTES.includes(path);
+  const isAdminRoute = path === ADMIN_ROUTE_PREFIX || path.startsWith(`${ADMIN_ROUTE_PREFIX}/`);
+  const redirectTo = (route: string) => NextResponse.redirect(new URL(withLocale(locale, route), req.url));
 
-  if (!hasSession && !isPublic) return NextResponse.redirect(new URL(withLocale(locale, ROUTES.LOGIN), req.url));
-  if (hasSession && isPublic) return NextResponse.redirect(new URL(withLocale(locale, ROUTES.HOME), req.url));
+  let response: NextResponse;
 
-  return intlProxy(req);
+  if (!user && !isPublic) response = redirectTo(ROUTES.LOGIN);
+  else if (user && isPublic) response = redirectTo(ROUTES.HOME);
+  else if (user && isAdminRoute && user.role !== ADMIN_ROLE) response = redirectTo(ROUTES.HOME);
+  else response = intlProxy(req);
+
+  // Keep a session that was refreshed while validating it.
+  for (const { name, value, options } of cookiesToSet) response.cookies.set(name, value, options);
+
+  return response;
 }
 
 export const config = {
