@@ -31,6 +31,8 @@ const callProvider = async (
 ): Promise<string> => {
   const response = await fetch(`${provider.baseUrl}/chat/completions`, {
     method: 'POST',
+    // A redirect would carry the request (and its key) to a host nobody validated.
+    redirect: 'error',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${provider.apiKey}`,
