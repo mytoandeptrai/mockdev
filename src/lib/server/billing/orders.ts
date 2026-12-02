@@ -84,8 +84,13 @@ export const parseAmount = (value: unknown): number | null => {
 export const settleOrder = async (orderCode: number, paid: number | null, reference: string, force = false) => {
   if (paid === null && !force) return;
 
+  const owner = await prisma.paymentOrder.findUnique({ where: { orderCode }, select: { userId: true } });
+
+  if (!owner) return;
+
   await prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`select pg_advisory_xact_lock(${orderCode})`;
+    // One settlement per user at a time: two orders clearing together must not read the same expiry.
+    await tx.$executeRaw`select pg_advisory_xact_lock(hashtext(${owner.userId}))`;
 
     const order = await tx.paymentOrder.findUnique({ where: { orderCode } });
 
@@ -109,12 +114,28 @@ export const settleOrder = async (orderCode: number, paid: number | null, refere
     const startsAt = current?.expiresAt ?? now;
     const days = order.cycle === BillingCycle.YEARLY ? YEAR_DAYS : PERIOD_DAYS;
 
+    const expiresAt = new Date(startsAt.getTime() + days * DAY_MS);
+
     if (!current) {
-      // The old term ends here: its unused allowance is not carried over.
+      // The running term ends here: its unused allowance is not carried over.
       await tx.subscription.updateMany({
-        where: { userId: order.userId, expiresAt: { gt: now } },
+        where: { userId: order.userId, startsAt: { lte: now }, expiresAt: { gt: now } },
         data: { expiresAt: now },
       });
+    }
+
+    // Terms already paid for that would start during the new one are kept: they run after it.
+    const queued = await tx.subscription.findMany({
+      where: { userId: order.userId, startsAt: { gte: startsAt } },
+      orderBy: { startsAt: 'asc' },
+    });
+    let next = expiresAt;
+
+    for (const term of queued) {
+      const end = new Date(next.getTime() + term.expiresAt.getTime() - term.startsAt.getTime());
+
+      await tx.subscription.update({ where: { id: term.id }, data: { startsAt: next, expiresAt: end } });
+      next = end;
     }
 
     const subscription = await tx.subscription.create({
@@ -126,7 +147,7 @@ export const settleOrder = async (orderCode: number, paid: number | null, refere
         cvPerPeriod: order.cvPerPeriod,
         interviewsPerDay: order.interviewsPerDay,
         startsAt,
-        expiresAt: new Date(startsAt.getTime() + days * DAY_MS),
+        expiresAt,
       },
     });
 
