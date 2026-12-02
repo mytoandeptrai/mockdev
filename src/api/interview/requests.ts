@@ -1,13 +1,19 @@
 import { buildRoute } from '@/constants/routes';
 import { requestInternal } from '../axios';
 import { INTERVIEW_KEYS } from './keys';
-import type { ICreateInterviewBody, IInterviewSession, IInterviewSummary } from './type';
+import type { ICreateInterviewBody, IInterviewSession, IInterviewStats, IInterviewSummary } from './type';
 
 /** Every interviewer turn and the final feedback wait on the LLM. */
 const LLM_REQUEST_TIMEOUT_MS = 5 * 60 * 1000;
 
 export const getInterviewsRequest = async (): Promise<IInterviewSummary[]> => {
   const { data } = await requestInternal.get<IInterviewSummary[]>(INTERVIEW_KEYS.LIST);
+
+  return data;
+};
+
+export const getInterviewStatsRequest = async (): Promise<IInterviewStats> => {
+  const { data } = await requestInternal.get<IInterviewStats>(INTERVIEW_KEYS.STATS);
 
   return data;
 };

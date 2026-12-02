@@ -28,6 +28,13 @@ const overallScore = (feedback: IInterviewFeedback | null): number | null => {
   return Math.round((scores.reduce((sum, score) => sum + score, 0) / scores.length) * 10) / 10;
 };
 
+/** Mean of the overall scores of the stored feedbacks, ignoring sessions without a valid one. */
+export const averageOverallScore = (feedbacks: unknown[]): number | null => {
+  const scores = feedbacks.map((feedback) => overallScore(parseFeedback(feedback))).filter((score) => score !== null);
+
+  return scores.length ? Math.round((scores.reduce((sum, score) => sum + score, 0) / scores.length) * 10) / 10 : null;
+};
+
 const parseFeedback = (value: unknown): IInterviewFeedback | null => {
   const parsed = feedbackSchema.safeParse(value);
 

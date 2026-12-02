@@ -2,7 +2,7 @@
 
 import { ArrowRight, BookOpen, CheckCircle2, FileText, Mic, Sparkles, TrendingUp } from 'lucide-react';
 
-import { useInterviewsQuery } from '@/api/interview';
+import { useInterviewStatsQuery, useInterviewsQuery } from '@/api/interview';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { buildRoute, ROUTES } from '@/constants/routes';
@@ -29,18 +29,11 @@ export default function HomePage({ name }: { name: string }) {
   const { t: tInterview } = useTranslations('interview');
   const { data: interviews } = useInterviewsQuery();
 
-  const scored = interviews?.filter((interview) => interview.overallScore !== null) ?? [];
-  const average = scored.length
-    ? (scored.reduce((sum, interview) => sum + (interview.overallScore ?? 0), 0) / scored.length).toFixed(1)
-    : '-';
+  const { data: totals } = useInterviewStatsQuery();
   const stats = [
-    { key: 'interviews', icon: Mic, value: interviews?.length ?? 0 },
-    {
-      key: 'completed',
-      icon: CheckCircle2,
-      value: interviews?.filter(({ status }) => status === 'COMPLETED').length ?? 0,
-    },
-    { key: 'average', icon: TrendingUp, value: average },
+    { key: 'interviews', icon: Mic, value: totals?.total ?? 0 },
+    { key: 'completed', icon: CheckCircle2, value: totals?.completed ?? 0 },
+    { key: 'average', icon: TrendingUp, value: totals?.averageScore?.toFixed(1) ?? '-' },
   ] as const;
 
   return (

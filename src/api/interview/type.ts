@@ -27,6 +27,13 @@ export interface IInterviewMessage {
   createdAt: string;
 }
 
+export interface IInterviewStats {
+  total: number;
+  completed: number;
+  /** Mean overall score of the scored interviews, or null when none is scored yet. */
+  averageScore: number | null;
+}
+
 export interface IInterviewSummary {
   id: string;
   mode: InterviewMode;
