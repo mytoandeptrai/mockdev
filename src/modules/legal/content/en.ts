@@ -10,7 +10,7 @@ This policy explains what data {name} collects when you use {url}, why, and what
 
 ## Data we collect
 
-- **Account data:** your name, email address and password (stored only as a hash by our authentication provider). If you sign in with Google, we receive your basic profile information (name and email address) from Google.
+- **Account data:** your name and email address. You sign in with Google, so we receive your basic profile information (name and email address) from Google. We never see or store your Google password.
 - **CV:** the PDF you upload, the text extracted from it, and the analysis and preparation roadmap generated from it.
 - **Job descriptions:** the text or PDF you add when setting up an interview, and the CV match result.
 - **Interview data:** the questions asked, your answers (typed, or transcribed from your voice), hints you requested, scores and feedback.
@@ -84,7 +84,7 @@ These terms apply when you use {name} at {url}, operated by {operator} ("we"). B
 
 ## Your account
 
-- Provide accurate information and keep your password confidential. You are responsible for activity on your account.
+- Provide accurate information and keep the Google account you sign in with secure. You are responsible for activity on your account.
 - One person per account. Do not share or resell an account.
 - You must be at least 16 years old.
 

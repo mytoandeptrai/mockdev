@@ -29,7 +29,7 @@ export function HeaderAccount({ labels }: { labels: Labels }) {
         <Link href={ROUTES.LOGIN}>{labels.signIn}</Link>
       </Button>
       <Button asChild>
-        <Link href={ROUTES.REGISTER}>{labels.start}</Link>
+        <Link href={ROUTES.LOGIN}>{labels.start}</Link>
       </Button>
     </>
   );
