@@ -42,14 +42,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // With email confirmation on, Supabase hides existing accounts behind a user without identities.
-    if (data.user && data.user.identities?.length === 0) {
-      return Response.json(
-        { message: 'Email already registered', code: AUTH_ERROR_CODES.EMAIL_TAKEN },
-        { status: HttpStatus.CONFLICT }
-      );
-    }
-
+    // With email confirmation on, Supabase masks an existing account as a fresh signup; keep it masked so
+    // callers cannot probe which emails are registered.
     return Response.json({ needsEmailConfirmation: !data.session } satisfies IRegisterResponse, {
       status: HttpStatus.CREATED,
     });
