@@ -20,6 +20,7 @@ export interface IRegisterResponse {
 /** `code` of the auth errors the UI translates (sent in the error body). */
 export const AUTH_ERROR_CODES = {
   EMAIL_NOT_CONFIRMED: 'email_not_confirmed',
+  ACCOUNT_BLOCKED: 'account_blocked',
   EMAIL_TAKEN: 'email_taken',
   WEAK_PASSWORD: 'weak_password',
 } as const;

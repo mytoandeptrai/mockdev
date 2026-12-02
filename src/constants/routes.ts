@@ -13,6 +13,8 @@ export const ROUTES = {
   ADMIN_INTERVIEW: '/admin/interviews/:sessionId',
   ADMIN_PLANS: '/admin/plans',
   ADMIN_ORDERS: '/admin/orders',
+  ADMIN_USERS: '/admin/users',
+  ADMIN_USER: '/admin/users/:userId',
 } as const;
 
 /** Routes that stay reachable without a session (signed-in users are sent home instead). */

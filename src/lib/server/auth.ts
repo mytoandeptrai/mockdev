@@ -6,6 +6,9 @@ import { HttpStatus } from '@/enums/enum';
 import { prisma } from '@/lib/server/prisma';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
+/** `code` of the 403 a blocked account gets from every API. */
+export const ACCOUNT_BLOCKED = 'account_blocked';
+
 /**
  * Profile of the signed-in user, or `null`. The auth user is verified against Supabase and mirrored into
  * `profiles` here as a safety net for accounts created before the database trigger existed.
@@ -33,6 +36,7 @@ export const requireProfile = async (): Promise<Profile> => {
   const profile = await getCurrentProfile();
 
   if (!profile) throw { status: HttpStatus.UNAUTHORIZED, message: 'Not authenticated' };
+  if (profile.blockedAt) throw { status: HttpStatus.FORBIDDEN, message: 'Account blocked', errorCode: ACCOUNT_BLOCKED };
 
   return profile;
 };

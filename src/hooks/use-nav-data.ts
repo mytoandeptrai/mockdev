@@ -8,6 +8,7 @@ import {
   Mic,
   Package,
   Receipt,
+  UserCog,
   ShieldCheck,
   Users,
 } from 'lucide-react';
@@ -47,6 +48,7 @@ export function useNavData(isAdmin = false): INavGroup[] {
     groups.push({
       label: t('admin'),
       items: [
+        { title: t('adminUsers'), url: ROUTES.ADMIN_USERS, icon: UserCog },
         { title: t('adminQuestions'), url: ROUTES.ADMIN_QUESTIONS, icon: ShieldCheck },
         { title: t('adminInterviews'), url: ROUTES.ADMIN_INTERVIEWS, icon: Users },
         { title: t('adminPlans'), url: ROUTES.ADMIN_PLANS, icon: Package },

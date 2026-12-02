@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server';
 import { createLoginSchema } from '@/api/auth/schema';
 import { AUTH_ERROR_CODES, type ILoginResponse } from '@/api/auth/type';
 import { HttpStatus } from '@/enums/enum';
+import { ACCOUNT_BLOCKED, getCurrentProfile } from '@/lib/server/auth';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { createApiErrorResponse } from '@/utils/api-error';
 
@@ -27,6 +28,15 @@ export async function POST(req: NextRequest) {
         { message: error.message, code: error.code },
         { status: unconfirmed ? HttpStatus.FORBIDDEN : HttpStatus.UNAUTHORIZED }
       );
+    }
+
+    // A blocked account has valid credentials but must not get a session.
+    const profile = await getCurrentProfile();
+
+    if (profile?.blockedAt) {
+      await supabase.auth.signOut({ scope: 'local' });
+
+      return Response.json({ message: 'Account blocked', code: ACCOUNT_BLOCKED }, { status: HttpStatus.FORBIDDEN });
     }
 
     return Response.json({ authenticated: true } satisfies ILoginResponse);

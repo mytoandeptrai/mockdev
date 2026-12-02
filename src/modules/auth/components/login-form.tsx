@@ -44,7 +44,12 @@ export function LoginForm() {
     } catch (cause) {
       const code = ((cause as IApiError).details as { code?: string } | undefined)?.code;
 
-      setError(code === AUTH_ERROR_CODES.EMAIL_NOT_CONFIRMED ? t('emailNotConfirmed') : t('invalidCredentials'));
+      const messages: Record<string, string> = {
+        [AUTH_ERROR_CODES.EMAIL_NOT_CONFIRMED]: t('emailNotConfirmed'),
+        [AUTH_ERROR_CODES.ACCOUNT_BLOCKED]: t('accountBlocked'),
+      };
+
+      setError(messages[code ?? ''] ?? t('invalidCredentials'));
     }
   };
 

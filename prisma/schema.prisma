@@ -83,6 +83,8 @@ model Profile {
   email     String   @unique
   fullName  String?
   role      Role     @default(USER)
+  /// Set by an admin: the account can no longer sign in or call the API.
+  blockedAt DateTime?
   createdAt DateTime @default(now())
 
   resumes        Resume[]

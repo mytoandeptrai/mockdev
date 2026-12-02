@@ -76,7 +76,7 @@ export const listPlans = async ({ includeInactive = false } = {}) => {
   return plans.map(serializePlan);
 };
 
-const getDefaultPlan = async () => {
+export const getDefaultPlan = async () => {
   await ensurePlans();
 
   const plan = await prisma.plan.findFirst({ where: { isDefault: true } });

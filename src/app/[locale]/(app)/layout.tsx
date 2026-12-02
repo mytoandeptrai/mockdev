@@ -4,6 +4,7 @@ import { AppSidebar, HeaderLocaleSwitcher, NavUser } from '@/components/common';
 import { Separator } from '@/components/ui/separator';
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { ROUTES } from '@/constants/routes';
+import { useTranslationsServer } from '@/hooks/use-translations-server';
 import { redirect } from '@/i18n/navigation';
 import { getCurrentProfile } from '@/lib/server/auth';
 import type { LayoutProps } from '@/types/type';
@@ -16,6 +17,19 @@ export default async function AppLayout({ children, params }: LayoutProps<{ loca
   if (!profile) return redirect({ href: ROUTES.LOGIN, locale });
 
   const isAdmin = profile.role === 'ADMIN';
+
+  // Blocked while signed in: nothing of the app is rendered, only the way out.
+  if (profile.blockedAt) {
+    const { t } = await useTranslationsServer('auth', locale);
+
+    return (
+      <main className='mx-auto flex min-h-svh max-w-md flex-col items-center justify-center gap-4 p-6 text-center'>
+        <h1 className='text-xl font-bold'>{t('blockedTitle')}</h1>
+        <p className='text-muted-foreground text-sm'>{t('accountBlocked')}</p>
+        <NavUser user={{ name: profile.fullName || profile.email, email: profile.email, isAdmin: false }} />
+      </main>
+    );
+  }
 
   return (
     <SidebarProvider>

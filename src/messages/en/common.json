@@ -53,7 +53,8 @@
     "saved": "Saved questions",
     "pricing": "Plans & billing",
     "adminPlans": "Plans",
-    "adminOrders": "Payments"
+    "adminOrders": "Payments",
+    "adminUsers": "Users"
   },
   "loading": "Loading...",
   "noResults": "No results.",
