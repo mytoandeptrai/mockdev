@@ -1,6 +1,7 @@
 'use client';
 
 import { ArrowLeft, Loader } from 'lucide-react';
+import { useState } from 'react';
 
 import { useAdminUserQuery } from '@/api/admin-users';
 import type { IUsageCounter } from '@/api/billing';
@@ -31,8 +32,10 @@ export default function AdminUserDetailPage({ userId, currentUserId }: { userId:
   const { t: tInterview } = useTranslations('interview');
   const router = useRouter();
   const { data: user, isLoading, isError } = useAdminUserQuery(userId);
+  const [isDeleted, setIsDeleted] = useState(false);
 
-  if (isLoading) return <Loader className='text-muted-foreground mx-auto mt-20 size-6 animate-spin' />;
+  // The account is gone and the list is opening: its detail request now fails, which is not an error to show.
+  if (isLoading || isDeleted) return <Loader className='text-muted-foreground mx-auto mt-20 size-6 animate-spin' />;
   if (isError || !user) return <p className='text-destructive text-sm'>{t('loadError')}</p>;
 
   const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
@@ -60,7 +63,10 @@ export default function AdminUserDetailPage({ userId, currentUserId }: { userId:
           <UserActions
             user={user}
             isSelf={user.id === currentUserId}
-            onDeleted={() => router.replace(ROUTES.ADMIN_USERS)}
+            onDeleted={() => {
+              setIsDeleted(true);
+              router.replace(ROUTES.ADMIN_USERS);
+            }}
           />
         </div>
       </div>

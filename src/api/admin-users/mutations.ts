@@ -51,5 +51,11 @@ export const useResetUserPlanMutation = () => {
 export const useDeleteAdminUserMutation = () => {
   const refresh = useRefreshUsers();
 
-  return useMutation<void, IApiError, string>({ mutationFn: deleteAdminUserRequest, onSuccess: refresh });
+  return useMutation<void, IApiError, string>({
+    mutationFn: deleteAdminUserRequest,
+    // Not awaited: the caller leaves the deleted account's page before its queries refetch and fail.
+    onSuccess: () => {
+      void refresh();
+    },
+  });
 };
