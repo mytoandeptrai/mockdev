@@ -29,11 +29,11 @@ const truncate = (text: string): string =>
   text.length > MAX_ANSWER_LENGTH ? `${text.slice(0, MAX_ANSWER_LENGTH).trimEnd()}\n\n…` : text;
 
 /**
- * sudheerj/* READMEs: every entry is `N. ### Question` followed by an indented answer that ends with a
+ * sudheerj/* READMEs: every entry is `N. ### Question` (a few use `####`) followed by an indented answer that ends with a
  * "Back to Top" link.
  */
 export const parseSudheerjReadme = (markdown: string): { title: string; answer: string }[] => {
-  const heading = /^\s*\d+\.\s+###\s+(.+?)\s*$/gm;
+  const heading = /^\s*\d+\.\s+#{3,4}\s+(.+?)\s*$/gm;
   const matches = [...markdown.matchAll(heading)];
 
   return matches
