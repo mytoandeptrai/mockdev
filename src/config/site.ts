@@ -7,8 +7,9 @@ export { isProductionEnv };
 /** Locale-independent site facts. Localised copy lives in `src/messages/<locale>/common.json`. */
 export const siteConfig = {
   appUrl: env.APP_URL,
-  name: 'MockDev',
-  shortName: 'MockDev',
-  description: 'AI technical interview practice',
-  ogImage: `${env.APP_URL}/og-image.jpg`,
+  name: 'StaffMock',
+  shortName: 'StaffMock',
+  description: 'AI mock interviews for software engineers',
+  /** Square brand mark, used by the Organization structured data. */
+  logo: `${env.APP_URL}/icon-512.png`,
 };

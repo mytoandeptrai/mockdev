@@ -6,6 +6,7 @@ import enCommon from './en/common.json';
 import enHome from './en/home.json';
 import enInterview from './en/interview.json';
 import enLangName from './en/langName.json';
+import enMarketing from './en/marketing.json';
 import enMessages from './en/messages.json';
 import enNav from './en/nav.json';
 import enQuestions from './en/questions.json';
@@ -18,6 +19,7 @@ import viCommon from './vi/common.json';
 import viHome from './vi/home.json';
 import viInterview from './vi/interview.json';
 import viLangName from './vi/langName.json';
+import viMarketing from './vi/marketing.json';
 import viMessages from './vi/messages.json';
 import viNav from './vi/nav.json';
 import viQuestions from './vi/questions.json';
@@ -42,6 +44,7 @@ export const messages = {
     home: enHome,
     interview: enInterview,
     langName: enLangName,
+    marketing: enMarketing,
     messages: enMessages,
     nav: enNav,
     questions: enQuestions,
@@ -56,6 +59,7 @@ export const messages = {
     home: viHome,
     interview: viInterview,
     langName: viLangName,
+    marketing: viMarketing,
     messages: viMessages,
     nav: viNav,
     questions: viQuestions,

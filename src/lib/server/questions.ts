@@ -8,6 +8,7 @@ import type { Prisma, Question } from '@/generated/prisma/client';
 import { QuestionStatus } from '@/generated/prisma/enums';
 import { escapeLike } from '@/lib/server/like';
 import { prisma } from '@/lib/server/prisma';
+import { parseQuestionSlug } from '@/utils/question-slug';
 
 export const serializeQuestion = (question: Question): IQuestion => {
   const { contentHash: _contentHash, createdAt, updatedAt, ...rest } = question;
@@ -63,4 +64,66 @@ export const listQuestions = async (
       total_pages: Math.max(1, Math.ceil(total / pageSize)),
     },
   };
+};
+
+/* -------------------------------------------------------------------------- */
+/*                         Public (indexable) question pages                   */
+/* -------------------------------------------------------------------------- */
+
+/** An approved question by the id prefix of its public slug (see `questionSlug`). */
+export const getPublicQuestion = async (slug: string): Promise<IQuestion | null> => {
+  const prefix = parseQuestionSlug(slug);
+
+  if (!prefix) return null;
+
+  const [match] = await prisma.$queryRaw<{ id: string }[]>`
+    select id from questions where id::text like ${`${prefix}%`} and status = 'APPROVED' order by "createdAt" limit 1
+  `;
+  const question = match ? await prisma.question.findUnique({ where: { id: match.id } }) : null;
+
+  return question ? serializeQuestion(question) : null;
+};
+
+/** Other approved questions of the same category, same topic first: the internal links of a question page. */
+export const listRelatedQuestions = async (
+  { id, category, subCategory }: Pick<IQuestion, 'id' | 'category' | 'subCategory'>,
+  take = 6
+) => {
+  const select = { id: true, title: true, difficulty: true } as const;
+  const base = { status: QuestionStatus.APPROVED, category, id: { not: id } };
+  const sameTopic = subCategory
+    ? await prisma.question.findMany({ where: { ...base, subCategory }, select, orderBy: { createdAt: 'desc' }, take })
+    : [];
+
+  if (sameTopic.length >= take) return sameTopic;
+
+  const rest = await prisma.question.findMany({
+    where: { ...base, id: { notIn: [id, ...sameTopic.map((item) => item.id)] } },
+    select,
+    orderBy: { createdAt: 'desc' },
+    take: take - sameTopic.length,
+  });
+
+  return [...sameTopic, ...rest];
+};
+
+/** Every approved question, for `sitemap.xml`. */
+export const listQuestionSitemapEntries = () =>
+  prisma.question.findMany({
+    where: { status: QuestionStatus.APPROVED },
+    select: { id: true, title: true, updatedAt: true },
+    orderBy: { createdAt: 'desc' },
+  });
+
+/** Approved questions per category, for the landing page and the category filter. */
+export const countQuestionsByCategory = async () => {
+  const rows = await prisma.question.groupBy({
+    by: ['category'],
+    where: { status: QuestionStatus.APPROVED },
+    _count: { _all: true },
+  });
+
+  return Object.fromEntries(rows.map((row) => [row.category, row._count._all])) as Partial<
+    Record<IQuestion['category'], number>
+  >;
 };

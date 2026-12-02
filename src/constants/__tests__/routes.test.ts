@@ -1,4 +1,4 @@
-import { buildRoute, PUBLIC_ROUTES, ROUTES } from '../routes';
+import { buildRoute, MARKETING_ROUTES, PUBLIC_ROUTES, ROUTES } from '../routes';
 
 describe('buildRoute', () => {
   it('replaces :param placeholders and encodes values', () => {
@@ -12,5 +12,9 @@ describe('buildRoute', () => {
 
   it('keeps the auth pages public', () => {
     expect(PUBLIC_ROUTES).toEqual([ROUTES.LOGIN, ROUTES.REGISTER]);
+  });
+
+  it('sends signed-in users from a marketing page to its in-app counterpart', () => {
+    expect(MARKETING_ROUTES).toEqual({ '/': '/dashboard', '/pricing': '/billing', '/questions': '/question-bank' });
   });
 });

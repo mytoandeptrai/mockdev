@@ -12,7 +12,7 @@ export async function AuthLayout({ children }: { children: React.ReactNode }) {
     <div className='grid min-h-svh lg:grid-cols-2'>
       <aside className='bg-brand relative hidden flex-col justify-between overflow-hidden p-10 lg:flex'>
         <div className='bg-dots absolute inset-0 opacity-60' aria-hidden />
-        <Logo className='relative [&>span:first-child]:bg-white [&>span:first-child]:bg-none [&>span:first-child]:text-neutral-900' />
+        <Logo className='relative [&_path]:stroke-neutral-950 [&_rect]:fill-neutral-50' />
         <div className='relative max-w-md space-y-8'>
           <h2 className='text-4xl leading-tight font-bold'>{t('title')}</h2>
           <ul className='space-y-3'>

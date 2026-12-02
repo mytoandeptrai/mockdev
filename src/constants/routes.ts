@@ -1,13 +1,23 @@
 export const ROUTES = {
-  HOME: '/',
+  /** Public landing page. */
+  LANDING: '/',
+  /** Dashboard of a signed-in user. */
+  HOME: '/dashboard',
   LOGIN: '/login',
   REGISTER: '/register',
+  /** Public, indexable question pages. */
   QUESTIONS: '/questions',
+  QUESTION: '/questions/:slug',
+  /** Public plan comparison. */
+  PRICING: '/pricing',
+  /** Question bank inside the app (filters, save, practice). */
+  QUESTION_BANK: '/question-bank',
   INTERVIEW_SETUP: '/interview/setup',
   INTERVIEW_SESSION: '/interview/:sessionId',
   HISTORY: '/history',
   SAVED: '/saved',
-  PRICING: '/pricing',
+  /** Plan, usage and checkout of a signed-in user. */
+  BILLING: '/billing',
   ADMIN_QUESTIONS: '/admin/questions',
   ADMIN_INTERVIEWS: '/admin/interviews',
   ADMIN_INTERVIEW: '/admin/interviews/:sessionId',
@@ -17,14 +27,24 @@ export const ROUTES = {
   ADMIN_USER: '/admin/users/:userId',
 } as const;
 
-/** Routes that stay reachable without a session (signed-in users are sent home instead). */
+/** Sign-in pages: reachable without a session, and signed-in users are sent to their dashboard instead. */
 export const PUBLIC_ROUTES: string[] = [ROUTES.LOGIN, ROUTES.REGISTER];
+
+/**
+ * Marketing pages anyone may read, mapped to where a signed-in user lands instead (the in-app counterpart).
+ * Pages below `/questions/` are public too and are shown to everyone as they are.
+ */
+export const MARKETING_ROUTES: Record<string, string> = {
+  [ROUTES.LANDING]: ROUTES.HOME,
+  [ROUTES.PRICING]: ROUTES.BILLING,
+  [ROUTES.QUESTIONS]: ROUTES.QUESTION_BANK,
+};
 
 /** Routes only the `ADMIN` role may open. */
 export const ADMIN_ROUTE_PREFIX = '/admin';
 
-/** Routes listed in `sitemap.xml`: everything else sits behind the session guard. */
-export const INDEXABLE_ROUTES: string[] = [ROUTES.LOGIN, ROUTES.REGISTER];
+/** Static routes listed in `sitemap.xml` (question pages are added from the database). */
+export const INDEXABLE_ROUTES: string[] = [ROUTES.LANDING, ROUTES.QUESTIONS, ROUTES.PRICING];
 
 /**
  * Replace `:param` placeholders of a route.

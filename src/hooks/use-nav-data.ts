@@ -35,11 +35,11 @@ export function useNavData(isAdmin = false): INavGroup[] {
     {
       items: [
         { title: t('dashboard'), url: ROUTES.HOME, icon: LayoutDashboard },
-        { title: t('questions'), url: ROUTES.QUESTIONS, icon: BookOpen },
+        { title: t('questions'), url: ROUTES.QUESTION_BANK, icon: BookOpen },
         { title: t('interview'), url: ROUTES.INTERVIEW_SETUP, icon: Mic },
         { title: t('history'), url: ROUTES.HISTORY, icon: History },
         { title: t('saved'), url: ROUTES.SAVED, icon: Bookmark },
-        { title: t('pricing'), url: ROUTES.PRICING, icon: CreditCard },
+        { title: t('pricing'), url: ROUTES.BILLING, icon: CreditCard },
       ],
     },
   ];

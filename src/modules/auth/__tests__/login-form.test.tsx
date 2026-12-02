@@ -39,7 +39,7 @@ describe('LoginForm', () => {
     expect(loginRequest).not.toHaveBeenCalled();
   });
 
-  it('logs in and goes home', async () => {
+  it('logs in and goes to the dashboard', async () => {
     loginRequest.mockResolvedValue({ authenticated: true });
     renderForm();
 
@@ -47,7 +47,7 @@ describe('LoginForm', () => {
     await userEvent.type(screen.getByPlaceholderText('Enter your password'), 'secret');
     await userEvent.click(screen.getByRole('button', { name: 'Sign In' }));
 
-    await waitFor(() => expect(replace).toHaveBeenCalledWith('/'));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/dashboard'));
     expect(loginRequest.mock.calls[0][0]).toEqual({ email: 'a@b.co', password: 'secret' });
   });
 

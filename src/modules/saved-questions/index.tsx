@@ -99,7 +99,7 @@ export default function SavedQuestionsPage() {
           {status ? null : (
             <div className='flex flex-wrap justify-center gap-2'>
               <Button asChild variant='outline'>
-                <Link href={ROUTES.QUESTIONS}>{t('browseBank')}</Link>
+                <Link href={ROUTES.QUESTION_BANK}>{t('browseBank')}</Link>
               </Button>
               <Button asChild>
                 <Link href={ROUTES.INTERVIEW_SETUP}>{t('startInterview')}</Link>

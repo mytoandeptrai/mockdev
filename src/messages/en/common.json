@@ -38,9 +38,9 @@
   },
   "confirm": "Confirm",
   "seo": {
-    "siteName": "MockDev",
-    "defaultTitle": "MockDev - AI technical interview practice",
-    "description": "Practice technical interviews with an AI Tech Lead: question bank, CV-based roadmap, timed mock interviews and scored feedback.",
+    "siteName": "StaffMock",
+    "defaultTitle": "StaffMock - AI mock interviews for software engineers",
+    "description": "Practice technical interviews with an AI Tech Lead: real interview questions with answer guides, a CV-based prep roadmap, timed mock interviews and scored feedback.",
     "login": "Sign in",
     "register": "Create account",
     "home": "Dashboard",

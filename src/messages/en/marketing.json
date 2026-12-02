@@ -1,0 +1,199 @@
+{
+  "nav": {
+    "questions": "Interview questions",
+    "pricing": "Pricing",
+    "signIn": "Sign in",
+    "start": "Start free",
+    "main": "Main"
+  },
+  "footer": {
+    "tagline": "AI mock interviews for software engineers.",
+    "product": "Product",
+    "account": "Account",
+    "register": "Create account",
+    "rights": "© {year} StaffMock. All rights reserved."
+  },
+  "seo": {
+    "landingTitle": "StaffMock - AI mock interviews for software engineers",
+    "landingDescription": "Practice technical interviews with an AI Tech Lead: {count}+ real interview questions with answer guides, a CV-based prep roadmap, timed mock interviews by voice or text, and scored feedback.",
+    "pricingTitle": "Pricing - free and paid mock interview plans",
+    "pricingDescription": "Start free with mock interviews and a CV review every month. Upgrade to Pro or Max for more AI mock interviews, CV reviews and a higher daily limit.",
+    "questionsTitle": "Technical interview questions with answers",
+    "questionsDescription": "Browse {count}+ frontend, backend, system design, CS fundamentals and behavioral interview questions, each with the traps to avoid and how to structure a strong answer.",
+    "categoryTitle": "{category} interview questions with answers",
+    "levelTitle": "{level} {category} interview questions with answers",
+    "categoryDescription": "{count} {category} interview questions for software engineers, each with the traps to avoid and how to structure a strong answer. Practice any of them with an AI interviewer.",
+    "pageSuffix": "page {page}",
+    "questionTitle": "{title} - {category} interview question",
+    "keywords": "technical interview questions, mock interview, AI interviewer, software engineer interview, coding interview practice"
+  },
+  "hero": {
+    "badge": "AI mock interviews",
+    "title": "Practice technical interviews with an AI Tech Lead",
+    "subtitle": "Study real interview questions, get a prep roadmap from your CV, then sit a timed mock interview by voice or text and get scored feedback that quotes your own answers.",
+    "primary": "Start practicing free",
+    "secondary": "Browse interview questions",
+    "note": "Free plan included. No card required."
+  },
+  "stats": {
+    "questions": "interview questions",
+    "categories": "topics covered",
+    "modes": "interview lengths: 15 and 45 minutes",
+    "languages": "languages: English and Vietnamese"
+  },
+  "features": {
+    "title": "Everything you need to prepare",
+    "subtitle": "One place to study, rehearse and measure your progress.",
+    "items": {
+      "bank": {
+        "title": "Question bank with answer guides",
+        "description": "Real questions for frontend, backend, system design, CS fundamentals and behavioral rounds, each with the traps to avoid and how to structure the answer."
+      },
+      "cv": {
+        "title": "CV analysis and prep roadmap",
+        "description": "Upload your CV as a PDF. The AI reads your tech stack and projects, flags weak spots and builds a three-pillar roadmap."
+      },
+      "interview": {
+        "title": "Timed mock interviews",
+        "description": "A 15 or 45 minute interview with an AI Tech Lead, by voice or text, with follow-up questions that dig into your answers."
+      },
+      "jd": {
+        "title": "Tailored to the job description",
+        "description": "Paste a job description or upload it as a PDF: see how well your CV fits, and get questions that match what the job asks for."
+      },
+      "feedback": {
+        "title": "Scored feedback",
+        "description": "A rubric score for every interview, your strengths and gaps, and a requirement-by-requirement review against the job description."
+      },
+      "saved": {
+        "title": "Hints, saved questions and history",
+        "description": "Ask for a hint when you are stuck, save hard questions with an answer outline and your notes, and watch your score trend over time."
+      }
+    }
+  },
+  "steps": {
+    "title": "How it works",
+    "items": {
+      "one": {
+        "title": "Study the questions",
+        "description": "Filter the bank by topic and level, and read what a strong answer covers."
+      },
+      "two": {
+        "title": "Upload your CV",
+        "description": "Get your likely challenges and a prep roadmap, optionally matched to a job description."
+      },
+      "three": {
+        "title": "Take a mock interview",
+        "description": "Answer by voice or text, then review the scored feedback and try again."
+      }
+    }
+  },
+  "categories": {
+    "title": "Interview questions by topic",
+    "subtitle": "Every question is free to read, with the answer guide included.",
+    "count": "{count, plural, one {# question} other {# questions}}",
+    "all": "See all interview questions"
+  },
+  "pricingTeaser": {
+    "title": "Start free, upgrade when you need more",
+    "subtitle": "The free plan includes mock interviews and a CV review every month.",
+    "cta": "Compare plans"
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "items": {
+      "what": {
+        "question": "What is StaffMock?",
+        "answer": "StaffMock is an AI mock interview platform for software engineers. You study real interview questions, get a preparation roadmap from your CV, and practice timed interviews with an AI Tech Lead that asks follow-up questions and scores your answers."
+      },
+      "free": {
+        "question": "Is StaffMock free?",
+        "answer": "Yes. The free plan includes mock interviews and a CV review every month, and the whole question bank is free to read. Paid plans add more interviews, more CV reviews and a higher daily limit."
+      },
+      "topics": {
+        "question": "Which topics do the interview questions cover?",
+        "answer": "Frontend, backend, system design, computer science fundamentals and behavioral questions, at junior, mid-level and senior difficulty."
+      },
+      "voice": {
+        "question": "Can I answer by voice?",
+        "answer": "Yes. You can speak your answers and hear the interviewer, or type instead. Voice works in browsers that support speech recognition, such as Chrome and Edge."
+      },
+      "jd": {
+        "question": "Can the interview match a specific job?",
+        "answer": "Yes. Add the job description when you set up an interview: the AI compares it with your CV, asks questions about what the job requires, and reviews each requirement in the feedback."
+      },
+      "language": {
+        "question": "Which languages are supported?",
+        "answer": "The interface and the AI interviewer work in English and Vietnamese."
+      }
+    }
+  },
+  "cta": {
+    "title": "Ready for your next interview?",
+    "subtitle": "Create a free account and take your first mock interview in a few minutes.",
+    "button": "Start practicing free"
+  },
+  "pricing": {
+    "title": "Simple pricing for interview practice",
+    "subtitle": "Every plan includes the full question bank, interview history and saved questions. Paid plans are billed once per period and never renew automatically.",
+    "perMonth": "/ month",
+    "yearly": "or {price} / year",
+    "popular": "Most popular",
+    "startFree": "Start free",
+    "choose": "Get {name}",
+    "note": "Prices are in Vietnamese dong (VND). Payment by bank transfer via QR code.",
+    "faq": {
+      "title": "Billing questions",
+      "items": {
+        "renew": {
+          "question": "Do paid plans renew automatically?",
+          "answer": "No. Each payment buys one period of 30 days or one year. When it ends you go back to the free plan unless you buy another period."
+        },
+        "unused": {
+          "question": "What happens to unused interviews?",
+          "answer": "Your allowance resets at the start of every 30-day period. Unused interviews and CV reviews do not carry over."
+        },
+        "upgrade": {
+          "question": "Can I switch plans?",
+          "answer": "Yes. Buying a different plan starts it immediately with a fresh allowance."
+        },
+        "pay": {
+          "question": "How do I pay?",
+          "answer": "By bank transfer: scan the QR code with your banking app and the plan is activated as soon as the payment arrives."
+        }
+      }
+    }
+  },
+  "questions": {
+    "home": "Home",
+    "title": "Technical interview questions with answers",
+    "subtitle": "Real interview questions for software engineers. Open one to see the traps to avoid and how to structure a strong answer.",
+    "search": "Search interview questions",
+    "searchButton": "Search",
+    "allTopics": "All topics",
+    "allLevels": "All levels",
+    "topic": "Topic",
+    "level": "Level",
+    "results": "{count, plural, =0 {No questions found} one {# question} other {# questions}}",
+    "resultsFor": "{count, plural, =0 {No questions found} one {# question} other {# questions}} for “{query}”",
+    "empty": "No questions match these filters.",
+    "clear": "Clear filters",
+    "previous": "Previous",
+    "next": "Next",
+    "pagination": "Pages",
+    "page": "Page {page} of {total}",
+    "question": "The question",
+    "traps": "Traps to avoid",
+    "answer": "How to structure your answer",
+    "noAnswer": "There is no answer guide for this question yet. Practice it with the AI interviewer to get feedback on your own answer.",
+    "tags": "Tags",
+    "source": "Source",
+    "updated": "Updated {date}",
+    "related": "Related {category} interview questions",
+    "practiceTitle": "Practice this question with an AI interviewer",
+    "practiceDescription": "Answer it out loud or in writing, get follow-up questions, and receive scored feedback.",
+    "practice": "Practice this question",
+    "more": "More {category} questions",
+    "breadcrumb": "Breadcrumb"
+  }
+}

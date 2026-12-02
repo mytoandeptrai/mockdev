@@ -1,9 +1,6 @@
 import type { Metadata } from 'next';
 
-import { ROUTES } from '@/constants/routes';
 import { useTranslationsServer } from '@/hooks/use-translations-server';
-import { toLocale } from '@/i18n/routing';
-import { buildMetadata } from '@/lib/seo';
 import QuestionsPage from '@/modules/questions';
 import type { PageProps } from '@/types/type';
 
@@ -11,12 +8,8 @@ export async function generateMetadata({ params }: Pick<PageProps<{ locale: stri
   const { locale } = await params;
   const { t } = await useTranslationsServer('common.seo', locale);
 
-  return buildMetadata({
-    locale: toLocale(locale),
-    path: ROUTES.QUESTIONS,
-    title: t('questions'),
-    description: t('description'),
-  });
+  // The indexable question pages live under `/questions`; this is the signed-in tool.
+  return { title: t('questions'), robots: { index: false, follow: false } };
 }
 
 export default function Page() {

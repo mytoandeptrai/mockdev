@@ -1,4 +1,4 @@
-# MockDev
+# StaffMock
 
 AI technical interview practice: a curated question bank, CV analysis with an adaptive prep roadmap, timed mock
 interviews by voice or text with an AI Tech Lead, and rubric feedback that quotes your own answers.

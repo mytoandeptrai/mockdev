@@ -38,9 +38,9 @@
   },
   "confirm": "Xác nhận",
   "seo": {
-    "siteName": "MockDev",
-    "defaultTitle": "MockDev - Luyện phỏng vấn kỹ thuật với AI",
-    "description": "Luyện phỏng vấn kỹ thuật cùng AI Tech Lead: ngân hàng câu hỏi, lộ trình theo CV, phỏng vấn thử có tính giờ và đánh giá chấm điểm.",
+    "siteName": "StaffMock",
+    "defaultTitle": "StaffMock - Phỏng vấn thử với AI cho lập trình viên",
+    "description": "Luyện phỏng vấn kỹ thuật với AI Tech Lead: câu hỏi phỏng vấn thật kèm hướng dẫn trả lời, lộ trình ôn tập theo CV, phỏng vấn thử có tính giờ và nhận xét chấm điểm.",
     "login": "Đăng nhập",
     "register": "Tạo tài khoản",
     "home": "Tổng quan",

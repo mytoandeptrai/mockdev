@@ -61,7 +61,7 @@ export default function PricingPage() {
   const closeCheckout = () => {
     setOpenOrder(null);
     // Drop `?order=` so a reload does not reopen a finished payment.
-    if (returnedOrder) router.replace(ROUTES.PRICING);
+    if (returnedOrder) router.replace(ROUTES.BILLING);
   };
 
   return (

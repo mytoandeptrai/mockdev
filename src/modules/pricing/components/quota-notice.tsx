@@ -22,7 +22,7 @@ export function QuotaNotice({ code, kind }: { code: TQuotaErrorCode; kind: TUsag
         {code === 'quota_day' ? t('quota_day') : t(`quota_period_${kind}`)}
       </p>
       <Button size='sm' asChild>
-        <Link href={ROUTES.PRICING}>{t('upgrade')}</Link>
+        <Link href={ROUTES.BILLING}>{t('upgrade')}</Link>
       </Button>
     </div>
   );

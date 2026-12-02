@@ -1,7 +1,7 @@
 import createMiddleware from 'next-intl/middleware';
 import { type NextRequest, NextResponse } from 'next/server';
 
-import { ADMIN_ROUTE_PREFIX, PUBLIC_ROUTES, ROUTES } from '@/constants/routes';
+import { ADMIN_ROUTE_PREFIX, MARKETING_ROUTES, PUBLIC_ROUTES, ROUTES } from '@/constants/routes';
 import { getProxyUser } from '@/lib/supabase/proxy';
 import { DEFAULT_LOCALE, LOCALES, routing } from './i18n/routing';
 
@@ -26,21 +26,25 @@ const withLocale = (locale: string, path: string) => {
 
 /**
  * Session and role guard. The Supabase session lives in httpOnly cookies, so the server decides before rendering:
- * anonymous visitors go to the login page, and `/admin/*` needs the `ADMIN` role (checked again by the pages
- * and Route Handlers against the database).
+ * anonymous visitors may read the marketing pages and are sent to the login page for anything else, signed-in
+ * users get the in-app counterpart of a marketing page, and `/admin/*` needs the `ADMIN` role (checked again by
+ * the pages and Route Handlers against the database).
  */
 export default async function proxy(req: NextRequest) {
   const { locale, path } = splitLocale(req.nextUrl.pathname);
   const cookiesToSet: Parameters<typeof getProxyUser>[1] = [];
   const user = await getProxyUser(req, cookiesToSet);
-  const isPublic = PUBLIC_ROUTES.includes(path);
+  const isAuthPage = PUBLIC_ROUTES.includes(path);
+  const appRoute = MARKETING_ROUTES[path];
+  const isPublic = isAuthPage || Boolean(appRoute) || path.startsWith(`${ROUTES.QUESTIONS}/`);
   const isAdminRoute = path === ADMIN_ROUTE_PREFIX || path.startsWith(`${ADMIN_ROUTE_PREFIX}/`);
   const redirectTo = (route: string) => NextResponse.redirect(new URL(withLocale(locale, route), req.url));
 
   let response: NextResponse;
 
   if (!user && !isPublic) response = redirectTo(ROUTES.LOGIN);
-  else if (user && isPublic) response = redirectTo(ROUTES.HOME);
+  else if (user && isAuthPage) response = redirectTo(ROUTES.HOME);
+  else if (user && appRoute) response = redirectTo(appRoute);
   else if (user && isAdminRoute && user.role !== ADMIN_ROLE) response = redirectTo(ROUTES.HOME);
   else response = intlProxy(req);
 

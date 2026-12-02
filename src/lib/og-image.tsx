@@ -25,22 +25,18 @@ export const createOgImage = ({ title, description }: CreateOgImageOptions) => {
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: 72,
-            height: 72,
-            borderRadius: 16,
-            background: '#fafafa',
-            color: '#0a0a0a',
-            fontSize: 44,
-            fontWeight: 700,
-          }}
-        >
-          {siteConfig.name.charAt(0)}
-        </div>
+        <svg width='72' height='72' viewBox='0 0 64 64' aria-hidden>
+          <rect width='64' height='64' rx='14' fill='#fafafa' />
+          <path
+            d='M43 21H28.5a7.5 7.5 0 0 0 0 15h7a7.5 7.5 0 0 1 0 15H21'
+            fill='none'
+            stroke='#0a0a0a'
+            strokeWidth='6.5'
+            strokeLinecap='round'
+            strokeLinejoin='round'
+          />
+        </svg>
+        <div style={{ fontSize: 40, fontWeight: 700, letterSpacing: -1 }}>{siteConfig.name}</div>
       </div>
       <div style={{ fontSize: 72, fontWeight: 700, letterSpacing: -2, lineHeight: 1.1 }}>{title}</div>
       {description ? (

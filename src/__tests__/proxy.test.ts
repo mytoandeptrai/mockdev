@@ -15,13 +15,43 @@ const call = async (path: string, role?: 'USER' | 'ADMIN') => {
 
 describe('proxy session guard', () => {
   it('sends anonymous visitors to the login page, keeping the locale', async () => {
-    expect(await call('/questions')).toBe('http://localhost:3000/login');
+    expect(await call('/dashboard')).toBe('http://localhost:3000/login');
+    expect(await call('/question-bank')).toBe('http://localhost:3000/login');
     expect(await call('/vi/interview/setup')).toBe('http://localhost:3000/vi/login');
   });
 
+  it('lets anonymous visitors read the marketing and question pages', async () => {
+    for (const path of [
+      '/',
+      '/vi',
+      '/pricing',
+      '/questions',
+      '/vi/questions',
+      '/questions/what-is-a-closure-3f2a9c1e',
+    ]) {
+      expect(await call(path)).toBeNull();
+    }
+  });
+
+  it('does not treat a path that merely starts like a public one as public', async () => {
+    expect(await call('/questions-export')).toBe('http://localhost:3000/login');
+    expect(await call('/pricing/secret')).toBe('http://localhost:3000/login');
+  });
+
+  it('sends signed-in users from a marketing page to its in-app counterpart', async () => {
+    expect(await call('/', 'USER')).toBe('http://localhost:3000/dashboard');
+    expect(await call('/vi', 'USER')).toBe('http://localhost:3000/vi/dashboard');
+    expect(await call('/pricing', 'USER')).toBe('http://localhost:3000/billing');
+    expect(await call('/vi/questions', 'USER')).toBe('http://localhost:3000/vi/question-bank');
+  });
+
+  it('shows a public question page to signed-in users as it is', async () => {
+    expect(await call('/questions/what-is-a-closure-3f2a9c1e', 'USER')).toBeNull();
+  });
+
   it('keeps signed-in users away from the auth pages', async () => {
-    expect(await call('/login', 'USER')).toBe('http://localhost:3000/');
-    expect(await call('/vi/register', 'USER')).toBe('http://localhost:3000/vi');
+    expect(await call('/login', 'USER')).toBe('http://localhost:3000/dashboard');
+    expect(await call('/vi/register', 'USER')).toBe('http://localhost:3000/vi/dashboard');
   });
 
   it('lets anonymous visitors reach the auth pages', async () => {
@@ -30,12 +60,12 @@ describe('proxy session guard', () => {
   });
 
   it('lets signed-in users reach protected pages', async () => {
-    expect(await call('/questions', 'USER')).toBeNull();
+    expect(await call('/question-bank', 'USER')).toBeNull();
   });
 
   it('reserves the admin area for the ADMIN role', async () => {
-    expect(await call('/admin/questions', 'USER')).toBe('http://localhost:3000/');
-    expect(await call('/vi/admin/questions', 'USER')).toBe('http://localhost:3000/vi');
+    expect(await call('/admin/questions', 'USER')).toBe('http://localhost:3000/dashboard');
+    expect(await call('/vi/admin/questions', 'USER')).toBe('http://localhost:3000/vi/dashboard');
     expect(await call('/admin/questions', 'ADMIN')).toBeNull();
   });
 
@@ -46,7 +76,7 @@ describe('proxy session guard', () => {
       return { id: 'user-1', role: 'USER' };
     });
 
-    const response = await proxy(new NextRequest('http://localhost:3000/questions'));
+    const response = await proxy(new NextRequest('http://localhost:3000/question-bank'));
 
     expect(response.cookies.get('sb-token')?.value).toBe('fresh');
   });

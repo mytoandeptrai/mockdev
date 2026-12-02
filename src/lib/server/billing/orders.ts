@@ -4,6 +4,7 @@ import type { adminOrderListQuerySchema } from '@/api/billing/schema';
 import type { IAdminOrderListResponse, IAdminPaymentOrder, ICreateOrderBody, IPaymentOrder } from '@/api/billing/type';
 import type { z } from 'zod';
 
+import { siteConfig } from '@/config/site';
 import { env } from '@/constants/env';
 import { ROUTES } from '@/constants/routes';
 import { HttpStatus } from '@/enums/enum';
@@ -258,7 +259,7 @@ export const createOrder = async (userId: string, { planId, cycle }: ICreateOrde
       expiresAt,
     },
   });
-  const returnUrl = `${env.APP_URL}${ROUTES.PRICING}?order=${order.orderCode}`;
+  const returnUrl = `${env.APP_URL}${ROUTES.BILLING}?order=${order.orderCode}`;
 
   try {
     const link = await createPayosLink({
@@ -268,7 +269,7 @@ export const createOrder = async (userId: string, { planId, cycle }: ICreateOrde
       returnUrl,
       cancelUrl: `${returnUrl}&cancelled=1`,
       expiresAt: Math.floor(expiresAt.getTime() / 1000),
-      itemName: `MockDev ${plan.name}`,
+      itemName: `${siteConfig.name} ${plan.name}`,
     });
     const saved = await prisma.paymentOrder.update({
       where: { orderCode: order.orderCode },

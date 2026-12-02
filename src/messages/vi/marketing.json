@@ -1,0 +1,199 @@
+{
+  "nav": {
+    "questions": "Câu hỏi phỏng vấn",
+    "pricing": "Bảng giá",
+    "signIn": "Đăng nhập",
+    "start": "Dùng miễn phí",
+    "main": "Chính"
+  },
+  "footer": {
+    "tagline": "Phỏng vấn thử với AI cho lập trình viên.",
+    "product": "Sản phẩm",
+    "account": "Tài khoản",
+    "register": "Tạo tài khoản",
+    "rights": "© {year} StaffMock. Đã đăng ký bản quyền."
+  },
+  "seo": {
+    "landingTitle": "StaffMock - Phỏng vấn thử với AI cho lập trình viên",
+    "landingDescription": "Luyện phỏng vấn kỹ thuật với AI Tech Lead: hơn {count} câu hỏi phỏng vấn thật kèm hướng dẫn trả lời, lộ trình ôn tập theo CV, phỏng vấn thử có tính giờ bằng giọng nói hoặc văn bản, và nhận xét chấm điểm.",
+    "pricingTitle": "Bảng giá - gói phỏng vấn thử miễn phí và trả phí",
+    "pricingDescription": "Bắt đầu miễn phí với các buổi phỏng vấn thử và lượt phân tích CV mỗi tháng. Nâng cấp Pro hoặc Max để có nhiều buổi phỏng vấn AI, nhiều lượt phân tích CV và giới hạn ngày cao hơn.",
+    "questionsTitle": "Câu hỏi phỏng vấn kỹ thuật kèm đáp án",
+    "questionsDescription": "Hơn {count} câu hỏi phỏng vấn frontend, backend, system design, kiến thức nền tảng và hành vi, mỗi câu kèm các bẫy cần tránh và cách trình bày câu trả lời tốt.",
+    "categoryTitle": "Câu hỏi phỏng vấn {category} kèm đáp án",
+    "levelTitle": "Câu hỏi phỏng vấn {category} cấp {level} kèm đáp án",
+    "categoryDescription": "{count} câu hỏi phỏng vấn {category} cho lập trình viên, mỗi câu kèm các bẫy cần tránh và cách trình bày câu trả lời tốt. Luyện bất kỳ câu nào với người phỏng vấn AI.",
+    "pageSuffix": "trang {page}",
+    "questionTitle": "{title} - Câu hỏi phỏng vấn {category}",
+    "keywords": "câu hỏi phỏng vấn kỹ thuật, phỏng vấn thử, phỏng vấn với AI, phỏng vấn lập trình viên, luyện phỏng vấn IT"
+  },
+  "hero": {
+    "badge": "Phỏng vấn thử với AI",
+    "title": "Luyện phỏng vấn kỹ thuật với AI Tech Lead",
+    "subtitle": "Ôn câu hỏi phỏng vấn thật, nhận lộ trình ôn tập từ CV, rồi phỏng vấn thử có tính giờ bằng giọng nói hoặc văn bản và nhận nhận xét chấm điểm trích chính câu trả lời của bạn.",
+    "primary": "Luyện tập miễn phí",
+    "secondary": "Xem câu hỏi phỏng vấn",
+    "note": "Có gói miễn phí. Không cần thẻ."
+  },
+  "stats": {
+    "questions": "câu hỏi phỏng vấn",
+    "categories": "nhóm chủ đề",
+    "modes": "thời lượng: 15 và 45 phút",
+    "languages": "ngôn ngữ: tiếng Anh và tiếng Việt"
+  },
+  "features": {
+    "title": "Mọi thứ bạn cần để chuẩn bị",
+    "subtitle": "Một nơi để ôn tập, luyện nói và đo tiến bộ.",
+    "items": {
+      "bank": {
+        "title": "Ngân hàng câu hỏi kèm hướng dẫn trả lời",
+        "description": "Câu hỏi thật cho frontend, backend, system design, kiến thức nền tảng và hành vi, mỗi câu kèm bẫy cần tránh và cách trình bày câu trả lời."
+      },
+      "cv": {
+        "title": "Phân tích CV và lộ trình ôn tập",
+        "description": "Tải CV dạng PDF. AI đọc tech stack và dự án của bạn, chỉ ra điểm yếu và lập lộ trình ba trụ cột."
+      },
+      "interview": {
+        "title": "Phỏng vấn thử có tính giờ",
+        "description": "Buổi phỏng vấn 15 hoặc 45 phút với AI Tech Lead, bằng giọng nói hoặc văn bản, có câu hỏi nối tiếp đào sâu câu trả lời của bạn."
+      },
+      "jd": {
+        "title": "Bám sát mô tả công việc",
+        "description": "Dán mô tả công việc hoặc tải PDF: xem CV của bạn phù hợp đến đâu và nhận câu hỏi đúng với yêu cầu của vị trí."
+      },
+      "feedback": {
+        "title": "Nhận xét có chấm điểm",
+        "description": "Điểm theo thang đánh giá cho mỗi buổi, điểm mạnh và điểm còn thiếu, kèm đánh giá từng yêu cầu của mô tả công việc."
+      },
+      "saved": {
+        "title": "Gợi ý, câu hỏi đã lưu và lịch sử",
+        "description": "Xin gợi ý khi bí, lưu câu khó kèm dàn ý trả lời và ghi chú riêng, và theo dõi điểm tiến bộ theo thời gian."
+      }
+    }
+  },
+  "steps": {
+    "title": "Cách hoạt động",
+    "items": {
+      "one": {
+        "title": "Ôn câu hỏi",
+        "description": "Lọc ngân hàng theo chủ đề và cấp độ, đọc xem một câu trả lời tốt cần có gì."
+      },
+      "two": {
+        "title": "Tải CV lên",
+        "description": "Nhận các thử thách có thể gặp và lộ trình ôn tập, có thể so khớp với mô tả công việc."
+      },
+      "three": {
+        "title": "Phỏng vấn thử",
+        "description": "Trả lời bằng giọng nói hoặc văn bản, xem nhận xét chấm điểm rồi luyện lại."
+      }
+    }
+  },
+  "categories": {
+    "title": "Câu hỏi phỏng vấn theo chủ đề",
+    "subtitle": "Mọi câu hỏi đều đọc miễn phí, kèm hướng dẫn trả lời.",
+    "count": "{count, plural, one {# câu hỏi} other {# câu hỏi}}",
+    "all": "Xem tất cả câu hỏi phỏng vấn"
+  },
+  "pricingTeaser": {
+    "title": "Bắt đầu miễn phí, nâng cấp khi cần",
+    "subtitle": "Gói miễn phí có các buổi phỏng vấn thử và một lượt phân tích CV mỗi tháng.",
+    "cta": "So sánh các gói"
+  },
+  "faq": {
+    "title": "Câu hỏi thường gặp",
+    "items": {
+      "what": {
+        "question": "StaffMock là gì?",
+        "answer": "StaffMock là nền tảng phỏng vấn thử với AI dành cho lập trình viên. Bạn ôn câu hỏi phỏng vấn thật, nhận lộ trình chuẩn bị từ CV, và luyện phỏng vấn có tính giờ với AI Tech Lead biết hỏi nối tiếp và chấm điểm câu trả lời."
+      },
+      "free": {
+        "question": "StaffMock có miễn phí không?",
+        "answer": "Có. Gói miễn phí gồm các buổi phỏng vấn thử và một lượt phân tích CV mỗi tháng, toàn bộ ngân hàng câu hỏi đọc miễn phí. Gói trả phí có thêm buổi phỏng vấn, lượt phân tích CV và giới hạn ngày cao hơn."
+      },
+      "topics": {
+        "question": "Câu hỏi phỏng vấn gồm những chủ đề nào?",
+        "answer": "Frontend, backend, system design, kiến thức khoa học máy tính nền tảng và câu hỏi hành vi, ở ba cấp độ junior, mid-level và senior."
+      },
+      "voice": {
+        "question": "Tôi có thể trả lời bằng giọng nói không?",
+        "answer": "Có. Bạn có thể nói câu trả lời và nghe người phỏng vấn, hoặc gõ chữ. Giọng nói hoạt động trên trình duyệt hỗ trợ nhận dạng giọng nói như Chrome và Edge."
+      },
+      "jd": {
+        "question": "Buổi phỏng vấn có bám theo một công việc cụ thể được không?",
+        "answer": "Được. Thêm mô tả công việc khi chuẩn bị buổi phỏng vấn: AI so khớp với CV của bạn, hỏi theo yêu cầu của vị trí và đánh giá từng yêu cầu trong phần nhận xét."
+      },
+      "language": {
+        "question": "Hỗ trợ những ngôn ngữ nào?",
+        "answer": "Giao diện và người phỏng vấn AI hoạt động bằng tiếng Anh và tiếng Việt."
+      }
+    }
+  },
+  "cta": {
+    "title": "Sẵn sàng cho buổi phỏng vấn tới?",
+    "subtitle": "Tạo tài khoản miễn phí và phỏng vấn thử lần đầu chỉ sau vài phút.",
+    "button": "Luyện tập miễn phí"
+  },
+  "pricing": {
+    "title": "Bảng giá đơn giản cho việc luyện phỏng vấn",
+    "subtitle": "Mọi gói đều có toàn bộ ngân hàng câu hỏi, lịch sử phỏng vấn và câu hỏi đã lưu. Gói trả phí thanh toán một lần cho mỗi kỳ và không tự gia hạn.",
+    "perMonth": "/ tháng",
+    "yearly": "hoặc {price} / năm",
+    "popular": "Phổ biến nhất",
+    "startFree": "Dùng miễn phí",
+    "choose": "Chọn {name}",
+    "note": "Giá tính bằng đồng Việt Nam (VND). Thanh toán chuyển khoản qua mã QR.",
+    "faq": {
+      "title": "Câu hỏi về thanh toán",
+      "items": {
+        "renew": {
+          "question": "Gói trả phí có tự gia hạn không?",
+          "answer": "Không. Mỗi lần thanh toán mua một kỳ 30 ngày hoặc một năm. Hết kỳ bạn trở về gói miễn phí nếu không mua kỳ tiếp theo."
+        },
+        "unused": {
+          "question": "Lượt chưa dùng thì sao?",
+          "answer": "Số lượt được cấp lại vào đầu mỗi kỳ 30 ngày. Buổi phỏng vấn và lượt phân tích CV chưa dùng không được cộng dồn."
+        },
+        "upgrade": {
+          "question": "Tôi có đổi gói được không?",
+          "answer": "Được. Mua gói khác thì gói đó bắt đầu ngay với số lượt mới."
+        },
+        "pay": {
+          "question": "Thanh toán bằng cách nào?",
+          "answer": "Chuyển khoản ngân hàng: quét mã QR bằng ứng dụng ngân hàng, gói được kích hoạt ngay khi tiền về."
+        }
+      }
+    }
+  },
+  "questions": {
+    "home": "Trang chủ",
+    "title": "Câu hỏi phỏng vấn kỹ thuật kèm đáp án",
+    "subtitle": "Câu hỏi phỏng vấn thật cho lập trình viên. Mở một câu để xem các bẫy cần tránh và cách trình bày câu trả lời tốt.",
+    "search": "Tìm câu hỏi phỏng vấn",
+    "searchButton": "Tìm",
+    "allTopics": "Mọi chủ đề",
+    "allLevels": "Mọi cấp độ",
+    "topic": "Chủ đề",
+    "level": "Cấp độ",
+    "results": "{count, plural, =0 {Không có câu hỏi nào} one {# câu hỏi} other {# câu hỏi}}",
+    "resultsFor": "{count, plural, =0 {Không có câu hỏi nào} one {# câu hỏi} other {# câu hỏi}} cho “{query}”",
+    "empty": "Không có câu hỏi nào khớp bộ lọc.",
+    "clear": "Xóa bộ lọc",
+    "previous": "Trước",
+    "next": "Sau",
+    "pagination": "Trang",
+    "page": "Trang {page} / {total}",
+    "question": "Câu hỏi",
+    "traps": "Bẫy cần tránh",
+    "answer": "Cách trình bày câu trả lời",
+    "noAnswer": "Câu này chưa có hướng dẫn trả lời. Hãy luyện với người phỏng vấn AI để nhận nhận xét cho câu trả lời của bạn.",
+    "tags": "Thẻ",
+    "source": "Nguồn",
+    "updated": "Cập nhật {date}",
+    "related": "Câu hỏi phỏng vấn {category} liên quan",
+    "practiceTitle": "Luyện câu này với người phỏng vấn AI",
+    "practiceDescription": "Trả lời bằng giọng nói hoặc văn bản, nhận câu hỏi nối tiếp và nhận xét có chấm điểm.",
+    "practice": "Luyện câu này",
+    "more": "Thêm câu hỏi {category}",
+    "breadcrumb": "Đường dẫn"
+  }
+}

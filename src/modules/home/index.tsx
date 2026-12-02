@@ -11,7 +11,7 @@ import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 
 const STEPS = [
-  { key: 'questions', icon: BookOpen, href: ROUTES.QUESTIONS, tone: 'bg-muted text-foreground' },
+  { key: 'questions', icon: BookOpen, href: ROUTES.QUESTION_BANK, tone: 'bg-muted text-foreground' },
   { key: 'cv', icon: FileText, href: ROUTES.INTERVIEW_SETUP, tone: 'bg-muted text-foreground' },
   { key: 'interview', icon: Mic, href: ROUTES.INTERVIEW_SETUP, tone: 'bg-muted text-foreground' },
 ] as const;
