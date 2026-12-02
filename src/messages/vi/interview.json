@@ -18,7 +18,7 @@
     "practiceBanner": "Bạn đang luyện một câu hỏi:",
     "practiceHint": "Người phỏng vấn sẽ hỏi câu này và đào sâu câu trả lời của bạn.",
     "step1": "Tải CV lên",
-    "step1Hint": "Chỉ nhận PDF, tối đa {size} MB. CV được đọc trên máy chủ của chúng tôi và không chia sẻ cho ai.",
+    "step1Hint": "Chỉ nhận PDF, tối đa {size} MB. CV được lưu riêng tư và nội dung được gửi tới nhà cung cấp AI để phân tích.",
     "dropzone": "Bấm để chọn tệp PDF hoặc kéo thả vào đây",
     "analyzing": "Đang đọc CV và xây dựng lộ trình... có thể mất đến một phút.",
     "replace": "Tải CV khác",

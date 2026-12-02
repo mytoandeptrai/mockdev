@@ -18,7 +18,7 @@
     "practiceBanner": "You are practicing one question:",
     "practiceHint": "The interviewer will ask this question and probe your answer.",
     "step1": "Upload your CV",
-    "step1Hint": "PDF only, up to {size} MB. We read it on our server and never share it.",
+    "step1Hint": "PDF only, up to {size} MB. It is stored privately and its text is sent to our AI provider for analysis.",
     "dropzone": "Click to choose a PDF, or drop it here",
     "analyzing": "Reading your CV and building your roadmap... this can take up to a minute.",
     "replace": "Upload a different CV",
