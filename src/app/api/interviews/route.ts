@@ -1,25 +1,24 @@
 import type { NextRequest } from 'next/server';
 
-import { createInterviewSchema } from '@/api/interview/schema';
+import { createInterviewSchema, interviewListQuerySchema } from '@/api/interview/schema';
 import { HttpStatus } from '@/enums/enum';
 import { QuestionStatus } from '@/generated/prisma/enums';
 import { requireProfile } from '@/lib/server/auth';
-import { getOwnedSession, serializeSession, serializeSummary } from '@/lib/server/interview';
+import { getOwnedSession, listInterviews, serializeSession } from '@/lib/server/interview';
 import { prisma } from '@/lib/server/prisma';
 import { createApiErrorResponse } from '@/utils/api-error';
 
-/** The signed-in user's interviews, newest first. */
-export async function GET() {
+/** One page of the signed-in user's interviews, newest first. */
+export async function GET(req: NextRequest) {
   try {
     const profile = await requireProfile();
-    const sessions = await prisma.interviewSession.findMany({
-      where: { userId: profile.id },
-      include: { question: { select: { title: true } } },
-      orderBy: { createdAt: 'desc' },
-      take: 20,
-    });
+    const query = interviewListQuerySchema.safeParse(Object.fromEntries(req.nextUrl.searchParams));
 
-    return Response.json(sessions.map(serializeSummary));
+    if (!query.success) {
+      return Response.json({ message: query.error.issues[0]?.message }, { status: HttpStatus.BAD_REQUEST });
+    }
+
+    return Response.json(await listInterviews(profile.id, query.data));
   } catch (error) {
     return createApiErrorResponse(error, 'Failed to fetch interviews');
   }

@@ -125,5 +125,36 @@
     "transcript": "Full transcript",
     "none": "This interview ended before you answered, so there is no feedback.",
     "hintsUsed": "{count, plural, =0 {No hints used} one {# hint used} other {# hints used}}. Hints do not affect your scores."
+  },
+  "history": {
+    "title": "Interview history",
+    "subtitle": "Every mock interview you have taken, with your score progress.",
+    "columns": {
+      "interview": "Interview",
+      "date": "Date",
+      "mode": "Mode",
+      "status": "Status",
+      "score": "Score",
+      "hints": "Hints"
+    },
+    "practiceOf": "Practice: {title}",
+    "allStatuses": "All statuses",
+    "allModes": "All modes",
+    "resetFilters": "Reset",
+    "searchPlaceholder": "Search by candidate name or email",
+    "total": "{count, plural, =0 {No interviews} one {# interview} other {# interviews}}",
+    "loadError": "The history could not be loaded. Please try again.",
+    "deleteTitle": "Delete this interview?",
+    "deleteDescription": "Its transcript, hints and feedback will be removed permanently. This cannot be undone.",
+    "deleted": "Interview deleted.",
+    "deleteFailed": "The interview could not be deleted. Please try again.",
+    "chart": {
+      "title": "Score progress",
+      "empty": "Complete an interview to see your score progress here.",
+      "up": "Up {change} points over your last {count} scored interviews",
+      "down": "Down {change} points over your last {count} scored interviews",
+      "label": "Overall score of your last {count} scored interviews; the latest is {score} out of 10",
+      "point": "{score}/10 on {date}"
+    }
   }
 }

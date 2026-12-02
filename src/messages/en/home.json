@@ -19,7 +19,7 @@
       "cta": "Start interview"
     }
   },
-  "history": "Your interviews",
+  "history": "Recent interviews",
   "historyEmpty": "No interviews yet. Start your first one above.",
   "score": "{score}/10",
   "view": "Open",
@@ -30,5 +30,6 @@
     "completed": "Completed",
     "average": "Average score"
   },
-  "stepLabel": "Step {step}"
+  "stepLabel": "Step {step}",
+  "viewAll": "View all"
 }

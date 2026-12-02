@@ -3,5 +3,7 @@
   "questions": "Ngân hàng câu hỏi",
   "interview": "Phỏng vấn thử",
   "admin": "Quản trị",
-  "adminQuestions": "Quản lý câu hỏi"
+  "adminQuestions": "Quản lý câu hỏi",
+  "history": "Lịch sử",
+  "adminInterviews": "Phỏng vấn của người dùng"
 }

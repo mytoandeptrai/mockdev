@@ -47,7 +47,9 @@
     "questions": "Ngân hàng câu hỏi",
     "interviewSetup": "Chuẩn bị phỏng vấn thử",
     "interviewRoom": "Phỏng vấn thử",
-    "adminQuestions": "Quản lý câu hỏi"
+    "adminQuestions": "Quản lý câu hỏi",
+    "history": "Lịch sử phỏng vấn",
+    "adminInterviews": "Phỏng vấn của người dùng"
   },
   "loading": "Đang tải...",
   "noResults": "Không có kết quả.",

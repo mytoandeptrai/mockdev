@@ -16,6 +16,9 @@ const STEPS = [
   { key: 'interview', icon: Mic, href: ROUTES.INTERVIEW_SETUP, tone: 'bg-muted text-foreground' },
 ] as const;
 
+/** The dashboard shows the latest interviews; the rest is on the history page. */
+const RECENT_COUNT = 5;
+
 const scoreTone = (score: number) => {
   if (score >= 7) return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
 
@@ -29,7 +32,8 @@ export default function HomePage({ name }: { name: string }) {
   const { t, locale } = useTranslations('home');
   const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
   const { t: tInterview } = useTranslations('interview');
-  const { data: interviews } = useInterviewsQuery();
+  const { data: recent } = useInterviewsQuery({ page: 1, pageSize: RECENT_COUNT });
+  const interviews = recent?.items;
 
   const { data: totals } = useInterviewStatsQuery();
   const stats = [
@@ -97,7 +101,15 @@ export default function HomePage({ name }: { name: string }) {
       </div>
 
       <section className='space-y-3'>
-        <h2 className='text-lg font-semibold'>{t('history')}</h2>
+        <div className='flex items-center justify-between gap-3'>
+          <h2 className='text-lg font-semibold'>{t('history')}</h2>
+          {interviews?.length ? (
+            <Link href={ROUTES.HISTORY} className='text-primary inline-flex items-center gap-1 text-sm font-medium'>
+              {t('viewAll')}
+              <ArrowRight className='size-4' aria-hidden />
+            </Link>
+          ) : null}
+        </div>
         {interviews?.length ? (
           <ul className='surface divide-y overflow-hidden'>
             {interviews.map((interview) => (

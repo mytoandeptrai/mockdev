@@ -3,5 +3,7 @@
   "questions": "Question bank",
   "interview": "Mock interview",
   "admin": "Administration",
-  "adminQuestions": "Manage questions"
+  "adminQuestions": "Manage questions",
+  "history": "History",
+  "adminInterviews": "User interviews"
 }

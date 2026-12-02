@@ -37,5 +37,14 @@
     "saving": "Saving...",
     "titleTooShort": "Use at least 8 characters.",
     "invalidUrl": "Enter a full URL, starting with https://"
+  },
+  "interviews": {
+    "title": "User interviews",
+    "subtitle": "Every mock interview taken on the platform. Open one to read its feedback and transcript.",
+    "candidate": "Candidate",
+    "takenBy": "{name} ({email}) · {date}",
+    "back": "All interviews",
+    "noFeedback": "This interview has no feedback yet.",
+    "notStarted": "The candidate has not started this interview."
   }
 }

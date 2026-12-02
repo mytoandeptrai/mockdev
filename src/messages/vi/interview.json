@@ -125,5 +125,36 @@
     "transcript": "Toàn bộ nội dung",
     "none": "Buổi phỏng vấn kết thúc trước khi bạn trả lời nên chưa có đánh giá.",
     "hintsUsed": "{count, plural, =0 {Không dùng gợi ý nào} other {Đã dùng # gợi ý}}. Gợi ý không ảnh hưởng đến điểm."
+  },
+  "history": {
+    "title": "Lịch sử phỏng vấn",
+    "subtitle": "Tất cả buổi phỏng vấn thử bạn đã làm, kèm tiến bộ điểm số.",
+    "columns": {
+      "interview": "Buổi phỏng vấn",
+      "date": "Ngày",
+      "mode": "Chế độ",
+      "status": "Trạng thái",
+      "score": "Điểm",
+      "hints": "Gợi ý"
+    },
+    "practiceOf": "Luyện tập: {title}",
+    "allStatuses": "Mọi trạng thái",
+    "allModes": "Mọi chế độ",
+    "resetFilters": "Đặt lại",
+    "searchPlaceholder": "Tìm theo tên hoặc email ứng viên",
+    "total": "{count, plural, =0 {Chưa có buổi phỏng vấn nào} other {# buổi phỏng vấn}}",
+    "loadError": "Không tải được lịch sử. Vui lòng thử lại.",
+    "deleteTitle": "Xóa buổi phỏng vấn này?",
+    "deleteDescription": "Nội dung trao đổi, gợi ý và feedback sẽ bị xóa vĩnh viễn. Không thể hoàn tác.",
+    "deleted": "Đã xóa buổi phỏng vấn.",
+    "deleteFailed": "Không xóa được buổi phỏng vấn. Vui lòng thử lại.",
+    "chart": {
+      "title": "Tiến bộ điểm số",
+      "empty": "Hoàn thành một buổi phỏng vấn để xem tiến bộ điểm số tại đây.",
+      "up": "Tăng {change} điểm qua {count} buổi có điểm gần nhất",
+      "down": "Giảm {change} điểm qua {count} buổi có điểm gần nhất",
+      "label": "Điểm tổng của {count} buổi có điểm gần nhất; buổi mới nhất đạt {score} trên 10",
+      "point": "{score}/10 ngày {date}"
+    }
   }
 }

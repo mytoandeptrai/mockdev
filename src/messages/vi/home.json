@@ -19,7 +19,7 @@
       "cta": "Bắt đầu phỏng vấn"
     }
   },
-  "history": "Các buổi phỏng vấn của bạn",
+  "history": "Các buổi phỏng vấn gần đây",
   "historyEmpty": "Chưa có buổi phỏng vấn nào. Hãy bắt đầu buổi đầu tiên ở trên.",
   "score": "{score}/10",
   "view": "Mở",
@@ -30,5 +30,6 @@
     "completed": "Đã hoàn thành",
     "average": "Điểm trung bình"
   },
-  "stepLabel": "Bước {step}"
+  "stepLabel": "Bước {step}",
+  "viewAll": "Xem tất cả"
 }

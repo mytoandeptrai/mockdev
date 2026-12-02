@@ -47,7 +47,9 @@
     "questions": "Question bank",
     "interviewSetup": "Set up a mock interview",
     "interviewRoom": "Mock interview",
-    "adminQuestions": "Manage questions"
+    "adminQuestions": "Manage questions",
+    "history": "Interview history",
+    "adminInterviews": "User interviews"
   },
   "loading": "Loading...",
   "noResults": "No results.",

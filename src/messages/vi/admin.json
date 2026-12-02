@@ -37,5 +37,14 @@
     "saving": "Đang lưu...",
     "titleTooShort": "Dùng ít nhất 8 ký tự.",
     "invalidUrl": "Nhập URL đầy đủ, bắt đầu bằng https://"
+  },
+  "interviews": {
+    "title": "Phỏng vấn của người dùng",
+    "subtitle": "Tất cả buổi phỏng vấn thử trên nền tảng. Mở một buổi để xem feedback và nội dung trao đổi.",
+    "candidate": "Ứng viên",
+    "takenBy": "{name} ({email}) · {date}",
+    "back": "Tất cả buổi phỏng vấn",
+    "noFeedback": "Buổi phỏng vấn này chưa có feedback.",
+    "notStarted": "Ứng viên chưa bắt đầu buổi phỏng vấn này."
   }
 }

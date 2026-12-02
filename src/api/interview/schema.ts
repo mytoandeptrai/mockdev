@@ -5,6 +5,19 @@ import { DIFFICULTIES } from '@/api/questions/type';
 export const INTERVIEW_MODES = ['QUICK_15', 'FULL_45'] as const;
 export const FEEDBACK_DIMENSIONS = ['accuracy', 'depth', 'star', 'communication'] as const;
 
+export const INTERVIEW_STATUSES = ['PENDING', 'IN_PROGRESS', 'COMPLETED'] as const;
+
+const emptyToUndefined = (value: unknown) => (value === '' ? undefined : value);
+
+/** Query of `GET /api/interviews` and `GET /api/admin/interviews` (`search` is admin only: candidate email or name). */
+export const interviewListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(50).default(10),
+  status: z.preprocess(emptyToUndefined, z.enum(INTERVIEW_STATUSES).optional()),
+  mode: z.preprocess(emptyToUndefined, z.enum(INTERVIEW_MODES).optional()),
+  search: z.preprocess(emptyToUndefined, z.string().trim().max(120).optional()),
+});
+
 /** Body of `POST /api/interviews`. */
 export const createInterviewSchema = z.object({
   mode: z.enum(INTERVIEW_MODES),

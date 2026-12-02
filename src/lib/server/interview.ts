@@ -1,7 +1,16 @@
 import 'server-only';
 
-import { feedbackSchema, hintSchema } from '@/api/interview/schema';
-import type { IInterviewFeedback, IInterviewSession, IInterviewSummary } from '@/api/interview/type';
+import type { z } from 'zod';
+
+import { feedbackSchema, hintSchema, type interviewListQuerySchema } from '@/api/interview/schema';
+import type {
+  IAdminInterviewListResponse,
+  IInterviewFeedback,
+  IInterviewListResponse,
+  IInterviewSession,
+  IInterviewStats,
+  IInterviewSummary,
+} from '@/api/interview/type';
 import { resumeAnalysisSchema } from '@/api/resume/schema';
 import { INTERVIEW_DURATION_MINUTES } from '@/constants/const';
 import { HttpStatus } from '@/enums/enum';
@@ -50,6 +59,8 @@ export const serializeSummary = (session: {
   feedback: unknown;
   createdAt: Date;
   question?: { title: string } | null;
+  /** Count of the interviewer turns with a hint (see `hintedTurnsCount`). */
+  _count?: { messages: number };
 }): IInterviewSummary => ({
   id: session.id,
   mode: session.mode,
@@ -58,6 +69,7 @@ export const serializeSummary = (session: {
   status: session.status,
   overallScore: overallScore(parseFeedback(session.feedback)),
   questionTitle: session.question?.title ?? null,
+  hintsUsed: session._count?.messages ?? 0,
   createdAt: session.createdAt.toISOString(),
 });
 
@@ -100,9 +112,123 @@ export const serializeSession = (session: SessionRecord): IInterviewSession => {
   };
 };
 
+const summaryInclude = {
+  question: { select: { title: true } },
+  _count: { select: { messages: { where: { NOT: { hint: { isEmpty: true } } } } } },
+} satisfies Prisma.InterviewSessionInclude;
+
+type ListQuery = z.output<typeof interviewListQuerySchema>;
+
+const listWhere = ({ status, mode }: ListQuery): Prisma.InterviewSessionWhereInput => ({ status, mode });
+
+const pageMeta = (total: number, count: number, { page, pageSize }: ListQuery) => ({
+  total,
+  count,
+  per_page: pageSize,
+  current_page: page,
+  total_pages: Math.max(1, Math.ceil(total / pageSize)),
+});
+
+const pageOf = ({ page, pageSize }: ListQuery) => ({
+  orderBy: [{ createdAt: 'desc' }, { id: 'asc' }] satisfies Prisma.InterviewSessionOrderByWithRelationInput[],
+  skip: (page - 1) * pageSize,
+  take: pageSize,
+});
+
+/** One page of a user's interview history, newest first. */
+export const listInterviews = async (userId: string, query: ListQuery): Promise<IInterviewListResponse> => {
+  const where = { ...listWhere(query), userId };
+  const [total, rows] = await Promise.all([
+    prisma.interviewSession.count({ where }),
+    prisma.interviewSession.findMany({ where, include: summaryInclude, ...pageOf(query) }),
+  ]);
+
+  return { items: rows.map(serializeSummary), meta: pageMeta(total, rows.length, query) };
+};
+
+/** One page of every user's interviews (admin), optionally narrowed to candidates matching `search`. */
+export const listAllInterviews = async (query: ListQuery): Promise<IAdminInterviewListResponse> => {
+  const where: Prisma.InterviewSessionWhereInput = {
+    ...listWhere(query),
+    ...(query.search
+      ? {
+          user: {
+            OR: [
+              { email: { contains: query.search, mode: 'insensitive' } },
+              { fullName: { contains: query.search, mode: 'insensitive' } },
+            ],
+          },
+        }
+      : {}),
+  };
+  const [total, rows] = await Promise.all([
+    prisma.interviewSession.count({ where }),
+    prisma.interviewSession.findMany({
+      where,
+      include: { ...summaryInclude, user: { select: { id: true, email: true, fullName: true } } },
+      ...pageOf(query),
+    }),
+  ]);
+
+  return {
+    items: rows.map((row) => ({ ...serializeSummary(row), user: row.user })),
+    meta: pageMeta(total, rows.length, query),
+  };
+};
+
+/** How many scored interviews the progress chart shows. */
+const TREND_SIZE = 30;
+
+/** Totals over all of a user's interviews plus the score trend of the latest scored ones. */
+export const getInterviewStats = async (userId: string): Promise<IInterviewStats> => {
+  const [total, completed] = await Promise.all([
+    prisma.interviewSession.count({ where: { userId } }),
+    prisma.interviewSession.findMany({
+      where: { userId, status: InterviewStatus.COMPLETED },
+      select: { id: true, feedback: true, createdAt: true },
+      orderBy: { createdAt: 'asc' },
+    }),
+  ]);
+  const scored = completed.flatMap(({ id, feedback, createdAt }) => {
+    const score = overallScore(parseFeedback(feedback));
+
+    return score === null ? [] : [{ id, createdAt: createdAt.toISOString(), overallScore: score }];
+  });
+
+  return {
+    total,
+    completed: completed.length,
+    averageScore: averageOverallScore(completed.map(({ feedback }) => feedback)),
+    trend: scored.slice(-TREND_SIZE),
+  };
+};
+
+const isUuid = (id: string) => /^[0-9a-f-]{36}$/i.test(id);
+
+/** Any user's session with its candidate, for the admin view. Throws a 404 when it does not exist. */
+export const getSessionForAdmin = async (id: string) => {
+  const session = isUuid(id)
+    ? await prisma.interviewSession.findUnique({
+        where: { id },
+        include: { ...sessionInclude, user: { select: { id: true, email: true, fullName: true } } },
+      })
+    : null;
+
+  if (!session) throw { status: HttpStatus.NOT_FOUND, message: 'Interview not found' };
+
+  return { ...serializeSession(session), user: session.user };
+};
+
+/** Delete a session the profile owns (its messages go with it), or throw a 404. */
+export const deleteOwnedSession = async (id: string, userId: string) => {
+  const { count } = isUuid(id) ? await prisma.interviewSession.deleteMany({ where: { id, userId } }) : { count: 0 };
+
+  if (!count) throw { status: HttpStatus.NOT_FOUND, message: 'Interview not found' };
+};
+
 /** Load a session the profile owns, or throw a 404 (never reveal that another user's session exists). */
 export const getOwnedSession = async (id: string, userId: string): Promise<SessionRecord> => {
-  const session = /^[0-9a-f-]{36}$/i.test(id)
+  const session = isUuid(id)
     ? await prisma.interviewSession.findFirst({ where: { id, userId }, include: sessionInclude })
     : null;
 

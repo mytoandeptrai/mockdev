@@ -1,13 +1,37 @@
 import { buildRoute } from '@/constants/routes';
 import { requestInternal } from '../axios';
 import { INTERVIEW_KEYS } from './keys';
-import type { ICreateInterviewBody, IInterviewSession, IInterviewStats, IInterviewSummary } from './type';
+import type {
+  IAdminInterviewListResponse,
+  IAdminInterviewSession,
+  ICreateInterviewBody,
+  IInterviewListParams,
+  IInterviewListResponse,
+  IInterviewSession,
+  IInterviewStats,
+} from './type';
 
 /** Every interviewer turn and the final feedback wait on the LLM. */
 const LLM_REQUEST_TIMEOUT_MS = 5 * 60 * 1000;
 
-export const getInterviewsRequest = async (): Promise<IInterviewSummary[]> => {
-  const { data } = await requestInternal.get<IInterviewSummary[]>(INTERVIEW_KEYS.LIST);
+export const getInterviewsRequest = async (params: IInterviewListParams): Promise<IInterviewListResponse> => {
+  const { data } = await requestInternal.get<IInterviewListResponse>(INTERVIEW_KEYS.LIST, { params });
+
+  return data;
+};
+
+export const deleteInterviewRequest = async (id: string): Promise<void> => {
+  await requestInternal.delete(buildRoute(INTERVIEW_KEYS.DETAIL, { id }));
+};
+
+export const getAdminInterviewsRequest = async (params: IInterviewListParams): Promise<IAdminInterviewListResponse> => {
+  const { data } = await requestInternal.get<IAdminInterviewListResponse>(INTERVIEW_KEYS.ADMIN_LIST, { params });
+
+  return data;
+};
+
+export const getAdminInterviewRequest = async (id: string): Promise<IAdminInterviewSession> => {
+  const { data } = await requestInternal.get<IAdminInterviewSession>(buildRoute(INTERVIEW_KEYS.ADMIN_DETAIL, { id }));
 
   return data;
 };

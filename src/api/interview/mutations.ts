@@ -4,6 +4,7 @@ import type { IApiError } from '@/types/type';
 import { interviewQueryKeys } from './keys';
 import {
   createInterviewRequest,
+  deleteInterviewRequest,
   finishInterviewRequest,
   requestInterviewHintRequest,
   sendInterviewMessageRequest,
@@ -51,6 +52,18 @@ export const useInterviewHintMutation = () => {
       const key = interviewQueryKeys.detail(session.id);
 
       if (queryClient.getQueryData(key)) queryClient.setQueryData(key, session);
+    },
+  });
+};
+
+export const useDeleteInterviewMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<void, IApiError, string>({
+    mutationFn: deleteInterviewRequest,
+    onSuccess: (_data, id) => {
+      queryClient.removeQueries({ queryKey: interviewQueryKeys.detail(id) });
+      queryClient.invalidateQueries({ queryKey: interviewQueryKeys.list() });
     },
   });
 };
