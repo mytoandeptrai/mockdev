@@ -175,11 +175,11 @@ export function RegisterForm() {
       <GoogleButton />
       <p className='text-muted-foreground text-center text-xs'>
         {t('agreePrefix')}{' '}
-        <Link href={ROUTES.TERMS} className='underline underline-offset-2'>
+        <Link href={ROUTES.TERMS} target='_blank' className='underline underline-offset-2'>
           {t('agreeTerms')}
         </Link>{' '}
         {t('agreeAnd')}{' '}
-        <Link href={ROUTES.PRIVACY} className='underline underline-offset-2'>
+        <Link href={ROUTES.PRIVACY} target='_blank' className='underline underline-offset-2'>
           {t('agreePrivacy')}
         </Link>
         .
