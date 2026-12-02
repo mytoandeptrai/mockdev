@@ -196,5 +196,14 @@
     "practice": "Luyện câu này",
     "more": "Thêm câu hỏi {category}",
     "breadcrumb": "Đường dẫn"
+  },
+  "legal": {
+    "title": "Pháp lý",
+    "updated": "Cập nhật lần cuối: {date}",
+    "privacy": "Chính sách bảo mật",
+    "terms": "Điều khoản sử dụng",
+    "refund": "Chính sách thanh toán và hoàn tiền",
+    "sources": "Bản quyền và nguồn nội dung",
+    "about": "Giới thiệu và liên hệ"
   }
 }

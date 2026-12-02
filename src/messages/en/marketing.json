@@ -196,5 +196,14 @@
     "practice": "Practice this question",
     "more": "More {category} questions",
     "breadcrumb": "Breadcrumb"
+  },
+  "legal": {
+    "title": "Legal",
+    "updated": "Last updated: {date}",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "refund": "Payment and Refund Policy",
+    "sources": "Copyright and Content Sources",
+    "about": "About and Contact"
   }
 }

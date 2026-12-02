@@ -4,6 +4,7 @@ import { HeaderLocaleSwitcher } from '@/components/common';
 import { Logo } from '@/components/common/logo';
 import { QUESTION_CATEGORIES } from '@/api/questions/type';
 import { ROUTES } from '@/constants/routes';
+import { LEGAL_PAGE_ROUTES, LEGAL_PAGES } from '@/modules/legal/types';
 import { useTranslationsServer } from '@/hooks/use-translations-server';
 import { Link } from '@/i18n/navigation';
 
@@ -14,7 +15,7 @@ export async function SiteFooter() {
 
   return (
     <footer className='border-t'>
-      <div className='mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-2 lg:grid-cols-4'>
+      <div className='mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-2 lg:grid-cols-5'>
         <div className='space-y-3'>
           <Logo />
           <p className='text-muted-foreground'>{t('footer.tagline')}</p>
@@ -62,6 +63,18 @@ export async function SiteFooter() {
                 {t('footer.register')}
               </Link>
             </li>
+          </ul>
+        </nav>
+        <nav aria-label={t('legal.title')} className='space-y-2'>
+          <p className='font-semibold'>{t('legal.title')}</p>
+          <ul className='space-y-2'>
+            {LEGAL_PAGES.map((page) => (
+              <li key={page}>
+                <Link href={LEGAL_PAGE_ROUTES[page]} className={linkClass}>
+                  {t(`legal.${page}`)}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
       </div>

@@ -51,6 +51,13 @@ describe('proxy session guard', () => {
     expect(await call('/vi/questions', 'USER')).toBe('http://localhost:3000/vi/question-bank');
   });
 
+  it('shows the policy pages to everyone', async () => {
+    for (const path of ['/privacy', '/vi/terms', '/refund-policy', '/content-sources', '/about']) {
+      expect(await call(path)).toBeNull();
+      expect(await call(path, 'USER')).toBeNull();
+    }
+  });
+
   it('shows a public question page to signed-in users as it is', async () => {
     expect(await call('/questions/what-is-a-closure-3f2a9c1e', 'USER')).toBeNull();
   });

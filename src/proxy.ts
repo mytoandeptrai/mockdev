@@ -1,7 +1,14 @@
 import createMiddleware from 'next-intl/middleware';
 import { type NextRequest, NextResponse } from 'next/server';
 
-import { ADMIN_ROUTE_PREFIX, MARKETING_ROUTES, PUBLIC_ROUTES, ROUTES, NEXT_PARAM } from '@/constants/routes';
+import {
+  ADMIN_ROUTE_PREFIX,
+  LEGAL_ROUTES,
+  MARKETING_ROUTES,
+  PUBLIC_ROUTES,
+  ROUTES,
+  NEXT_PARAM,
+} from '@/constants/routes';
 import { getProxyUser } from '@/lib/supabase/proxy';
 import { DEFAULT_LOCALE, LOCALES, routing } from './i18n/routing';
 
@@ -36,7 +43,8 @@ export default async function proxy(req: NextRequest) {
   const user = await getProxyUser(req, cookiesToSet);
   const isAuthPage = PUBLIC_ROUTES.includes(path);
   const appRoute = MARKETING_ROUTES[path];
-  const isPublic = isAuthPage || Boolean(appRoute) || path.startsWith(`${ROUTES.QUESTIONS}/`);
+  const isPublic =
+    isAuthPage || Boolean(appRoute) || LEGAL_ROUTES.includes(path) || path.startsWith(`${ROUTES.QUESTIONS}/`);
   const isAdminRoute = path === ADMIN_ROUTE_PREFIX || path.startsWith(`${ADMIN_ROUTE_PREFIX}/`);
   const redirectTo = (route: string) => NextResponse.redirect(new URL(withLocale(locale, route), req.url));
 

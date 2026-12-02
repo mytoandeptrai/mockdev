@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 
-import { buildRoute, INDEXABLE_ROUTES, ROUTES } from '@/constants/routes';
+import { buildRoute, INDEXABLE_ROUTES, LEGAL_ROUTES, ROUTES } from '@/constants/routes';
 import { routing } from '@/i18n/routing';
 import { listQuestionSitemapEntries } from '@/lib/server/questions';
 import { getAbsoluteUrl, getLanguageAlternates } from '@/lib/seo';
@@ -10,6 +10,8 @@ import { questionSlug } from '@/utils/question-slug';
 export const revalidate = 3600;
 
 const PRIORITY: Record<string, number> = { [ROUTES.LANDING]: 1, [ROUTES.QUESTIONS]: 0.9, [ROUTES.PRICING]: 0.8 };
+
+const FREQUENCY: Record<string, 'daily'> = { [ROUTES.QUESTIONS]: 'daily' };
 
 const entries = (route: string, extra: Partial<MetadataRoute.Sitemap[number]>): MetadataRoute.Sitemap =>
   routing.locales.map((locale) => ({
@@ -29,9 +31,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...INDEXABLE_ROUTES.flatMap((route) =>
       entries(route, {
-        lastModified: route === ROUTES.PRICING ? undefined : newest,
-        changeFrequency: route === ROUTES.QUESTIONS ? 'daily' : 'weekly',
-        priority: PRIORITY[route],
+        lastModified: route === ROUTES.LANDING || route === ROUTES.QUESTIONS ? newest : undefined,
+        changeFrequency: FREQUENCY[route] ?? (LEGAL_ROUTES.includes(route) ? 'yearly' : 'weekly'),
+        priority: PRIORITY[route] ?? 0.3,
       })
     ),
     ...questions.flatMap((question) =>

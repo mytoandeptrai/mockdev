@@ -11,6 +11,11 @@ export const ROUTES = {
   /** Public plan comparison. */
   PRICING: '/pricing',
   /** Question bank inside the app (filters, save, practice). */
+  PRIVACY: '/privacy',
+  TERMS: '/terms',
+  REFUND_POLICY: '/refund-policy',
+  CONTENT_SOURCES: '/content-sources',
+  ABOUT: '/about',
   QUESTION_BANK: '/question-bank',
   INTERVIEW_SETUP: '/interview/setup',
   INTERVIEW_SESSION: '/interview/:sessionId',
@@ -40,11 +45,20 @@ export const MARKETING_ROUTES: Record<string, string> = {
   [ROUTES.QUESTIONS]: ROUTES.QUESTION_BANK,
 };
 
+/** Policy and contact pages: public, and shown to signed-in users as they are. */
+export const LEGAL_ROUTES: string[] = [
+  ROUTES.PRIVACY,
+  ROUTES.TERMS,
+  ROUTES.REFUND_POLICY,
+  ROUTES.CONTENT_SOURCES,
+  ROUTES.ABOUT,
+];
+
 /** Routes only the `ADMIN` role may open. */
 export const ADMIN_ROUTE_PREFIX = '/admin';
 
 /** Static routes listed in `sitemap.xml` (question pages are added from the database). */
-export const INDEXABLE_ROUTES: string[] = [ROUTES.LANDING, ROUTES.QUESTIONS, ROUTES.PRICING];
+export const INDEXABLE_ROUTES: string[] = [ROUTES.LANDING, ROUTES.QUESTIONS, ROUTES.PRICING, ...LEGAL_ROUTES];
 
 /**
  * Replace `:param` placeholders of a route.
