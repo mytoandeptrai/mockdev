@@ -190,10 +190,26 @@ export const advanceInterview = async (session: SessionRecord, content: string |
     },
   ];
 
-  await prisma.$transaction([
-    prisma.interviewMessage.createMany({ data: rows }),
-    prisma.interviewSession.update({ where: { id: session.id }, data: { status: InterviewStatus.IN_PROGRESS } }),
-  ]);
+  // The LLM call is slow, so the session may have moved meanwhile: never reopen a completed interview, and let the
+  // unique (sessionId, turnIndex) reject a concurrent duplicate of this turn.
+  try {
+    await prisma.$transaction(async (tx) => {
+      const { count } = await tx.interviewSession.updateMany({
+        where: { id: session.id, status: { not: InterviewStatus.COMPLETED } },
+        data: { status: InterviewStatus.IN_PROGRESS },
+      });
+
+      if (!count) throw { status: HttpStatus.CONFLICT, message: 'This interview is already completed' };
+
+      await tx.interviewMessage.createMany({ data: rows });
+    });
+  } catch (error) {
+    if ((error as { code?: string }).code === 'P2002') {
+      throw { status: HttpStatus.CONFLICT, message: 'This turn was already answered' };
+    }
+
+    throw error;
+  }
 
   return getOwnedSession(session.id, session.userId);
 };

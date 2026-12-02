@@ -137,6 +137,6 @@ model InterviewMessage {
 
   session InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 
-  @@index([sessionId, turnIndex])
+  @@unique([sessionId, turnIndex])
   @@map("interview_messages")
 }
