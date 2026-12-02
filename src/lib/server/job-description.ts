@@ -102,7 +102,7 @@ export const jobContext = (session: { jobDescription: string | null; jobMatch: u
     match.success && match.data.missingSkills.length
       ? `Required but not shown in the CV: ${match.data.missingSkills.join('; ')}`
       : '',
-    `Job description text:\n${session.jobDescription.slice(0, 5000)}`,
+    `Job description text:\n${session.jobDescription}`,
   ]
     .filter(Boolean)
     .join('\n\n');
