@@ -150,10 +150,17 @@ export const requestHint = async (session: SessionRecord, locale: string) => {
   }
   if (question.hint.length) return session;
 
+  // Follow-ups build on what was just said, so the last exchanges go along with the question.
+  const earlier = session.messages
+    .slice(0, -1)
+    .slice(-6)
+    .map(({ role, content }) => `${role === MessageRole.AI ? 'Interviewer' : 'Candidate'}: ${content.slice(0, 1500)}`)
+    .join('\n');
   const context = [
     `Target: ${session.targetLevel} ${session.targetRole}.`,
     resumeContext(session) ? `Candidate CV analysis: ${resumeContext(session)}` : '',
     session.question ? `Practised question: ${session.question.title}` : '',
+    earlier ? `Conversation so far (the question may refer to it):\n${earlier}` : '',
     `Interviewer's question:\n${question.content}`,
   ]
     .filter(Boolean)
