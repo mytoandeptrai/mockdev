@@ -13,7 +13,8 @@ const userId = async ({ params }: Context) => {
 
   if (!id.success) throw { status: HttpStatus.NOT_FOUND, message: 'User not found' };
 
-  return id.data;
+  // Postgres matches a uuid in any casing: compare ids in one form.
+  return id.data.toLowerCase();
 };
 
 /** Put the user on a plan, starting now, for one month or one year. */
