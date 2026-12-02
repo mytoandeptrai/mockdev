@@ -2,10 +2,10 @@ import { Suspense } from 'react';
 
 import { HeaderLocaleSwitcher } from '@/components/common';
 import { Logo } from '@/components/common/logo';
-import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import { useTranslationsServer } from '@/hooks/use-translations-server';
 import { Link } from '@/i18n/navigation';
+import { HeaderAccount, MobileSignIn } from './header-account';
 
 /** Header of the public pages. It never reads the session, so those pages stay prerendered. */
 export async function SiteHeader() {
@@ -33,20 +33,13 @@ export async function SiteHeader() {
               <HeaderLocaleSwitcher />
             </Suspense>
           </div>
-          <Button variant='ghost' asChild className='hidden sm:inline-flex'>
-            <Link href={ROUTES.LOGIN}>{t('signIn')}</Link>
-          </Button>
-          <Button asChild>
-            <Link href={ROUTES.REGISTER}>{t('start')}</Link>
-          </Button>
+          <HeaderAccount labels={{ signIn: t('signIn'), start: t('start'), dashboard: t('dashboard') }} />
         </div>
       </div>
       <nav aria-label={t('main')} className='flex items-center gap-5 border-t px-4 py-2 text-sm md:hidden'>
         <Link href={ROUTES.QUESTIONS}>{t('questions')}</Link>
         <Link href={ROUTES.PRICING}>{t('pricing')}</Link>
-        <Link href={ROUTES.LOGIN} className='ml-auto sm:hidden'>
-          {t('signIn')}
-        </Link>
+        <MobileSignIn label={t('signIn')} />
       </nav>
     </header>
   );

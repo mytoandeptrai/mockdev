@@ -32,3 +32,7 @@ export interface ICurrentUser {
   fullName: string | null;
   role: 'USER' | 'ADMIN';
 }
+
+export interface ISessionResponse {
+  signedIn: boolean;
+}
