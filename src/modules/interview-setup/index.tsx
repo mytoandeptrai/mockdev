@@ -45,9 +45,13 @@ export default function InterviewSetupPage() {
   const [targetRole, setTargetRole] = useState('');
   const [targetLevel, setTargetLevel] = useState<Difficulty>('MID');
   const [mode, setMode] = useState<InterviewMode>('QUICK_15');
-  const [job, setJob] = useState<IJobDescriptionValue>({ text: '', match: null });
+  const [storedJob, setJob] = useState<IJobDescriptionValue>({ text: '', match: null });
+  const [isJobBusy, setIsJobBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [quotaError, setQuotaError] = useState<TQuotaErrorCode | null>(null);
+
+  // A match made against another CV says nothing about the one in use now.
+  const job = storedJob.match && storedJob.resumeId !== resume?.id ? { ...storedJob, match: null } : storedJob;
 
   const start = () => {
     if (targetRole.trim().length < 2) return setError(t('setup.errors.roleRequired'));
@@ -112,7 +116,7 @@ export default function InterviewSetupPage() {
       </StepCard>
 
       <StepCard step={3} title={t('jd.title')} hint={t('jd.subtitle')}>
-        <JobDescription value={job} onChange={setJob} resumeId={resume?.id} />
+        <JobDescription value={job} onChange={setJob} resumeId={resume?.id} onBusyChange={setIsJobBusy} />
       </StepCard>
 
       <StepCard step={4} title={t('setup.step3')}>
@@ -179,7 +183,7 @@ export default function InterviewSetupPage() {
           size='lg'
           className='mt-6 w-full sm:w-auto'
           onClick={start}
-          disabled={isPending || isAnalyzingCv || isLoadingPractice}
+          disabled={isPending || isAnalyzingCv || isLoadingPractice || isJobBusy}
         >
           {isPending ? <Loader className='size-4 animate-spin' /> : <Mic className='size-4' />}
           {isPending ? t('setup.starting') : t('setup.start')}

@@ -26,19 +26,23 @@ export interface IJobDescriptionValue {
   text: string;
   /** The match of exactly this text; cleared as soon as the text is edited. */
   match: IJobMatch | null;
+  /** The CV the match was computed against. */
+  resumeId?: string;
 }
 
 interface Props {
   value: IJobDescriptionValue;
   onChange: (value: IJobDescriptionValue) => void;
   resumeId: string | undefined;
+  /** A paste or PDF is being read: the interview must not start with the previous text. */
+  onBusyChange: (isBusy: boolean) => void;
 }
 
 /**
  * Optional job description for this interview: paste it or upload a PDF. Matching it against the CV is a separate,
  * optional step; the interview uses the text either way.
  */
-export function JobDescription({ value, onChange, resumeId }: Props) {
+export function JobDescription({ value, onChange, resumeId, onBusyChange }: Props) {
   const { t, locale } = useTranslations('interview.jd');
   const { mutate: match, isPending } = useMatchJobDescriptionMutation();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -47,10 +51,12 @@ export function JobDescription({ value, onChange, resumeId }: Props) {
 
   const run = (input: { text?: string; file?: File }) => {
     setError(null);
+    onBusyChange(true);
     match(
       { ...input, resumeId, locale },
       {
-        onSuccess: (result) => onChange(result),
+        onSuccess: (result) => onChange({ ...result, resumeId }),
+        onSettled: () => onBusyChange(false),
         onError: (cause) => {
           const known = KNOWN_ERRORS.find((entry) => entry === getApiErrorCode(cause));
 
